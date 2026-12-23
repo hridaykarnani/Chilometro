@@ -10,7 +10,7 @@ from markupsafe import Markup
 
 from chilometro import metrics
 from chilometro.calendar import _fold, read_calendar
-from chilometro.site.charts import Chart, chart, sparkline, spec, steps, table
+from chilometro.site.charts import Chart, chart, sparkline, spec, steps
 from chilometro.site.data import Data
 from chilometro.site.fmt import DASH, EN, F, _ok, last
 from chilometro.surprises import cpi_surprises, imacec_surprises

@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from chilometro import metrics
-from chilometro.site.charts import Chart, chart
+from chilometro.site.charts import chart
 from chilometro.site.data import Data
 from chilometro.site.fmt import DASH, F, _ok, last
 from chilometro.site.home import (
@@ -25,8 +25,6 @@ from chilometro.site.home import (
     cpi_surprise_table,
     imacec_surprise_sentence,
     imacec_surprise_table,
-    _row_growth,
-    _row_level,
     activity_rows,
     labor_rows,
     market_rows,
