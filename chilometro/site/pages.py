@@ -658,6 +658,19 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "hundredths of the published ones, the check that the adjustment only moves months within the year. Like any "
               "seasonal adjustment, the latest months are revised with each new reading."),
         ]),
+        Topic("costos", t("Costo laboral unitario de tendencia", "Trend unit labor costs"), [
+            t("Salarios: el promedio de las variaciones en 12 meses del índice de remuneraciones (IR) y del índice de costos laborales (ICL) del INE. Productividad de tendencia: la tasa anual a la que creció el PIB por hora trabajada entre los promedios de 2010 y 2019, la década antes de la pandemia (PIB trimestral sobre las horas efectivas de la Encuesta Nacional de Empleo). Con una participación del trabajo estable, un costo laboral unitario que crece 3% al año es coherente con la meta de inflación; por eso el gráfico marca 3%, como referencia."
+              ""
+              ""
+              ""
+              ""
+              "",
+              "Wages: the average of the 12-month changes of INE's wage index (IR) and labor cost index (ICL). Trend productivity: the annual rate at which GDP per hour worked grew between its 2010 and 2019 averages, the decade before the pandemic (quarterly GDP over the employment survey's actual hours). With a steady labor share, unit labor costs growing 3% a year are consistent with the inflation target; that is why the chart marks 3%, as a reference."
+              ""
+              ""
+              ""
+              ""),
+        ]),
         Topic("compuestos", t("Indicadores compuestos", "Composite indicators"), [
             t("El signo hace que positivo sea más actividad o más presión de precios, y el puntaje tiene un tope de ±4. El indicador de cada tema es el promedio de sus puntajes: cero es un mes típico desde 2013. Un mes necesita el 60% de las series con dato propio, y una serie que se publica más tarde repite su último dato hasta dos meses. La portada cruza ambos indicadores en un gráfico de cuatro cuadrantes."
               ""
