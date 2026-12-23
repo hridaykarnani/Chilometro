@@ -246,6 +246,25 @@ def lower_first(name: str) -> str:
     return name[0].lower() + name[1:]
 
 
+def listed(name: str) -> str:
+    """A series name as one item of a comma-separated list: its own comma goes into parentheses.
+    "Imacec no minero, variación en 12 meses" -> "Imacec no minero (variación en 12 meses)"."""
+    head, sep, tail = name.partition(", ")
+    if not sep:
+        return name
+    if head.endswith(")"):
+        return f"{head[:-1]}, {tail})"
+    return f"{head} ({tail.replace(' (', ', ').replace(')', '')})"
+
+
+def listing(names: list[str], conjunction: str) -> str:
+    """Names joined with commas and a final conjunction ("y" or "and"), each made safe for the list by listed()."""
+    items = [listed(n) for n in names]
+    if len(items) < 2:
+        return "".join(items)
+    return ", ".join(items[:-1]) + f" {conjunction} " + items[-1]
+
+
 QUADRANTS = {  # (inflation above typical, activity above typical): Spanish, English
     (True, False): ("menos actividad y más inflación que lo típico", "weaker activity and higher inflation than typical"),
     (True, True): ("más actividad y más inflación que lo típico", "stronger activity and higher inflation than typical"),
@@ -278,11 +297,11 @@ def components_grid(f, comp: Composite):
     return Grid(t("Series del indicador", "The indicator's series"),
                 [t("Serie", "Series"), t("Último dato", "Latest"), t("Período", "Period"), t("Puntaje", "Score")], rows,
                 t("Puntaje: el último dato frente a la mediana de la serie desde 2013, en desviaciones robustas (1,4826 veces "
-                  "la desviación absoluta mediana), con signo para que positivo sea más actividad o más presión de precios; "
-                  "tope de ±4.",
+                  "la desviación absoluta mediana), con signo para que positivo sea más actividad o más presión de precios. "
+                  "Tope de ±4.",
                   "Score: the latest reading against the series' median since 2013, in robust deviations (1.4826 times the "
-                  "median absolute deviation), signed so that positive means stronger activity or more price pressure; "
-                  "capped at ±4."))
+                  "median absolute deviation), signed so that positive means stronger activity or more price pressure. "
+                  "Capped at ±4."))
 
 
 def composite_section(d: Data, f, theme: str):
@@ -315,10 +334,10 @@ def composite_section(d: Data, f, theme: str):
     reading = t(
         f"En {month}, el indicador compuesto de {what_es} estuvo en {f.num(value, 1, signed=True)} desviaciones frente a un "
         f"mes típico desde 2013 ({f.num(year_ago, 1, signed=True)} un año antes). Puntaje más bajo: {low[1].es_in} "
-        f"({f.num(low[0], 1, signed=True)}); más alto: {high[1].es_in} ({f.num(high[0], 1, signed=True)}).",
+        f"({f.num(low[0], 1, signed=True)}). Más alto: {high[1].es_in} ({f.num(high[0], 1, signed=True)}).",
         f"In {month}, the composite {what_en} indicator stood at {f.num(value, 1, signed=True)} deviations from a typical "
         f"month since 2013 ({f.num(year_ago, 1, signed=True)} a year earlier). Lowest score: {low[1].en_in} "
-        f"({f.num(low[0], 1, signed=True)}); highest: {high[1].en_in} ({f.num(high[0], 1, signed=True)}).")
+        f"({f.num(low[0], 1, signed=True)}). Highest: {high[1].en_in} ({f.num(high[0], 1, signed=True)}).")
     ident = "compuesto" if theme == "activity" else "compuesto-inflacion"
     return Section(ident, t("Indicador compuesto", "Composite indicator"), intro, [Panel(
         title, reading,
@@ -326,10 +345,10 @@ def composite_section(d: Data, f, theme: str):
                                                "Deviations from a typical month since 2013"),
                [(title, comp.index, 1)], since="2013-01-01", start="2013-01-01", unit="", decimals=1, signed=True,
                fmt=lambda v: f.num(v, 1, signed=True), refs=[{"name": "", "value": 0}])],
-        t("Un mes necesita el 60% de las series con dato propio; una serie que se publica más tarde repite su último dato hasta dos meses. Métodos explica el cálculo."
+        t("Un mes necesita el 60% de las series con dato propio. Una serie que se publica más tarde repite su último dato hasta dos meses. Métodos explica el cálculo."
           ""
           "",
-          "A month needs 60% of the series with their own reading; a series published later repeats its latest reading for up to two months. Methods explains the calculation."
+          "A month needs 60% of the series with their own reading. A series published later repeats its latest reading for up to two months. Methods explains the calculation."
           ""
           ""),
     )], grids=[components_grid(f, comp)])
@@ -372,9 +391,9 @@ def compass_panel(d: Data, f):
           f"the inflation one at {f.num(i_val, 1, signed=True)} in {f.period(i_when, 'MONTHLY')}: {en}, in deviations from "
           f"a typical month since 2013."),
         [chart],
-        t("La línea recorre los últimos doce meses. el detalle está en Actividad e Inflación."
+        t("La línea recorre los últimos doce meses. El detalle está en Actividad e Inflación."
           "",
-          "The line runs through the last twelve months. the details are on Activity and Inflation."
+          "The line runs through the last twelve months. The details are on Activity and Inflation."
           ""),
         link=("actividad", "compuesto", t("Indicador compuesto de actividad", "Composite activity indicator")),
     )
