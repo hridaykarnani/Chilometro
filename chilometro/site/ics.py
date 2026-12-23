@@ -12,9 +12,8 @@ from datetime import datetime, timedelta, timezone
 import pandas as pd
 
 from chilometro.calendar import read_calendar
+from chilometro.site.fmt import SITE
 from chilometro.site.home import is_key, release_page
-
-SITE = "https://hridaykarnani.github.io/Chilometro/"
 
 
 def _escape(text: str) -> str:
