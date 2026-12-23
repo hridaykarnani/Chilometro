@@ -657,6 +657,14 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "with the three before, at an annual rate. The adjusted index's 12-month changes stay within a few "
               "hundredths of the published ones, the check that the adjustment only moves months within the year. Like any "
               "seasonal adjustment, the latest months are revised with each new reading."),
+            t("Antes, cada medida se corrige por su diferencia promedio con el IPC en 2010–2019, para que todas estimen la tendencia del IPC."
+              ""
+              ""
+              "",
+              "First, each measure is corrected by its average gap to the CPI in 2010-2019, so that all estimate the CPI's trend."
+              ""
+              ""
+              ""),
         ]),
         Topic("costos", t("Costo laboral unitario de tendencia", "Trend unit labor costs"), [
             t("Salarios: el promedio de las variaciones en 12 meses del índice de remuneraciones (IR) y del índice de costos laborales (ICL) del INE. Productividad de tendencia: la tasa anual a la que creció el PIB por hora trabajada entre los promedios de 2010 y 2019, la década antes de la pandemia (PIB trimestral sobre las horas efectivas de la Encuesta Nacional de Empleo). Con una participación del trabajo estable, un costo laboral unitario que crece 3% al año es coherente con la meta de inflación; por eso el gráfico marca 3%, como referencia."
