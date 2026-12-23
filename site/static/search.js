@@ -1,4 +1,4 @@
-/* Chilometro search: finds an indicator anywhere on the site by name, in either language, ignoring case and accents,
+/* Chilómetro search: finds an indicator anywhere on the site by name, in either language, ignoring case and accents,
    with a few synonyms (desempleo finds desocupación, dólar finds tipo de cambio), and goes to the chart, panel, table
    or tile that shows it. The index is the JSON in #search-index (chilometro/site/search.py); names are inserted with
    textContent only. Press "/" to search from anywhere. */

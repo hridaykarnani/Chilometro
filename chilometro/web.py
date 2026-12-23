@@ -29,7 +29,7 @@ OFFICIAL_HOSTS = {
     "www.coordinador.cl",
     "estadisticas.bcrp.gob.pe",  # Peru's central bank, which republishes JP Morgan's EMBIG spreads (Chile's included)
 }
-USER_AGENT = "Chilometro/0.1 (+https://github.com/hridaykarnani/Chilometro)"
+USER_AGENT = "Chilómetro/0.1 (+https://github.com/hridaykarnani/Chilometro)"
 SOURCE = "web"
 _SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 

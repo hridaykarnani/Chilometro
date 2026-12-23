@@ -1,4 +1,4 @@
-"""The Chilometro site: pages built from data/series, the release calendar and INE outputs.
+"""The Chilómetro site: pages built from data/series, the release calendar and INE outputs.
 
 Modules: fmt (languages and formats), data (series, calendar, release dates), charts (chart
 specs and tables), home (the front page), sections (the section pages), pages (rendering).

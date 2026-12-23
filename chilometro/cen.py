@@ -18,7 +18,7 @@ import requests
 
 BASE = "https://sipub.api.coordinador.cl"
 KEY_ENV = "CEN_SIP_KEY"
-USER_AGENT = "Chilometro/0.1 (+https://github.com/hridaykarnani/Chilometro)"
+USER_AGENT = "Chilómetro/0.1 (+https://github.com/hridaykarnani/Chilometro)"
 SPACING = 4.0  # seconds between requests
 _KEY_IN_URL = re.compile(r"(user_key=)[^&\s'\"]+")
 

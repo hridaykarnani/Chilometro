@@ -519,9 +519,9 @@ def q_activity(d: Data, f: F) -> Panel:
                                                  "Mining IMACEC, seasonally adjusted, 12-month change, %"),
                    [(f.t("Imacec minero, desest.", "Mining IMACEC, s.a."), year_change(mining, "MONTHLY"), 1)],
                    since="2018-01-01", signed=True))],
-        f.t("El Imacec se revisa a medida que llegan las cuentas nacionales trimestrales; Chilometro guarda cada "
+        f.t("El Imacec se revisa a medida que llegan las cuentas nacionales trimestrales; Chilómetro guarda cada "
             "descarga para evaluar las primeras cifras.",
-            "IMACEC is revised as quarterly GDP arrives; Chilometro keeps every pull to score first prints."),
+            "IMACEC is revised as quarterly GDP arrives; Chilómetro keeps every pull to score first prints."),
         ("actividad", "", f.t("Más sobre actividad", "More on activity")),
     )
 
@@ -720,7 +720,7 @@ def price_rows(d: Data, f: F) -> list[Row]:
         rows.insert(2, Row(t("Tendencia del IPC: media recortada, 12 meses", "CPI trend: trimmed mean, 12 months"),
                            f.pct(now), f.period(when, "MONTHLY"),
                            f"{f.pp(now - before)} {f.since(f.short_period(trend.index[-2], 'MONTHLY'))}",
-                           t("Chilometro, con los productos del IPC", "Chilometro, from the CPI's products"),
+                           t("Chilómetro, con los productos del IPC", "Chilómetro, from the CPI's products"),
                            d.released(f, "cpi_yoy", when)))
     rows.append(_row_growth(d, f, "ppi_total", t("Precios de productor, IPP de Industrias, variación en 12 meses",
                                                  "Producer prices, industries PPI, 12-month change"), note="INE"))
