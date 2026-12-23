@@ -29,7 +29,7 @@ The transformations (growth rates, averages, comparisons, surprises) are Chilome
 
 ## How it works
 
-GitHub Actions pull the data twice a day, store each raw response before transforming it, and rebuild the site on GitHub Pages. The code is Python with offline tests.
+GitHub Actions pull the data several times a day, store each raw response before transforming it, and rebuild the site on GitHub Pages. The code is Python with offline tests.
 
 ## En español
 
