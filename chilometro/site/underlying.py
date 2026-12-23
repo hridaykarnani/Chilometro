@@ -9,7 +9,7 @@ import pandas as pd
 
 from chilometro.seasonal import START, adjust, annualized
 from chilometro.site.data import Data
-from chilometro.site.fmt import F, _ok
+from chilometro.site.fmt import F
 
 MEASURES = [  # registry key, Spanish, English
     ("cpi_index", "IPC (INE)", "CPI (INE)"),
