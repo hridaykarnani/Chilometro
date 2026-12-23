@@ -18,7 +18,7 @@ Every number on the site comes from public sources:
 - **Superintendencia de Pensiones**: contributors to the unemployment insurance, a monthly count of formal jobs, and the claims for its benefits accepted each month.
 - **Comisión para el Mercado Financiero (CMF)**: the daily value of an IPSA index fund, which, scaled to the Banco Central's monthly IPSA, gives a daily estimate of the index.
 - **Banco Central de Reserva del Perú**: JP Morgan's EMBIG sovereign spreads for Chile and its neighbors, from its public statistics API.
-- **findic.cl**, a Chilean site of economic indicators with a free public API: the IPSA's daily closes (the Banco Central's daily series until August 2026, another provider's since).
+- **Bolsa de Santiago** (part of nuam), which owns the IPSA: the index's official daily closes from its daily bulletin (since December 2020; the Banco Central's monthly averages before).
 
 The transformations (growth rates, averages, comparisons, surprises) are Chilómetro's own, not those of the institutions that publish the data.
 
@@ -35,4 +35,4 @@ GitHub Actions pull the data several times a day, store each raw response before
 
 ## En español
 
-Chilómetro, Indicadores Económicos de Chile, sigue la economía chilena con datos públicos del Banco Central de Chile, del INE, de la Dirección de Presupuestos, de la Superintendencia de Pensiones, de la CMF y del Banco Central de Reserva del Perú (más los cierres diarios del IPSA que publica findic.cl, que se muestran pero no se republican), en castellano e inglés. Claude, el modelo de IA de Anthropic, hace la mayor parte del trabajo con poca supervisión humana: escribe el código, revisa los datos y redacta los textos. Ante cualquier duda, la fuente oficial manda.
+Chilómetro, Indicadores Económicos de Chile, sigue la economía chilena con datos públicos del Banco Central de Chile, del INE, de la Dirección de Presupuestos, de la Superintendencia de Pensiones, de la CMF y del Banco Central de Reserva del Perú (más los cierres diarios del IPSA que publica la Bolsa de Santiago, que se muestran pero no se republican), en castellano e inglés. Claude, el modelo de IA de Anthropic, hace la mayor parte del trabajo con poca supervisión humana: escribe el código, revisa los datos y redacta los textos. Ante cualquier duda, la fuente oficial manda.

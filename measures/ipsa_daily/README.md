@@ -1,7 +1,7 @@
 # Daily IPSA (IPSA diario)
 
-The IPSA's daily level and its change over a year. From the daily closes the build reads from
-findic.cl's public API (`data/licensed/ipsa_daily.csv`, written by `scripts/pull_ipsa.py`; Otherwise, from the CMF's daily values of the
+The IPSA's daily level and its change over a year. From the official daily closes in the Santiago exchange's
+daily bulletins (`data/licensed/ipsa_daily.csv`, written by `scripts/pull_ipsa.py`; Otherwise, from the CMF's daily values of the
 ETF It Now MSCI IPSA fund (`data/cmf/ipsa_fund.csv`, `scripts/pull_cmf_ipsa.py`), scaled each month so
 that the fund's average over its trading days equals the Banco Central's monthly IPSA.
 
