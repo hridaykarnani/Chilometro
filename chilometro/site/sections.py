@@ -294,9 +294,11 @@ def activity_page(d: Data, f: F) -> Page:
         )]))
 
     from chilometro.site.demand import extra_activity_rows
+    from chilometro.site.tracker_panels import permits_row
 
+    permits = permits_row(d, f)
     sections.append(Section("datos", t("Últimos datos", "Latest readings"), tables=[
-        Table(t("Actividad", "Activity"), activity_rows(d, f) + extra_activity_rows(d, f))]))
+        Table(t("Actividad", "Activity"), activity_rows(d, f) + extra_activity_rows(d, f) + ([permits] if permits else []))]))
     from chilometro.site.tracker_panels import (home_sales_panel, house_price_panel, permits_panel, sectors_section,
                                                  tracker_section)
 
