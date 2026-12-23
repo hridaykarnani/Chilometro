@@ -9,7 +9,9 @@ so that the weighted mean of the x_i is the CPI's 12-month change. Then:
 - weighted median: the change at which the cumulative weight, products sorted by change, reaches half;
 - trimmed mean: the weighted mean of the middle 80% of the weight (10% off each end, the boundary
   products counting in part);
-- share above 3%: the weight of the products whose change exceeds 3%.
+- share above 3%: the weight of the products whose change exceeds 3%;
+- dispersion: the weighted standard deviation of the changes; skew: the weighted mean minus the median
+;
 Benchmark: the untrimmed weighted mean against INE's published 12-month CPI change (cpi_yoy).
 
 - `build.py` rebuilds the measure from the committed data with plain pandas (shared readers in `../_common.py`).
