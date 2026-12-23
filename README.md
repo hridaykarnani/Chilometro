@@ -1,6 +1,6 @@
 # Chilometro
 
-It follows activity, jobs, inflation, the Banco Central, markets and how Chile compares with its neighbors, in Spanish and English.
+It follows activity, jobs, inflation, the Banco Central, markets, trade and capital flows, the public finances and how Chile compares with its neighbors, in Spanish and English.
 
 **Site:** https://hridaykarnani.github.io/Chilometro/
 
