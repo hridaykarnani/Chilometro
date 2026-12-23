@@ -84,6 +84,12 @@ def month_mean(s: pd.Series | None) -> pd.Series | None:
     return s.groupby(s.index.to_period("M").to_timestamp()).mean()
 
 
+def _core_pace(d: Data) -> pd.Series | None:
+    from chilometro.seasonal import adjust, annualized
+
+    return monthly(annualized(adjust(d("cpi_core_sv"))))
+
+
 def _breakeven(d: Data) -> pd.Series | None:
     from chilometro.site.home import breakeven_2y
 
@@ -157,6 +163,9 @@ INFLATION = [
     Component("core_sv_yoy", "IPC sin volátiles, variación en 12 meses", "CPI excluding volatile items, 12-month change",
               "%", 1, lambda d: level(d("cpi_core_sv_yoy")),
               es_in="el IPC sin volátiles", en_in="the CPI excluding volatile items"),
+    Component("core_pace_3m", "IPC sin volátiles desestacionalizado, 3 meses anualizado",
+              "CPI excluding volatile items, seasonally adjusted, 3 months annualized", "%", 1, _core_pace,
+              es_in="el ritmo de 3 meses del IPC sin volátiles", en_in="core inflation's 3-month pace"),
     Component("services_sv_yoy", "Servicios sin volátiles, variación en 12 meses",
               "Services excluding volatile items, 12-month change", "%", 1, lambda d: level(d("cpi_services_sv_yoy")),
               es_in="los servicios sin volátiles", en_in="services excluding volatile items"),
@@ -301,8 +310,8 @@ def composite_section(d: Data, f, theme: str):
     else:
         title = t("Indicador compuesto de inflación", "Composite inflation indicator")
         what_es, what_en = "inflación", "inflation"
-        intro = t("Ocho series de precios, expectativas y salarios, leídas juntas.",
-                  "Eight series on prices, expectations and wages, read together.")
+        intro = t("Nueve series de precios, expectativas y salarios, leídas juntas.",
+                  "Nine series on prices, expectations and wages, read together.")
     reading = t(
         f"En {month}, el indicador compuesto de {what_es} estuvo en {f.num(value, 1, signed=True)} desviaciones frente a un "
         f"mes típico desde 2013 ({f.num(year_ago, 1, signed=True)} un año antes). Puntaje más bajo: {low[1].es_in} "
