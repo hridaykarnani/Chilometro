@@ -59,7 +59,7 @@ class Home:
     compass: list = field(default_factory=list)  # the activity-and-inflation two-by-two (chilometro.site.composite)
     today: list = field(default_factory=list)  # the masthead's daily values (chilometro.site.front.daily_values)
     week: object = None  # "La semana en datos" (chilometro.site.front.week_note), or None
-    howto: tuple = ()  # (title, text): how to use the site (chilometro.site.front.how_to)
+    howto: tuple = ()  # (heading, what the page holds, how to use it): the opening (chilometro.site.front.how_to)
 
 
 @dataclass
@@ -1136,48 +1136,50 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
 AUTHOR_PAGE = "https://hridaykarnani.com"
 
 
+DATA_FOLDER = REPO + "/tree/main/data"
+
+
 def about_page(f: F) -> MethodsPage:
-    """Acerca de: what Chilómetro is, who makes it and where its code and data are."""
+    """Acerca de: what the site is, who makes it and where its code and data are. The site's name stays out of the
+    text."""
     t = f.t
     link = lambda url, text: Markup('<a href="{}">{}</a>').format(url, text)  # noqa: E731
     author = link(AUTHOR_PAGE, "Hriday Karnani")
     repo = link(REPO, "github.com/hridaykarnani/Chilometro")
     credited_site = link("https://credited site.org", "credited site")
+    folder_es, folder_en = link(DATA_FOLDER, "carpeta de GitHub"), link(DATA_FOLDER, "GitHub folder")
+    harvard = Markup("<em>Harvard University</em>")
     topics = [
         Topic("que-es", t("Qué es", "What it is"), [
-            t(Markup("Chilómetro reúne los principales indicadores de la economía chilena y los actualiza cada día con datos públicos del Banco Central, el INE y otras instituciones."
+            t(Markup("Este sitio reúne los principales indicadores de la economía chilena y los actualiza cada día con datos públicos del Banco Central, el INE y otras instituciones."
                      ""
                      ""
-                     "").format(credited_site),
-              Markup("Chilómetro gathers the main indicators of Chile's economy and updates them every day with public data from the Banco Central, INE and other institutions."
+                     "")
+              .format(credited_site),
+              Markup("This site gathers the main indicators of Chile's economy and updates them every day with public data from the Banco Central, INE and other institutions."
                      ""
                      ""
                      "").format(credited_site)),
         ]),
         Topic("quien", t("Quién lo hace", "Who makes it"), [
-            t(Markup("Chilómetro es un proyecto de {}, estudiante de doctorado en Economía en la Universidad de Harvard.")
-              .format(author),
-              Markup("Chilómetro is a project by {}, a PhD student in Economics at Harvard University.").format(author)),
+            t(Markup("Es un proyecto de {}, estudiante de doctorado en Economía en {}.").format(author, harvard),
+              Markup("It is a project by {}, a PhD student in Economics at {}.").format(author, harvard)),
             t("Claude, el modelo de IA de Anthropic, escribe el código, revisa los datos y redacta los textos con poca "
-              "supervisión humana. Los errores pueden ocurrir: ante cualquier duda, la fuente oficial manda.",
+              "supervisión humana. Los errores pueden ocurrir: ante cualquier duda, se debe consultar la fuente oficial.",
               "Claude, Anthropic's AI model, writes the code, checks the data and drafts the text with little human "
-              "supervision. Mistakes can happen: when in doubt, the official source wins."),
+              "supervision. Mistakes can happen: when in doubt, check the official source."),
         ]),
         Topic("codigo", t("Código y datos", "Code and data"), [
             t(Markup("El código es abierto: {}. Todas las series que usa el sitio, salvo los cierres del IPSA y otros datos "
-                     "de mercado con licencia, están en la carpeta data/ del repositorio (data/series tiene un CSV por "
-                     "serie, con fecha y valor, y data/series/_meta.csv sus códigos y títulos), y cada medida propia se "
-                     "puede rehacer con la carpeta measures/. Métodos explica de dónde viene cada dato y cómo se calcula "
-                     "cada medida.").format(repo),
+                     "de mercado con licencia, están en la {}. Métodos explica de dónde viene cada dato y cómo se calcula "
+                     "cada medida.").format(repo, folder_es),
               Markup("The code is open: {}. Every series the site uses, except the IPSA closes and other licensed market "
-                     "data, is in the repository's data/ folder (data/series has one CSV per series, with date and value, "
-                     "and data/series/_meta.csv their codes and titles), and each house measure can be rebuilt with the "
-                     "measures/ folder. Methods explains where each number comes from and how each measure is "
-                     "computed.").format(repo)),
+                     "data, is in the {}. Methods explains where each number comes from and how each measure is "
+                     "computed.").format(repo, folder_en)),
         ]),
     ]
-    return MethodsPage(t("Acerca de Chilómetro", "About Chilómetro"), t("Qué es Chilómetro, quién lo hace y dónde están su código y sus datos.",
-                                                               "What Chilómetro is, who makes it and where its code and data are."),
+    return MethodsPage(t("Acerca de", "About"), t("Qué es este sitio, quién lo hace y dónde están su código y sus datos.",
+                                                 "What this site is, who makes it and where its code and data are."),
                        topics)
 
 
