@@ -1749,13 +1749,13 @@ def trend_panels(d: Data, f: F, cpi: pd.Series | None) -> list[Panel]:
                                          "Share of the basket up more than 3% over 12 months, %"),
                [(t("Sobre 3%", "Above 3%"), frame["share_above_threshold"], 1, "bars")],
                since=frame.index[0].strftime("%Y-%m-%d"), decimals=0)],
-        t("Medidas propias con los índices por producto del IPC del INE (canasta 2023). Cada producto pesa según su ponderación por su índice de hace un año, con lo que el promedio sin recortar es exactamente la variación del IPC. La media recortada deja fuera el 10% de la ponderación en cada extremo. IPC: variación en 12 meses publicada por el INE."
-          ""
-          ""
-          ""
-          "",
-          "House measures from INE's CPI indices by product (2023 basket). Each product weighs its basket weight times its index a year earlier, so the untrimmed average is exactly the CPI's change. The trimmed mean leaves out 10% of the weight at each end. CPI: INE's published 12-month change."
-          ""
-          ""
-          ""),
+        t("Medidas propias con los índices por producto del IPC del INE (canasta 2023). Cada producto pesa según su ponderación "
+          "por su índice de hace un año, con lo que el promedio sin recortar es exactamente la variación del IPC. La media "
+          "recortada deja fuera el 10% de la ponderación en cada extremo. La dispersión es la desviación estándar ponderada de "
+          "las variaciones y el sesgo, el promedio menos la mediana. IPC: variación en 12 meses "
+          "publicada por el INE.",
+          "House measures from INE's CPI indices by product (2023 basket). Each product weighs its basket weight times its "
+          "index a year earlier, so the untrimmed average is exactly the CPI's change. The trimmed mean leaves out 10% of the "
+          "weight at each end. Dispersion is the weighted standard deviation of the changes and skew the mean minus the "
+          "median. CPI: INE's published 12-month change."),
     )]
