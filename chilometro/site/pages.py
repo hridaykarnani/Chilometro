@@ -58,7 +58,7 @@ class Home:
     recent: list = field(default_factory=list)
     compass: list = field(default_factory=list)  # the activity-and-inflation two-by-two (chilometro.site.composite)
     today: list = field(default_factory=list)  # the masthead's daily values (chilometro.site.front.daily_values)
-    week: object = None  # "La semana en datos" (chilometro.site.front.week_note), or None
+    week: object = None  # "Datos de la semana" (chilometro.site.front.week_note), or None
     howto: tuple = ()  # (heading, what the page holds, how to use it): the opening (chilometro.site.front.how_to)
 
 
