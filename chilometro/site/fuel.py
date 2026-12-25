@@ -9,7 +9,7 @@ import pandas as pd
 from chilometro.cne import ORDER
 from chilometro.site.charts import chart, level_change, year_change
 from chilometro.site.data import Data
-from chilometro.site.fmt import F, last
+from chilometro.site.fmt import F
 from chilometro.site.home import Panel
 
 FUELS = [  # key, Spanish, English
