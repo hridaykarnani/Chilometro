@@ -1,0 +1,13 @@
+{
+  "region": "us-east-1",
+  "api": "",
+  "role": "",
+  "domain": "",
+  "from": "",
+  "reply_to": "",
+  "table": "chilometro-readers",
+  "function": "chilometro-readers",
+  "configuration_set": "chilometro",
+  "signup": false,
+  "sending": false
+}
