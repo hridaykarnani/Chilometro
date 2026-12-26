@@ -1213,15 +1213,115 @@
   }
   Object.keys(PICKS).forEach(function (k) { applyPicks(PICKS[k]); });
 
+  // The menu's dropdowns: each page's sections under its name (site/templates/base.html.j2). A mouse opens one when
+  // it rests on the name a moment (crossing the menu on the way down the page opens nothing), moves straight to the
+  // next name once one is open, and the panel closes a moment after the pointer leaves, so moving down to it never
+  // loses it. The keyboard opens one with the button after the name (Enter or the down arrow), moves with Tab or the
+  // arrows and closes it with Escape. A touch opens none: a tap on a name goes to its page, which lists its sections
+  // at the top. Dropdowns work only while the whole menu fits (.fits): a menu that scrolls sideways would cut them off.
+  var dropItems = document.querySelectorAll(".site-nav .has-drop"), dropTimer = null, openTimer = null;
+  function keyboardInside(li) {
+    try { return !!li.querySelector(":focus-visible"); } catch (err) { return li.contains(document.activeElement); }
+  }
+  function placeDrop(li) {  // keep the panel inside the page's column: move it left when it would pass the right edge
+    var panel = li.querySelector(".nav-drop"), wrap = li.closest(".wrap");
+    if (!panel) return;
+    panel.style.left = "";
+    var room = document.documentElement.clientWidth - 12;
+    if (wrap) room = Math.min(room, wrap.getBoundingClientRect().right - parseFloat(getComputedStyle(wrap).paddingRight));
+    var box = panel.getBoundingClientRect();
+    if (box.right > room) panel.style.left = (parseFloat(getComputedStyle(panel).left) - (box.right - room)) + "px";
+  }
+  function setDrop(li, on) {
+    if (li.classList.contains("open") === on) return;
+    li.classList.toggle("open", on);
+    var toggle = li.querySelector(".drop-toggle");
+    if (toggle) toggle.setAttribute("aria-expanded", on ? "true" : "false");
+    if (on) placeDrop(li);
+  }
+  function closeDrops(except) {
+    for (var i = 0; i < dropItems.length; i++) if (dropItems[i] !== except) setDrop(dropItems[i], false);
+  }
+  function anyDropOpen() {
+    for (var i = 0; i < dropItems.length; i++) if (dropItems[i].classList.contains("open")) return true;
+    return false;
+  }
+  function canDrop(li) {  // not while the search box is open below the bar either: the panel would cover it
+    var nav = li.closest(".site-nav");
+    return !!nav && nav.classList.contains("fits") && !document.querySelector(".lang-version:not([hidden]) .site-search.open");
+  }
+  function openDrop(li) {
+    clearTimeout(dropTimer);
+    clearTimeout(openTimer);
+    closeDrops(li);
+    setDrop(li, true);
+  }
+  for (var di = 0; di < dropItems.length; di++) (function (li) {
+    var toggle = li.querySelector(".drop-toggle");
+    li.addEventListener("pointerenter", function (ev) {
+      if (ev.pointerType !== "mouse" || !canDrop(li) || li._held) return;
+      clearTimeout(openTimer);
+      if (anyDropOpen()) openDrop(li);
+      else openTimer = setTimeout(function () { if (li.matches(":hover") && !li._held) openDrop(li); }, 110);
+    });
+    li.addEventListener("pointerleave", function (ev) {
+      if (ev.pointerType !== "mouse") return;
+      li._held = false;
+      clearTimeout(openTimer);
+      clearTimeout(dropTimer);
+      dropTimer = setTimeout(function () { if (!keyboardInside(li)) setDrop(li, false); }, 200);
+    });
+    if (toggle) toggle.addEventListener("click", function () {
+      if (li.classList.contains("open")) setDrop(li, false);
+      else openDrop(li);
+    });
+    // A section chosen: the panel closes, and stays closed while the pointer rests where it was.
+    li.addEventListener("click", function (ev) {
+      if (!ev.target.closest || !ev.target.closest(".nav-drop a")) return;
+      setDrop(li, false);
+      if (li.matches(":hover")) li._held = true;
+    });
+    li.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && li.classList.contains("open")) {
+        setDrop(li, false);
+        if (toggle && !toggle.hidden) toggle.focus();
+        ev.preventDefault();
+        return;
+      }
+      if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+      var links = li.querySelectorAll(".nav-drop a"), at = Array.prototype.indexOf.call(links, document.activeElement);
+      if (!links.length || !canDrop(li) || (document.activeElement !== toggle && at < 0)) return;
+      openDrop(li);
+      var down = ev.key === "ArrowDown";
+      links[at < 0 ? (down ? 0 : links.length - 1) : (at + (down ? 1 : -1) + links.length) % links.length].focus();
+      ev.preventDefault();
+    });
+    li.addEventListener("focusout", function (ev) {
+      if ((!ev.relatedTarget || !li.contains(ev.relatedTarget)) && !li.matches(":hover")) setDrop(li, false);
+    });
+  })(dropItems[di]);
+  document.addEventListener("pointerdown", function (ev) {
+    if (!ev.target.closest || !ev.target.closest(".has-drop.open")) closeDrops(null);
+  });
+  document.addEventListener("keydown", function (ev) {  // Escape closes a panel the mouse opened too
+    if (ev.key === "Escape") closeDrops(null);
+  });
+
   // On narrow screens the menu scrolls sideways: bring the current page's item into view.
   // The menu scrolls sideways only when its items do not fit: mark it then, so it fades at the right edge as a hint.
+  // When they fit, the menu has room for its dropdowns and the keyboard's buttons that open them.
   function markNavOverflow() {
     var navs = document.querySelectorAll(".site-nav");
     for (var i = 0; i < navs.length; i++) {
-      var list = navs[i].querySelector("ul"), items = list ? list.querySelectorAll("li") : [];
+      var list = navs[i].querySelector("ul"), items = list ? list.children : [];
       if (!items.length || !list.clientWidth) continue;
       var end = items[items.length - 1].getBoundingClientRect().right - list.getBoundingClientRect().left + list.scrollLeft;
-      navs[i].classList.toggle("scrolls", end > list.clientWidth + 1);
+      var scrolls = end > list.clientWidth + 1;
+      navs[i].classList.toggle("scrolls", scrolls);
+      navs[i].classList.toggle("fits", !scrolls);
+      var toggles = navs[i].querySelectorAll(".drop-toggle");
+      for (var k = 0; k < toggles.length; k++) toggles[k].hidden = scrolls;
+      if (scrolls) closeDrops(null);
     }
   }
   function showCurrentNav() {

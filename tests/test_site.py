@@ -61,6 +61,70 @@ def test_menu_links_every_page_in_both_languages(tmp_path):
     assert "https://hridaykarnani.github.io/Chilometro/metodos/" in locs and "https://hridaykarnani.github.io/Chilometro/calendario/" in locs
 
 
+def test_menu_items_carry_their_pages_sections():
+    from chilometro.site.pages import nav
+
+    menus = {"inflacion": [("subyacente", "IPC y subyacente"), ("datos", "Últimos datos")], "riesgos": [("monitor", "Monitor")],
+             "actividad": [(f"s{i}", f"Sección {i}") for i in range(17)]}
+    items = {n.slug: n for n in nav("../", "mercados", "es", menus)}
+    assert [s.href for s in items["inflacion"].sections] == ["../inflacion/#subyacente", "../inflacion/#datos"]
+    assert items["inflacion"].toggle == "Secciones de la página Inflación" and items["inflacion"].rows == 2
+    assert not items["riesgos"].sections and not items[""].sections  # one section, or none: no dropdown
+    assert items["actividad"].rows == 9  # 17 sections in two columns, read down the first
+    english = {n.slug: n for n in nav("../", "inflacion", "en", menus)}
+    assert [s.href for s in english["inflacion"].sections] == ["#en-subyacente", "#en-datos"]  # on its own page
+    assert english["actividad"].sections[0].href == "../actividad/?lang=en#en-s0"
+    assert english["inflacion"].toggle == "Sections of the Inflation page"
+
+
+def test_every_dropdown_link_reaches_a_section_in_its_language(tmp_path):
+    """The menu's dropdowns: on every page, each page's sections
+    under its name, linking to an id that exists there in the same language, with a button for the keyboard that
+    starts hidden (charts.js shows it) and names the panel it opens."""
+    from pathlib import Path
+    from urllib.parse import urljoin, urlsplit
+
+    root = Path(__file__).resolve().parents[1]
+    if not (root / "data" / "series" / "_meta.csv").exists():
+        pytest.skip("no committed data")  # without data, the pages have too few sections for most dropdowns
+    out = tmp_path / "out"
+    site.build(root / "data" / "series", out, now=NOW, calendar_path=root / "registry" / "calendar.csv")
+    marker = '<div class="lang-version" lang="en" hidden>'
+    halves = {}
+    for path in out.rglob("index.html"):
+        text, slug = path.read_text(), path.parent.relative_to(out).as_posix()
+        if marker not in text:  # the emails' web copies (correo/<kind>/<date>/) are not site pages
+            continue
+        spanish, english = text.split(marker)
+        halves[("" if slug == "." else slug + "/")] = {"es": spanish, "en": english}
+    checked = 0
+    for folder, versions in halves.items():
+        for lang, html in versions.items():
+            nav_html = html[html.index('<nav class="site-nav"'):html.index("</nav>")]
+            drops = re.findall(r'<li class="has-drop"><a href="([^"]*)"[^>]*>([^<]+)</a><button type="button" '
+                               r'class="drop-toggle" aria-expanded="false" aria-controls="([^"]+)" aria-label="([^"]+)" '
+                               r'hidden>.*?<div class="nav-drop" id="([^"]+)">(.*?)</div>', nav_html, re.S)
+            assert [label for _, label, *_ in drops] == (
+                ["Actividad", "Empleo", "Inflación", "Mercados", "Comercio", "Fiscal", "Riesgos", "Internacional", "Métodos",
+                 "Acerca de"] if lang == "es" else
+                ["Activity", "Jobs", "Inflation", "Markets", "Trade", "Fiscal", "Risks", "International", "Methods", "About"])
+            for page_href, label, controls, toggle, panel, links in drops:
+                assert controls == panel and panel.startswith("en-menu-" if lang == "en" else "menu-")
+                assert label in toggle and ";" not in toggle
+                assert len(re.findall(rf'id="{panel}"', html)) == 1
+                for href in re.findall(r'<a href="([^"]+)">', links):
+                    target = urlsplit(urljoin("https://x/" + folder, href))
+                    if href.startswith("#"):
+                        assert urljoin("https://x/" + folder, page_href).split("?")[0] == "https://x/" + folder
+                    else:
+                        assert (target.query == "lang=en") == (lang == "en"), href
+                    page = halves[target.path.lstrip("/")][lang]
+                    assert target.fragment.startswith("en-") == (lang == "en"), href
+                    assert f'id="{target.fragment}"' in page, (folder, href)
+                    checked += 1
+    assert checked > 500
+
+
 def synthetic_monthly(start, values):
     return pd.Series(values, index=pd.date_range(start, periods=len(values), freq="MS"), dtype=float)
 

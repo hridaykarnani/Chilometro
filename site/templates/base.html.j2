@@ -48,10 +48,20 @@
 </header>
 <div class="navbar">
   <div class="wrap">
+    {# A page with sections lists them in a dropdown under its name: a mouse opens it by hovering, the keyboard by the
+       button after the name, which stays out of sight until it has the focus. charts.js shows the buttons and opens the
+       dropdowns, only while the whole menu fits on the screen. #}
     <nav class="site-nav" aria-label="{{ v.s.nav_label }}">
       <ul>
       {% for n in v.nav %}
-        <li><a href="{{ n.href }}"{% if n.active %} aria-current="page"{% endif %}>{{ n.label }}</a></li>
+        <li{% if n.sections %} class="has-drop"{% endif %}><a href="{{ n.href }}"{% if n.active %} aria-current="page"{% endif %}>{{ n.label }}</a>
+        {%- if n.sections %}<button type="button" class="drop-toggle" aria-expanded="false" aria-controls="{{ v.anchor }}menu-{{ n.slug }}" aria-label="{{ n.toggle }}" hidden><svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+          <div class="nav-drop" id="{{ v.anchor }}menu-{{ n.slug }}">
+            <ul class="drop-list" style="--rows: {{ n.rows }}">
+            {% for s in n.sections %}<li><a href="{{ s.href }}">{{ s.title }}</a></li>{% endfor %}
+            </ul>
+          </div>
+        {% endif %}</li>
       {% endfor %}
       </ul>
     </nav>

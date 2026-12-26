@@ -334,7 +334,9 @@ def how_to(f: F) -> tuple[str, str, str]:
                 "entre otros.",
                 "This page sums up Chile's economy with the latest public data: what came out this week, the headline "
                 "numbers, how inflation, jobs, activity and the policy rate are doing, among other things."),
-            f.t("El menú lleva a cada tema en detalle y el buscador (o la tecla /) encuentra cualquier indicador. Los "
-                "botones de cada gráfico cambian el período o pasan de nivel a variación, y bajo él están sus datos.",
-                "The menu leads to each topic in detail, and the search box (or the / key) finds any indicator. Each "
-                "chart's buttons change the period or switch between level and change, and its data sit below it."))
+            f.t("El menú lleva a cada tema, y con el cursor encima muestra sus secciones. El buscador (o la tecla /) "
+                "encuentra cualquier indicador. Los botones de cada gráfico cambian el período o pasan de nivel a "
+                "variación, y bajo él están sus datos.",
+                "The menu leads to each topic, and shows its sections when the pointer rests on it. The search box (or "
+                "the / key) finds any indicator. Each chart's buttons change the period or switch between level and "
+                "change, and its data sit below it."))

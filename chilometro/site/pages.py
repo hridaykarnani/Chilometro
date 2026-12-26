@@ -46,10 +46,28 @@ NAV = [
 
 
 @dataclass
+class NavLink:
+    href: str
+    title: str
+
+
+# A dropdown with more sections than this sets them in two columns, read down the first and then the second.
+DROP_ONE_COLUMN = 9
+
+
+@dataclass
 class NavItem:
     href: str
     label: str
     active: bool
+    slug: str = ""
+    toggle: str = ""  # what the keyboard's button names: the page whose sections it shows
+    sections: list[NavLink] = field(default_factory=list)  # the page's sections, in the dropdown under its name
+
+    @property
+    def rows(self) -> int:
+        n = len(self.sections)
+        return (n + 1) // 2 if n > DROP_ONE_COLUMN else n
 
 
 @dataclass
@@ -184,8 +202,20 @@ def href(prefix: str, slug: str, lang: str, anchor: str = "") -> str:
     return path + ("?lang=en" if lang == "en" else "") + anchor
 
 
-def nav(prefix: str, current: str, lang: str) -> list[NavItem]:
-    return [NavItem(href(prefix, slug, lang), es if lang == "es" else en, slug == current) for slug, es, en in NAV]
+def nav(prefix: str, current: str, lang: str, menus: dict | None = None) -> list[NavItem]:
+    """The menu. ``menus`` gives the pages' sections in ``lang`` (slug: [(id, title), ...]): a page with two or more
+    has them in a dropdown under its name (charts.js opens it), each a link to its place on the page. On the page
+    itself the links are bare anchors, so they move down the page without loading it again."""
+    anchor = "en-" if lang == "en" else ""
+    items = []
+    for slug, es, en in NAV:
+        label = es if lang == "es" else en
+        parts = (menus or {}).get(slug, [])
+        sections = [NavLink(f"#{anchor}{sid}" if slug == current else href(prefix, slug, lang, f"#{anchor}{sid}"), title)
+                    for sid, title in parts] if len(parts) > 1 else []
+        toggle = (f"Secciones de la página {label}" if lang == "es" else f"Sections of the {label} page") if sections else ""
+        items.append(NavItem(href(prefix, slug, lang), label, slug == current, slug, toggle, sections))
+    return items
 
 
 def santiago(moment: datetime) -> datetime:
@@ -1789,6 +1819,12 @@ def build(
                         week_note(d, f, local), how_to(f)) for code, f in fs.items()}
     methods = {code: methods_page(f, d, checks) for code, f in fs.items()}
     abouts = {code: about_page(f) for code, f in fs.items()}
+    # The menu's dropdowns: each section page's sections, Métodos' topics and Acerca de's, in each language. Inicio and
+    # Calendario have none: the front page shows its parts at once, and the calendar is one list by month.
+    menus = {code: {page.slug: [(s.id, s.title) for s in page.sections] for page in sections[code]} for code in fs}
+    for code in fs:
+        menus[code]["metodos"] = [(t.id, t.title) for t in methods[code].topics]
+        menus[code]["acerca"] = [(t.id, t.title) for t in abouts[code].topics]
 
     # The search index covers every page and is embedded in each of them.
     from chilometro.site.search import home_entries, index_json, methods_entries, page_entries
@@ -1807,7 +1843,7 @@ def build(
 
     def versions(slug: str, page_for) -> list[Version]:
         prefix = depth(slug)
-        return [Version(code, strings(f, as_of, now), nav(prefix, slug, code), "" if code == "es" else "en-",
+        return [Version(code, strings(f, as_of, now), nav(prefix, slug, code, menus[code]), "" if code == "es" else "en-",
                         href(prefix, "", code), page_for(code, f)) for code, f in fs.items()]
 
     written: list[str] = []
