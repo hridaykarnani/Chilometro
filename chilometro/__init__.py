@@ -1,3 +1,3 @@
-"""Chilómetro: Indicadores Económicos de Chile (economic indicators for Chile)."""
+"""Chilómetro: Métricas de la economía chilena (metrics of the Chilean economy)."""
 
 __version__ = "0.1.0"

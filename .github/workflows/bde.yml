@@ -500,8 +500,12 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # A missing archive (renamed, or a token that no longer reaches it) warns instead of failing the pull: the raw
+      # responses stay in this run's 90-day artifact.
       - name: Check out the vintage archive
+        id: archive
         if: always() && steps.secret_check.outcome == 'success' && env.HAS_VINTAGES_TOKEN == 'true' && hashFiles('data/vintages/**') != ''
+        continue-on-error: true
         uses: actions/checkout@v4
         with:
           repository: ${{ env.VINTAGES_REPO }}
@@ -512,8 +516,13 @@ jobs:
           sparse-checkout: README.md
           sparse-checkout-cone-mode: false
 
+      - name: Say the archive could not be reached
+        if: always() && steps.archive.outcome == 'failure'
+        run: |
+          echo "::warning title=Archive::Could not check out ${VINTAGES_REPO}. This run's raw responses stay in its artifact for 90 days. If the archive repository has another name, rename it to the default or set the repository variable VINTAGES_REPO."
+
       - name: Push new vintages to the archive
-        if: always() && steps.secret_check.outcome == 'success' && env.HAS_VINTAGES_TOKEN == 'true' && hashFiles('data/vintages/**') != ''
+        if: always() && steps.archive.outcome == 'success'
         run: |
           cp -R data/vintages/. vintage-archive/
           cd vintage-archive

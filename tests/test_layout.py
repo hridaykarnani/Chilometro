@@ -1,8 +1,11 @@
 """The repository's indexes stay complete: every house measure is listed in measures/README.md and every script in
-scripts/README.md, and each measure folder has its three files."""
+scripts/README.md, and each measure folder has its three files. The site's earlier names appear nowhere."""
 
 import json
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 

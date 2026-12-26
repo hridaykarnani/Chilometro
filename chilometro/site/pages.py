@@ -16,6 +16,8 @@ from chilometro.calendar import read_calendar
 from chilometro.ene_flows import with_adjusted
 from chilometro.site.charts import safe_json
 from chilometro.site.data import ROOT, Data
+from chilometro.site.brand import NAME, SUBTITLE
+from chilometro.site.brand import context as brand_context
 from chilometro.site.fmt import EN, ES, SITE, F
 from chilometro.site.home import (Panel, Tile, Table, Upcoming, q_activity, q_inflation, q_labor, q_policy, recent_releases,
                                    tables, tiles, upcoming)
@@ -201,7 +203,7 @@ def santiago(moment: datetime) -> datetime:
 def strings(f: F, as_of: datetime | None, now: datetime) -> dict:
     stamp = lambda x: f"{f.day(pd.Timestamp(x.date()))}, {x:%H:%M} UTC"  # noqa: E731
     return {
-        "subtitle": f.t("Indicadores Económicos de Chile", "Economic Indicators for Chile"),
+        "subtitle": f.t(*SUBTITLE),
         "dateline": f.t(f"Datos al {f.long_day(santiago(as_of).date())}",
                         f"Data as of {f.long_day(santiago(as_of).date())}") if as_of else "",
         "skip": f.t("Ir al contenido", "Skip to content"),
@@ -1825,7 +1827,7 @@ def build(
         html = env.get_template(template).render(versions=vs, title=title, description=description,
                                                  prefix=depth(slug), canonical=canonical, front=not slug,
                                                  chart_data=chart_data, tool_data=safe_json(tools) if tools else "",
-                                                 noindex=noindex, **page_assets)
+                                                 noindex=noindex, brand=brand_context(), **page_assets)
         if not noindex:
             written.append(canonical)
         folder = out / slug if slug else out
@@ -1839,7 +1841,7 @@ def build(
         return path
 
     home = write("", "index.html.j2", versions("", lambda code, f: homes[code]),
-        "Chilómetro: Indicadores Económicos de Chile",
+        f"{NAME}: {SUBTITLE[0]}",
         "Los indicadores económicos de Chile en una página: actividad, empleo, inflación, el Banco Central, la UF y el dólar, "
         "con datos oficiales actualizados cada día. In Spanish and English.")
 

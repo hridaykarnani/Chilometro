@@ -29,7 +29,7 @@ class FakeResponse:
 
 class FakeSession:
     def get(self, url, timeout, headers):
-        assert "Chilómetro" in headers["User-Agent"]
+        assert "Chilometro" in headers["User-Agent"]
         return FakeResponse(b"<html><title>Synthetic</title><body><p>Enero</p></body></html>")
 
 

@@ -1,9 +1,9 @@
-/* Chilómetro: Indicadores Económicos de Chile.
+/* Chilómetro: Métricas de la economía chilena.
 
    A newspaper's statistics page rather than an app: type, rules and tabular figures carry the structure; there are no
-   cards and no shadows except on things that float (tooltips, search results). One bold element: the lapis masthead.
+   cards and no shadows except on things that float (tooltips, search results). One bold element: the burnished-copper masthead.
    Data colors come from Chilean materials (lapis, copper, the Pacific, the Atacama's ochre), validated for color-vision
-   deficiency in each mode; dark mode is the Atacama night, stepped separately, not flipped.
+   deficiency in each mode; dark mode is stepped separately, not flipped. Neutrals are graphite grays, no blue tint.
 
    Typeface: Archivo (Omnibus-Type), one variable family, its width axis doing the work: condensed for headlines and
    headline numbers, normal width for reading. Fonts are loaded in base.html.j2 (their address depends on the page). */
@@ -11,22 +11,25 @@
 .viz-root {
   color-scheme: light;
   --paper: #ffffff;
-  --ink: #182033;
-  --slate: #586377;
-  --rule: #d8dde6;
-  --rule-strong: #182033;
-  --grid: #e9ecf2;
-  --axis: #b7bfcc;
-  --wash: #f3f5f9;          /* hover and pressed states */
-  --band: #17336f;          /* the lapis masthead */
-  --band-deep: #10275a;
+  --ink: #1d1f23;
+  --slate: #5c6168;
+  --rule: #dcdee2;
+  --rule-strong: #1d1f23;
+  --grid: #ecedef;
+  --axis: #babec4;
+  --wash: #f4f4f5;          /* hover and pressed states */
+  --band: #7b3f22;          /* the masthead: burnished copper () */
+  --band-deep: #5d2f19;
   --band-ink: #ffffff;
-  --band-soft: #bccbee;
-  --band-rule: rgba(255, 255, 255, 0.22);
+  --band-soft: #f2d6c6;
+  --band-rule: rgba(255, 255, 255, 0.24);
+  --accent: #a5532a;        /* copper: the menu's current page and the calendar's marks */
+  --mark-star: #ffffff;     /* the mark's star, on the copper */
+  --bar-highlight: #3a3e44; /* the highlighted bar in bar tables (Chile, the Metropolitan Region) */
   --lapis: #2a5cc0;
   --link: #22509f;
   --float: #ffffff;         /* tooltips and menus */
-  --shadow: 0 12px 32px rgba(16, 28, 56, 0.16);
+  --shadow: 0 12px 32px rgba(20, 22, 26, 0.16);
   --series-1: #2a5cc0;      /* lapis */
   --series-2: #c25a24;      /* copper */
   --series-3: #00908a;      /* Pacific */
@@ -45,56 +48,60 @@
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
-    --paper: #0e1526;
-    --ink: #e7ebf3;
-    --slate: #a3adc2;
-    --rule: #27324e;
-    --rule-strong: #e7ebf3;
-    --grid: #1c2640;
-    --axis: #3b4869;
-    --wash: #17213a;
-    --band: #132a5e;
-    --band-deep: #0d1f48;
-    --band-soft: #a7b8e6;
+    --paper: #141517;
+    --ink: #e8e9eb;
+    --slate: #a8acb2;
+    --rule: #2d3034;
+    --rule-strong: #e8e9eb;
+    --grid: #1f2124;
+    --axis: #44484e;
+    --wash: #1d1f22;
+    --band: #5a2e18;
+    --band-deep: #43220f;
+    --band-soft: #ecd0c0;
+    --accent: #dc7840;
+    --bar-highlight: #d5d9de;
     --lapis: #6690e8;
     --link: #93b2f3;
-    --float: #17213a;
+    --float: #1d1f22;
     --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
     --series-1: #6690e8;
     --series-2: #dc7840;
     --series-3: #1fab9f;
     --series-4: #c29421;
-    --neutral: #6b7690;
-    --reference: #6b7690;
-    --deemph: #6f7a93;
-    --bar-muted: #45526f;
+    --neutral: #6f747c;
+    --reference: #6f747c;
+    --deemph: #72777f;
+    --bar-muted: #4a4e55;
   }
 }
 :root[data-theme="dark"] .viz-root {
   color-scheme: dark;
-  --paper: #0e1526;
-  --ink: #e7ebf3;
-  --slate: #a3adc2;
-  --rule: #27324e;
-  --rule-strong: #e7ebf3;
-  --grid: #1c2640;
-  --axis: #3b4869;
-  --wash: #17213a;
-  --band: #132a5e;
-  --band-deep: #0d1f48;
-  --band-soft: #a7b8e6;
+  --paper: #141517;
+  --ink: #e8e9eb;
+  --slate: #a8acb2;
+  --rule: #2d3034;
+  --rule-strong: #e8e9eb;
+  --grid: #1f2124;
+  --axis: #44484e;
+  --wash: #1d1f22;
+  --band: #5a2e18;
+  --band-deep: #43220f;
+  --band-soft: #ecd0c0;
+  --accent: #dc7840;
+  --bar-highlight: #d5d9de;
   --lapis: #6690e8;
   --link: #93b2f3;
-  --float: #17213a;
+  --float: #1d1f22;
   --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
   --series-1: #6690e8;
   --series-2: #dc7840;
   --series-3: #1fab9f;
   --series-4: #c29421;
-  --neutral: #6b7690;
-  --reference: #6b7690;
-  --deemph: #6f7a93;
-  --bar-muted: #45526f;
+  --neutral: #6f747c;
+  --reference: #6f747c;
+  --deemph: #72777f;
+  --bar-muted: #4a4e55;
 }
 
 * { box-sizing: border-box; }
@@ -127,7 +134,7 @@ h3 { font-size: 17px; font-weight: 640; line-height: 1.3; margin: 0 0 6px; }
 .num, .tabular { font-variant-numeric: tabular-nums lining-nums; }
 .num { text-align: right !important; }
 
-/* ---------------------------------------------------------------- masthead (the lapis band) */
+/* ---------------------------------------------------------------- masthead (the copper band) */
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--paper); color: var(--ink);
   padding: 8px 14px; border: 2px solid var(--lapis); border-radius: 3px; }
 .skip-link:focus { top: 10px; }
@@ -136,8 +143,12 @@ h3 { font-size: 17px; font-weight: 640; line-height: 1.3; margin: 0 0 6px; }
   padding-top: 26px; padding-bottom: 24px; }
 .mast-brand { min-width: 0; }
 .wordmark-title { margin: 0; font-size: inherit; line-height: inherit; color: inherit; }
-.wordmark { display: inline-block; color: var(--band-ink); text-decoration: none; font-size: 64px; line-height: 0.86;
+.wordmark { display: inline-flex; align-items: baseline; gap: 0.17em; color: var(--band-ink); text-decoration: none; font-size: 64px; line-height: 0.86;
   font-stretch: 62%; font-weight: 820; letter-spacing: -0.012em; }
+/* The mark: a graduated ruler with the lone star at today's reading (chilometro/site/brand.py), sized in em so it
+   follows the wordmark. */
+.brand-mark { flex: none; width: 0.525em; height: 0.8em; overflow: visible; }
+.brand-mark .mark-star { fill: var(--mark-star, currentColor); }
 .wordmark:hover { text-decoration: none; }
 .mast-sub { margin: 8px 0 0; font-size: 18px; font-weight: 450; color: var(--band-ink); }
 .mast-date { margin: 4px 0 0; font-size: 14px; color: var(--band-soft); }
@@ -160,7 +171,7 @@ h3 { font-size: 17px; font-weight: 640; line-height: 1.3; margin: 0 0 6px; }
 .site-nav a { display: block; padding: 15px 0 13px; color: var(--slate); text-decoration: none; font-size: 15px;
   font-weight: 500; white-space: nowrap; border-bottom: 3px solid transparent; }
 .site-nav a:hover { color: var(--ink); }
-.site-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--lapis); font-weight: 650; }
+.site-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 650; }
 .lang-toggle { flex: none; font: inherit; font-size: 14px; font-weight: 550; color: var(--ink); background: transparent;
   border: 1px solid var(--axis); border-radius: 3px; padding: 5px 12px; min-height: 34px; cursor: pointer; }
 .lang-toggle:hover { background: var(--wash); }
@@ -519,7 +530,7 @@ main:focus { outline: none; }
 .bars .track { position: relative; display: block; height: 12px; }
 .bars .zero { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--axis); }
 .bars .bar { position: absolute; top: 0; height: 12px; background: var(--bar-muted); }
-.bars .highlight .bar { background: var(--lapis); }
+.bars .highlight .bar { background: var(--bar-highlight); }
 /* A second measure on the same scale: a copper dot with a paper ring, over the bar (regional consumption beside GDP). */
 .bars .dot { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
   background: var(--series-2); box-shadow: 0 0 0 2px var(--paper); }
@@ -626,13 +637,13 @@ main:focus { outline: none; }
 @media (max-width: 760px) { .mail-form button.mail-secondary { margin: 10px 0 0; } }
 .up-list.cal-list li { grid-template-columns: 8.2em minmax(0, 1fr) auto; }
 .cal-list li.key .up-name { font-weight: 600; }
-.on-site { display: inline-block; font-size: 12px; font-weight: 500; color: var(--lapis); border: 1px solid currentColor;
+.on-site { display: inline-block; font-size: 12px; font-weight: 500; color: var(--accent); border: 1px solid currentColor;
   border-radius: 3px; padding: 0 6px; margin-left: 6px; white-space: nowrap; }
 .cal-tools { margin: 18px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 15px; }
 .cal-filter { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 1px solid var(--axis);
   border-radius: 3px; padding: 5px 12px; cursor: pointer; }
 .cal-filter:hover { background: var(--wash); }
-.cal-filter[aria-pressed="true"] { border-color: var(--lapis); box-shadow: inset 0 0 0 1px var(--lapis); }
+.cal-filter[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .site-only .cal-list li:not(.key) { display: none; }
 .site-only .cal-month:not(:has(li.key)) { display: none; }
 
@@ -640,7 +651,7 @@ main:focus { outline: none; }
 .site-footer { margin-top: 72px; background: var(--band-deep); color: var(--band-soft); font-size: 14px; }
 .site-footer > .wrap { padding-top: 28px; padding-bottom: 36px; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: 18px 48px; }
-.foot-name { margin: 0; color: var(--band-ink); font-size: 30px; line-height: 1; font-stretch: 62%; font-weight: 820; }
+.foot-name { margin: 0; display: flex; align-items: baseline; gap: 0.17em; color: var(--band-ink); font-size: 30px; line-height: 1; font-stretch: 62%; font-weight: 820; }
 .foot-sub { margin: 6px 0 0; }
 .site-footer p { margin: 0 0 10px; max-width: 80ch; }
 .site-footer a { color: var(--band-ink); }

@@ -35,6 +35,7 @@ import secrets
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from email.utils import formataddr, parseaddr
 from pathlib import Path
 from urllib.parse import parse_qs, quote
 
@@ -269,7 +270,7 @@ TEXTS = {
                "button": "Change my emails",
                "ignore": "If you did not ask for this, ignore this message. Nothing changes."},
     },
-    "signature": {"es": "Chilómetro, Indicadores Económicos de Chile", "en": "Chilómetro, Economic Indicators for Chile"},
+    "signature": {"es": "Chilómetro, Métricas de la economía chilena", "en": "Chilómetro, Metrics of the Chilean economy"},
 }
 
 
@@ -283,19 +284,25 @@ def form_email(kind: str, lang: str, link: str, list_names: str, site: str) -> t
     page = (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1"></head>'
             '<body style="margin:0;padding:24px 16px;background:#ffffff;">'
-            '<div style="max-width:520px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#182033;">'
-            '<p style="margin:0 0 20px 0;font-size:22px;font-weight:700;color:#17336f;">Chilómetro</p>'
+            '<div style="max-width:520px;margin:0 auto;font-family:Arial,Helvetica,sans-serif;color:#1d1f23;">'
+            '<p style="margin:0 0 20px 0;font-size:22px;font-weight:700;color:#7b3f22;">Chilómetro</p>'
             f'<p style="margin:0 0 12px 0;font-size:16px;line-height:1.5;">{e(intro)}</p>'
             f'<p style="margin:0 0 20px 0;font-size:16px;line-height:1.5;">{e(t["action"])}</p>'
             f'<p style="margin:0 0 20px 0;"><a href="{e(link)}" style="display:inline-block;padding:11px 20px;'
-            'background:#17336f;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;border-radius:4px;">'
+            'background:#7b3f22;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;border-radius:4px;">'
             f'{e(t["button"])}</a></p>'
-            f'<p style="margin:0 0 20px 0;font-size:13px;line-height:1.5;color:#586377;word-break:break-all;">{e(link)}</p>'
+            f'<p style="margin:0 0 20px 0;font-size:13px;line-height:1.5;color:#5c6168;word-break:break-all;">{e(link)}</p>'
             f'<p style="margin:0 0 20px 0;font-size:14px;line-height:1.5;">{e(t["ignore"])}</p>'
-            f'<p style="margin:0;font-size:13px;line-height:1.5;color:#586377;">{e(TEXTS["signature"][lang])}<br>'
-            f'<a href="{e(home)}" style="color:#586377;">{e(site.removeprefix("https://").rstrip("/"))}</a></p>'
+            f'<p style="margin:0;font-size:13px;line-height:1.5;color:#5c6168;">{e(TEXTS["signature"][lang])}<br>'
+            f'<a href="{e(home)}" style="color:#5c6168;">{e(site.removeprefix("https://").rstrip("/"))}</a></p>'
             '</div></body></html>')
     return t["subject"], text, page
+
+
+def mime_sender(sender: str) -> str:
+    """The sender as SES takes it: a name outside ASCII ("Chilómetro") goes as an RFC 2047 encoded word."""
+    name, address = parseaddr(sender)
+    return formataddr((name, address)) if name and address else sender
 
 
 class Mailer:
@@ -311,7 +318,7 @@ class Mailer:
 
             self.client = boto3.client("sesv2")
         utf8 = lambda data: {"Data": data, "Charset": "UTF-8"}
-        kwargs = {"FromEmailAddress": self.config.sender, "Destination": {"ToAddresses": [to]},
+        kwargs = {"FromEmailAddress": mime_sender(self.config.sender), "Destination": {"ToAddresses": [to]},
                   "Content": {"Simple": {"Subject": utf8(subject), "Body": {"Text": utf8(text), "Html": utf8(page)}}}}
         if self.config.reply_to:
             kwargs["ReplyToAddresses"] = [self.config.reply_to]

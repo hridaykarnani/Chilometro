@@ -42,7 +42,7 @@ OFFICIAL_HOSTS = {
     "www.federalreserve.gov",  # the Federal Reserve Board: the excess bond premium (public domain), for the FCI
     "www.financialresearch.gov",  # the US Treasury's Office of Financial Research: its financial stress index, for the FCI
 }
-USER_AGENT = "Chilómetro/0.1 (+https://github.com/hridaykarnani/Chilometro)"
+USER_AGENT = "Chilometro/0.1 (+https://github.com/hridaykarnani/Chilometro)"
 SOURCE = "web"
 _SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 

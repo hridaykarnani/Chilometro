@@ -1,6 +1,6 @@
 """Fiscal, Simulador de deuda: central government gross debt over the next ten years under the reader's assumptions,
 against the 45% anchor (a Tool, as the calculators in tools.py: the form runs in site/static/tools.js, which redraws
-the chart through charts.js's ChilómetroCharts.update).
+the chart through charts.js's ChilometroCharts.update).
 
 Debt at the end of each year, % of GDP: d_t = d_{t-1} / ((1 + g)(1 + pi)) + deficit_t + flows, where g is real GDP
 growth, pi the GDP deflator's inflation, deficit_t minus the balance path plus the reader's additional deficit, and flows

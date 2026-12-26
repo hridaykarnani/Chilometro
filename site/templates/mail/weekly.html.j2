@@ -1,11 +1,11 @@
 {#- "Datos de la semana" as HTML for mail programs: tables for layout, styles inline, one column up to 640 px. The
     <style> block only adds dark mode and narrow screens where the program reads it (Apple Mail, iOS, Gmail's app).
     Every text comes from chilometro.mail.weekly; this file only arranges it. -#}
-{%- set ink = "#182033" -%}
-{%- set slate = "#586377" -%}
-{%- set rule = "#d8dde6" -%}
-{%- set lapis = "#2a5cc0" -%}
-{%- set band = "#17336f" -%}
+{%- set ink = "#1d1f23" -%}
+{%- set slate = "#5c6168" -%}
+{%- set rule = "#dcdee2" -%}
+{%- set link = "#22509f" -%}
+{%- set band = "#7b3f22" -%}
 {%- set font = "Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" -%}
 {%- macro tone(change) -%}
 {%- if change.tone == "up" -%}color:#1B7A4B;font-weight:600;{%- elif change.tone == "down" -%}color:#C0392B;font-weight:600;{%- else -%}color:{{ ink }};{%- endif -%}
@@ -47,9 +47,9 @@
 <title>{{ w.subject }}</title>
 <style>
   @media (prefers-color-scheme: dark) {
-    .page, .sheet { background:#131b2e !important; }
-    .sheet td, .sheet th, .sheet div, .sheet p, .sheet span, .sheet a { color:#e6eaf2 !important; border-color:#3a4660 !important; }
-    .sheet .muted, .sheet .muted a { color:#a7b1c4 !important; }
+    .page, .sheet { background:#141517 !important; }
+    .sheet td, .sheet th, .sheet div, .sheet p, .sheet span, .sheet a { color:#e8e9eb !important; border-color:#2d3034 !important; }
+    .sheet .muted, .sheet .muted a { color:#a8acb2 !important; }
     .sheet .up, .sheet .up a { color:#4cc38a !important; }
     .sheet .down, .sheet .down a { color:#f0776a !important; }
   }
@@ -72,7 +72,7 @@
       <tr>
         <td style="font-family:{{ font }};color:#ffffff;">
           <div style="font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-0.01em;color:#ffffff;">{{ w.labels.brand }}</div>
-          <div style="font-size:13px;line-height:1.3;color:#d5dcf0;padding-top:2px;">{{ w.labels.tagline }}</div>
+          <div style="font-size:13px;line-height:1.3;color:#f2d6c6;padding-top:2px;">{{ w.labels.tagline }}</div>
         </td>
         <td align="right" valign="top" style="font-family:{{ font }};font-size:12.5px;"><a href="{{ w.web_url }}" style="color:#ffffff;text-decoration:underline;">{{ w.labels.web }}</a></td>
       </tr>
@@ -129,7 +129,7 @@
       {%- if p.image %}
       <div style="padding-top:10px;"><a href="{{ p.url }}"><img src="{{ p.image }}" width="592" alt="{{ p.alt }}" style="display:block;width:100%;max-width:592px;height:auto;border:1px solid {{ rule }};"></a></div>
       {%- endif %}
-      <div style="font-size:13px;line-height:1.4;padding-top:6px;"><a href="{{ p.url }}" style="color:{{ lapis }};text-decoration:underline;">{{ w.labels.see }}</a></div>
+      <div style="font-size:13px;line-height:1.4;padding-top:6px;"><a href="{{ p.url }}" style="color:{{ link }};text-decoration:underline;">{{ w.labels.see }}</a></div>
     </td></tr>
     {%- endfor %}
     {%- endif %}

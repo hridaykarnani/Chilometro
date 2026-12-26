@@ -191,7 +191,7 @@ Resources:
     Type: AWS::Lambda::Function
     Properties:
       FunctionName: chilometro-readers
-      Description: Chilómetro's reader list (chilometro/mail/readers.py). GitHub Actions deploys the code (mail-api workflow).
+      Description: Chilometro's reader list (chilometro/mail/readers.py). GitHub Actions deploys the code (mail-api workflow).
       Runtime: python3.12
       Architectures: [arm64]
       Handler: index.handler
@@ -274,7 +274,7 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       RoleName: chilometro-github
-      Description: Workflows on the main branch of the Chilómetro repository send the emails and deploy the reader API.
+      Description: Workflows on the main branch of the Chilometro repository send the emails and deploy the reader API.
       MaxSessionDuration: 3600
       AssumeRolePolicyDocument:
         Version: "2012-10-17"

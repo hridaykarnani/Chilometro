@@ -22,6 +22,7 @@ from chilometro import metrics
 from chilometro.calendar import _fold
 from chilometro.dollar import market_days
 from chilometro.releases import updates_site
+from chilometro.site.brand import NAME as SITE_NAME, SUBTITLE
 from chilometro.site.data import Data
 from chilometro.site.fmt import DASH, DAYS_FULL, EN, ES, SITE, F, _ok
 
@@ -1052,7 +1053,7 @@ def build_weekly(d: Data, lang: str, issue) -> Weekly:
     preheader = lede[0] if lede else t("Lo que se publicó en la semana, los mercados y lo que viene.",
                                        "What came out this week, the markets and what comes next.")
     labels = {
-        "brand": "Chilómetro", "tagline": t("Indicadores Económicos de Chile", "Economic Indicators for Chile"),
+        "brand": SITE_NAME, "tagline": t(*SUBTITLE),
         "web": t("Leer en la web", "Read on the web"),
         "released": t("Lo que se publicó", "What came out"),
         "col_release": t("Publicación", "Release"), "col_value": t("Dato", "Figure"),

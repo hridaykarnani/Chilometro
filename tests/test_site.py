@@ -22,8 +22,8 @@ def test_page_builds_with_no_data(tmp_path):
     assert page.count('class="tile"') == 30  # fifteen per language
     assert page.count('class="q-card q-row"') == 8  # the four questions per language
     # The name and subtitle in both languages, the old name and tagline gone, and the typeface served beside the pages.
-    assert '<a class="wordmark" href="./">Chilómetro</a>' in page and "Indicadores Económicos de Chile" in page
-    assert "Economic Indicators for Chile" in page
+    assert '<span class="wordmark-text">Chilómetro</span></a>' in page and "Métricas de la economía chilena" in page
+    assert "Metrics of the Chilean economy" in page and 'class="brand-mark"' in page
     assert "pulso de la economía" not in page
     assert (tmp_path / "out" / "fonts" / "archivo-latin.woff2").exists() and (tmp_path / "out" / "fonts" / "OFL.txt").exists()
     assert 'url("fonts/archivo-latin.woff2")' in page

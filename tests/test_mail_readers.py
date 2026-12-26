@@ -241,3 +241,24 @@ def test_the_forms_emails_have_no_semicolons(kind, lang):
     subject, text, page = readers.form_email(kind, lang, "https://x.example.org/#t=1", "Datos de la semana",
                                              "https://hridaykarnani.github.io/Chilometro/")
     assert ";" not in subject + text + visible_text(page)
+
+
+def test_the_sender_name_reaches_ses_encoded():
+    """SES takes a sender name outside ASCII only as an RFC 2047 encoded word: Chilómetro carries an accent."""
+
+    class FakeSes:
+        def __init__(self):
+            self.calls = []
+
+        def send_email(self, **kwargs):
+            self.calls.append(kwargs)
+
+    ses = FakeSes()
+    readers.Mailer(CONFIG, client=ses).send("ana@example.com", "Asunto", "texto", "<p>página</p>")
+    sender = ses.calls[0]["FromEmailAddress"]
+    assert sender.isascii() and sender.endswith(" <datos@chilometro.example.org>")
+    from email.header import decode_header, make_header
+
+    assert str(make_header(decode_header(sender.split(" <")[0]))) == "Chilómetro"
+    assert readers.mime_sender("datos@example.org") == "datos@example.org"
+    assert ses.calls[0]["ConfigurationSetName"] == "chilometro"

@@ -1399,8 +1399,8 @@
     copy.removeAttribute("aria-hidden");
     var chart = new XMLSerializer().serializeToString(copy);
     y += h + 22;
-    var site = document.documentElement.lang === "en" ? "Chilómetro: Economic Indicators for Chile"
-                                                       : "Chilómetro: Indicadores Económicos de Chile";
+    var site = document.documentElement.lang === "en" ? "Chilómetro: Metrics of the Chilean economy"
+                                                       : "Chilómetro: Métricas de la economía chilena";
     var where = address || (location.host + location.pathname);
     parts.push('<line x1="' + pad + '" x2="' + (pad + w) + '" y1="' + (y - 14) + '" y2="' + (y - 14) + '" stroke="' +
                (cs.getPropertyValue("--rule").trim() || "#d8dde6") + '" stroke-width="1"/>');
