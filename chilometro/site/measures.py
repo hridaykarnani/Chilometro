@@ -212,6 +212,9 @@ def site_measures(d: Data) -> dict[str, dict]:
     from chilometro.site.policy_rules import rules_measures
 
     out.update(rules_measures(d))
+    from chilometro.site.surprise_index import surprise_measures
+
+    out.update(surprise_measures(d))
     return {k: v for k, v in out.items() if v is not None}
 
 
