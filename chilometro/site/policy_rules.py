@@ -32,7 +32,7 @@ import pandas as pd
 
 from chilometro.site.charts import Switch, chart
 from chilometro.site.data import Data
-from chilometro.site.fmt import DASH, F, _ok
+from chilometro.site.fmt import F, _ok
 from chilometro.site.home import Panel
 from chilometro.site.sections import Grid, Section
 

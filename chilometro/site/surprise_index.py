@@ -23,7 +23,7 @@ import pandas as pd
 
 from chilometro.site.charts import chart
 from chilometro.site.data import Data
-from chilometro.site.fmt import DASH, F, _ok
+from chilometro.site.fmt import F, _ok
 from chilometro.site.home import Panel, cpi_surprise_table, imacec_surprise_table
 from chilometro.site.sections import Grid, Section, moved
 
