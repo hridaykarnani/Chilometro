@@ -2,9 +2,10 @@
 
 This module runs as one AWS Lambda function behind a public function URL (aws/chilometro-mail.yaml) and keeps readers in
 a DynamoDB table. It imports only the standard library and, when it runs for real, boto3, which the Lambda runtime
-has. The deploy package is this file as readers.py, a two-line index.py and registry/mail_lists.csv
-(scripts/package_mail_api.py). The sending step (chilometro/mail/send.py) reads the same table through ``Store`` and
-builds each reader's links with ``links``.
+has. The deploy package is this file as readers.py, a two-line index.py, registry/mail_lists.csv and site.txt, the
+site's address as chilometro/site/fmt.py has it (scripts/package_mail_api.py), so the emails' links follow the site
+when it moves to a domain of its own. The sending step (chilometro/mail/send.py) reads the same table through
+``Store`` and builds each reader's links with ``links``.
 
 The site's pages under correo/ call it (chilometro/site/mailpages.py, site/static/correo.js):
 
@@ -40,7 +41,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote
 
 LANGS = ("es", "en")
-SITE = "https://hridaykarnani.github.io/Chilometro/"
+SITE = "https://hridaykarnani.github.io/Chilometro/"  # as in chilometro/site/fmt.py (tests/test_mail_send.py checks)
 PENDING_DAYS = 7  # an unconfirmed sign-up is forgotten after a week (the table's time to live)
 COOLDOWN = 10 * 60  # seconds between two emails the form sends the same address
 PER_ADDRESS_DAILY = 3  # emails the form may send one address in a day
@@ -69,12 +70,23 @@ class Config:
 
     @classmethod
     def from_env(cls) -> Config:
+        """SITE_URL in the environment overrides the address packaged with the code, which is the usual source."""
         env = os.environ
-        site = env.get("SITE_URL") or SITE
+        site = env.get("SITE_URL") or packaged_site() or SITE
         return cls(table=env.get("TABLE", cls.table), sender=env.get("FROM_ADDRESS", cls.sender),
                    reply_to=env.get("REPLY_TO", ""), config_set=env.get("CONFIG_SET", ""),
                    site=site if site.endswith("/") else site + "/", tester=normalize(env.get("TEST_ADDRESS")) or "",
                    daily_cap=int(env.get("DAILY_CAP") or cls.daily_cap))
+
+
+def packaged_site(folder: Path | None = None) -> str:
+    """The site's address from site.txt beside this file (written by scripts/package_mail_api.py), or "" without it."""
+    path = (folder or HERE) / "site.txt"
+    try:
+        site = path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+    return site if site.startswith("https://") else ""
 
 
 def load_lists(path: str | Path | None = None, *, everything: bool = False) -> dict[str, dict]:

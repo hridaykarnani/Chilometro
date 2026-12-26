@@ -26,7 +26,7 @@ from email.utils import formatdate, make_msgid
 from html import escape
 from pathlib import Path
 
-from chilometro.mail.readers import links, load_lists
+from chilometro.mail.readers import SITE, links, load_lists
 
 ROOT = Path(__file__).resolve().parents[2]
 SETTINGS = ROOT / "registry" / "mail.json"
@@ -196,7 +196,7 @@ def send_issue(folder: Path, mode: str, store, ses, settings: Settings, *, today
 def _site(meta: dict, lang: str) -> str:
     web = (meta.get("web") or {}).get(lang) or ""
     cut = web.find("correo/")
-    return web[:cut] if cut > 0 else "https://hridaykarnani.github.io/Chilometro/"
+    return web[:cut] if cut > 0 else SITE
 
 
 def _by_lang(readers: list[dict]) -> dict:

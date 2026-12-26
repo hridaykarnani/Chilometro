@@ -22,7 +22,8 @@ from chilometro import metrics
 from chilometro.calendar import _fold
 from chilometro.dollar import market_days
 from chilometro.releases import updates_site
-from chilometro.site.brand import NAME as SITE_NAME, SUBTITLE
+from chilometro.site.brand import NAME as SITE_NAME
+from chilometro.site.brand import SUBTITLE
 from chilometro.site.data import Data
 from chilometro.site.fmt import DASH, DAYS_FULL, EN, ES, SITE, F, _ok
 

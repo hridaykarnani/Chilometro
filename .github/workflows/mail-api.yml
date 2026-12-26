@@ -1,15 +1,17 @@
 name: mail-api
 
-# Deploys the reader API's code (chilometro/mail/readers.py with registry/mail_lists.csv, packaged by
-# scripts/package_mail_api.py) to the Lambda function the AWS template made (aws/chilometro-mail.yaml), with the role in
-# registry/mail.json assumed through GitHub's OIDC token: no AWS keys are stored. Then checks that the API answers.
-# Runs when that code changes on main and by hand. Until registry/mail.json names the role, it only says so.
+# Deploys the reader API's code (chilometro/mail/readers.py with registry/mail_lists.csv and the site's address from
+# chilometro/site/fmt.py, packaged by scripts/package_mail_api.py) to the Lambda function the AWS template made
+# (aws/chilometro-mail.yaml), with the role in registry/mail.json assumed through GitHub's OIDC token: no AWS keys are
+# stored. Then checks that the API answers. Runs when that code or the site's address changes on main, and by hand.
+# Until registry/mail.json names the role, it only says so.
 
 on:
   push:
     branches: [main]
     paths:
       - "chilometro/mail/readers.py"
+      - "chilometro/site/fmt.py"
       - "registry/mail_lists.csv"
       - "registry/mail.json"
       - "scripts/package_mail_api.py"

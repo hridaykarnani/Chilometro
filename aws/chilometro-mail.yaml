@@ -11,12 +11,14 @@ Metadata:
       - Label: {default: Sending}
         Parameters: [Domain, Sender, SenderName, ReplyTo, MailFromLabel, TestAddress]
       - Label: {default: Site and GitHub}
-        Parameters: [SiteUrl, SiteOrigin, GitHubRepository, CreateGitHubProvider]
+        Parameters: [SiteOrigins, GitHubRepository, CreateGitHubProvider]
 
 Parameters:
   Domain:
     Type: String
-    Description: The domain the emails come from, one whose DNS you can edit (a subdomain such as chilometro.example.com).
+    Description: >-
+      The domain the emails come from, one whose DNS you can edit: the site's own domain (chilometro.cl) or a subdomain
+      of another (chilometro.example.com).
     AllowedPattern: "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
   Sender:
     Type: String
@@ -29,8 +31,11 @@ Parameters:
     Description: The name readers see as the sender.
   ReplyTo:
     Type: String
-    Description: Where readers' replies go.
-    AllowedPattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+    Default: ""
+    Description: >-
+      Optional. Where readers' replies go. Empty: replies go to the sending address itself (datos@ the Domain), which a
+      free forwarding rule at the domain's DNS host can send on to any inbox.
+    AllowedPattern: "^$|^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
   MailFromLabel:
     Type: String
     Default: bounce
@@ -42,14 +47,14 @@ Parameters:
     Description: >-
       Optional. An address of yours to test with while SES is in its sandbox. AWS sends it a verification link, and the
       reader API marks it as a tester when it subscribes.
-  SiteUrl:
-    Type: String
-    Default: https://hridaykarnani.github.io/Chilometro/
-    Description: The site's address, with the final slash. Readers are sent back to its correo/ pages.
-  SiteOrigin:
-    Type: String
+  SiteOrigins:
+    Type: CommaDelimitedList
     Default: https://hridaykarnani.github.io
-    Description: The site's origin, the only one allowed to call the reader API from a browser.
+    Description: >-
+      The site's origins, separated by commas, the only ones allowed to call the reader API from a browser: the
+      github.io address and, once the site has a domain of its own, that domain with and without www (for example
+      https://hridaykarnani.github.io,https://chilometro.cl,https://www.chilometro.cl). The site's address itself comes
+      with the API's code (scripts/package_mail_api.py), so moving the site needs no change here beyond its origin.
   GitHubRepository:
     Type: String
     Default: hridaykarnani/Chilometro
@@ -205,7 +210,7 @@ Resources:
           FROM_ADDRESS: !Sub "${SenderName} <${Sender}@${Domain}>"
           REPLY_TO: !Ref ReplyTo
           CONFIG_SET: !Ref ConfigSet
-          SITE_URL: !Ref SiteUrl
+          # No SITE_URL: the site's address travels with the code (site.txt, from chilometro/site/fmt.py).
           TEST_ADDRESS: !Ref TestAddress
           DAILY_CAP: "300"
       # A placeholder until the mail-api workflow uploads chilometro/mail/readers.py.
@@ -224,7 +229,7 @@ Resources:
       TargetFunctionArn: !GetAtt ReaderApi.Arn
       AuthType: NONE
       Cors:
-        AllowOrigins: [!Ref SiteOrigin]
+        AllowOrigins: !Ref SiteOrigins
         AllowMethods: [POST]
         AllowHeaders: [content-type]
         MaxAge: 86400

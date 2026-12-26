@@ -3,6 +3,7 @@
 the reader list is in memory, and every address is made up (example.com, example.org)."""
 
 import email
+import importlib.util
 import json
 import subprocess
 import sys
@@ -14,8 +15,10 @@ from pathlib import Path
 import pytest
 import yaml
 
+from chilometro.mail import readers
 from chilometro.mail.readers import MemoryStore
 from chilometro.mail.send import SendRefused, Settings, load_settings, personalize, record, send_issue
+from chilometro.site.fmt import SITE as FMT_SITE
 
 ROOT = Path(__file__).resolve().parents[1]
 SETTINGS = Settings(region="us-east-1", api="https://abc.lambda-url.us-east-1.on.aws/",
@@ -174,17 +177,19 @@ def test_the_package_runs_without_the_rest_of_the_code(tmp_path):
     subprocess.run([sys.executable, str(ROOT / "scripts" / "package_mail_api.py"), "--out", str(out)], check=True,
                    capture_output=True)
     with zipfile.ZipFile(out) as zf:
-        assert sorted(zf.namelist()) == ["index.py", "mail_lists.csv", "readers.py"]
+        assert sorted(zf.namelist()) == ["index.py", "mail_lists.csv", "readers.py", "site.txt"]
+        assert zf.read("site.txt").decode().strip() == FMT_SITE  # the site's address travels with the code
         zf.extractall(tmp_path / "pkg")
     code = (f"import sys\nsys.path.insert(0, {str(tmp_path / 'pkg')!r})\n"
             "import json, index, readers\n"
             "ev = {'rawPath': '/health', 'requestContext': {'http': {'method': 'GET'}}}\n"
             "print(json.dumps(index.handler(ev, None, store=readers.MemoryStore())))\n"
-            "print(list(readers.load_lists()), readers.__file__)\n")
+            "print(list(readers.load_lists()), readers.__file__, readers.Config.from_env().site)\n")
     run = subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, capture_output=True, text=True,
                          check=False)
     assert run.returncode == 0, run.stderr
     assert '"statusCode": 200' in run.stdout and "['semana']" in run.stdout and "pkg" in run.stdout
+    assert run.stdout.strip().endswith(FMT_SITE)
     # The Lambda runtime has the standard library and boto3 only: readers.py imports nothing else.
     import ast
 
@@ -196,6 +201,25 @@ def test_the_package_runs_without_the_rest_of_the_code(tmp_path):
     subprocess.run([sys.executable, str(ROOT / "scripts" / "package_mail_api.py"), "--out", str(again)], check=True,
                    capture_output=True)
     assert again.read_bytes() == out.read_bytes()  # the same code makes the same zip
+
+
+def test_the_site_address_has_one_source(tmp_path, monkeypatch):
+    """The site's address lives in chilometro/site/fmt.py. The package carries it to the API (site.txt), so moving the
+    site to a domain of its own changes the emails' links with one edit."""
+    spec = importlib.util.spec_from_file_location("package_mail_api", ROOT / "scripts" / "package_mail_api.py")
+    package = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(package)
+    assert package.site_address() == FMT_SITE == readers.SITE
+    (tmp_path / "site.txt").write_text("https://chilometro.cl/\n")
+    monkeypatch.setattr(readers, "HERE", tmp_path)
+    monkeypatch.delenv("SITE_URL", raising=False)
+    assert readers.Config.from_env().site == "https://chilometro.cl/"
+    monkeypatch.setenv("SITE_URL", "https://example.org/x")  # an override set by hand still wins
+    assert readers.Config.from_env().site == "https://example.org/x/"
+    bad = tmp_path / "fmt.py"
+    bad.write_text('SITE = "http://example.org"\n')
+    with pytest.raises(ValueError):
+        package.site_address(bad)
 
 
 class CloudFormation(yaml.SafeLoader):
@@ -217,7 +241,13 @@ def test_the_aws_template_matches_the_code():
     assert res["ConfigSet"]["Properties"]["Name"] == s.configuration_set
     assert res["ReaderApi"]["Properties"]["Handler"] == "index.handler"  # the package's index.py
     env = res["ReaderApi"]["Properties"]["Environment"]["Variables"]
-    assert {"TABLE", "FROM_ADDRESS", "REPLY_TO", "CONFIG_SET", "SITE_URL", "TEST_ADDRESS", "DAILY_CAP"} <= set(env)
+    assert {"TABLE", "FROM_ADDRESS", "REPLY_TO", "CONFIG_SET", "TEST_ADDRESS", "DAILY_CAP"} <= set(env)
+    assert "SITE_URL" not in env  # the site's address comes with the code (site.txt), so a move needs no stack update
+    params = template["Parameters"]
+    assert params["ReplyTo"]["Default"] == ""  # replies go to the sending address unless one is given
+    assert params["SiteOrigins"]["Type"] == "CommaDelimitedList"
+    assert res["ReaderApiUrl"]["Properties"]["Cors"]["AllowOrigins"] == "SiteOrigins"  # !Ref of the list
+    assert FMT_SITE.startswith(params["SiteOrigins"]["Default"].split(",")[0] + "/")
     events = res["ConfigSetEvents"]["Properties"]["EventDestination"]["MatchingEventTypes"]
     assert events == ["BOUNCE", "COMPLAINT"]
     trust = res["GitHubRole"]["Properties"]["AssumeRolePolicyDocument"]["Statement"][0]["Condition"]["StringEquals"]
