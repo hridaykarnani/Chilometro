@@ -89,13 +89,15 @@ def between_firms_panel(d: Data, f: F) -> Panel | None:
         t("Banco Central de Chile, indicadores de crédito comercial entre empresas (estadística experimental, basada en "
           "las facturas electrónicas de ventas en Chile, sin exportaciones ni importaciones). El plazo es el número de "
           "días entre la emisión de la factura y su vencimiento, no la fecha en que se pagó. Sumas de 12 meses. El plazo "
-          "promedio pondera el de cada tramo por sus ventas. Desde mayo de 2019 la ley de pago a 30 días (Ley 21.131) "
-          "limita los plazos entre empresas, con excepciones pactadas.",
+          "promedio pondera el de cada tramo por sus ventas. La ley de pago a 30 días (Ley 21.131) fijó un plazo máximo "
+          "de 60 días para pagar las facturas desde mayo de 2019 y de 30 días desde abril de 2020 (Ley 21.193), salvo "
+          "acuerdos excepcionales inscritos en un registro.",
           "Banco Central de Chile, indicators of trade credit between firms (an experimental statistic, from the "
           "electronic invoices of sales within Chile, without exports or imports). The term is the number of days between "
           "the invoice's issue and its due date, not the day it was paid. 12-month sums. The average term weights each "
-          "tranche's term by its sales. Since May 2019 the 30-day payment law (Ley 21.131) limits terms between firms, "
-          "with agreed exceptions."),
+          "tranche's term by its sales. The 30-day payment law (Ley 21.131) set a maximum of 60 days to pay invoices from "
+          "May 2019 and of 30 days from April 2020 (Ley 21.193), except for exceptional agreements entered in a "
+          "registry."),
     )
 
 
@@ -141,10 +143,10 @@ def banks_panel(d: Data, f: F) -> Panel | None:
     if exports is not None and imports is not None:
         r_when, x_rate = last(exports)
         _, m_rate = last(imports)
-        reading += t(f" En {f.period(r_when, 'MONTHLY')}, los créditos nuevos en dólares para exportar se otorgaron a una "
-                     f"tasa promedio de {f.pct(x_rate, 2)} y los para importar, a {f.pct(m_rate, 2)}.",
-                     f" In {f.period(r_when, 'MONTHLY')}, new dollar credits for exports carried an average rate of "
-                     f"{f.pct(x_rate, 2)} and those for imports {f.pct(m_rate, 2)}.")
+        reading += t(f" En {f.period(r_when, 'MONTHLY')}, la tasa promedio de los créditos nuevos en dólares fue "
+                     f"{f.pct(x_rate, 2)} para exportar y {f.pct(m_rate, 2)} para importar.",
+                     f" In {f.period(r_when, 'MONTHLY')}, new dollar credits carried an average rate of {f.pct(x_rate, 2)} "
+                     f"for exports and {f.pct(m_rate, 2)} for imports.")
         charts.append(chart(f, "chart-trade-loan-rates", t("Tasa promedio de los créditos nuevos de comercio exterior en "
                                                            "dólares, %", "Average rate on new dollar foreign trade "
                                                                          "credits, %"),

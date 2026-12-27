@@ -117,6 +117,16 @@ class F:
             return f"{'un alza' if value > 0 else 'una baja'} de {text} puntos"
         return f"{'up' if value > 0 else 'down'} {text} points"
 
+    def moved(self, value, es: tuple[str, str, str], en: tuple[str, str, str], decimals: int = 1) -> str:
+        """'subió 0,6%' / 'rose 0.6%', with the verbs given for up, down and unchanged, so the verb follows the sign
+        of the figure as printed."""
+        if not _ok(value):
+            return DASH
+        if self.num(abs(value), decimals).strip("0.,") == "":
+            return self.t(es[2], en[2])
+        words = es if self.es else en
+        return f"{words[0] if value > 0 else words[1]} {self.pct(abs(value), decimals)}"
+
     def updown_between(self, now, before, decimals: int = 1) -> str:
         """``updown`` of the difference of the two figures as printed (see ``shown``)."""
         return self.updown(shown(now, decimals) - shown(before, decimals), decimals)

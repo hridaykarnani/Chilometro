@@ -53,12 +53,8 @@ def _released(d: Data, key: str, when) -> pd.Timestamp | None:
 
 
 def _moved(f: F, value: float, es: tuple[str, str, str], en: tuple[str, str, str], decimals: int = 1) -> str:
-    """'subió 0,6%' / 'rose 0.6%', with the verbs given for up, down and unchanged."""
-    size = f.pct(abs(value), decimals)
-    if f.num(abs(value), decimals).strip("0.,") == "":
-        return f.t(es[2], en[2])
-    words = es if f.es else en
-    return f"{words[0] if value > 0 else words[1]} {size}"
+    """'subió 0,6%' / 'rose 0.6%', with the verbs given for up, down and unchanged (``F.moved``)."""
+    return f.moved(value, es, en, decimals)
 
 
 GROW = (("creció", "cayó", "no varió"), ("grew", "fell", "was unchanged"))
