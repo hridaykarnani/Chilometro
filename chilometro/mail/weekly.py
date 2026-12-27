@@ -772,8 +772,9 @@ class Market:
 
 
 def _shifted(key: str):
-    """A Banco Central daily series moved back to its market day (it dates each value by the day it applies)."""
-    return lambda d: market_days(_s(d(key)))
+    """A Banco Central daily series moved back to its market day (it dates each value by the day it applies), from the
+    whole series (Data.market): gold, which the site trims at today, keeps the value dated Monday, Friday's price."""
+    return lambda d: _s(d.market(key))
 
 
 def _euro(d: Data) -> pd.Series | None:

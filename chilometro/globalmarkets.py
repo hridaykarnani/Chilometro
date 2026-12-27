@@ -6,6 +6,11 @@
 - The US 10-year and 2-year Treasury yields (DGS10 and DGS2, from the Federal Reserve's H.15) and the Fed's nominal
   broad dollar index (DTWEXBGS, H.10), from FRED. The 2-year yield feeds the peso attribution (Chile's 2-year swap rate
   minus it).
+- Two policy rates, from FRED, day by day: the upper limit of the Federal Reserve's target range (DFEDTARU, public
+  domain) and the European Central Bank's deposit facility rate (ECBDFR: the ESCB lets anyone reuse its published
+  statistics free of charge, quoting the source and leaving the figures unmodified). They carry Internacional's
+  policy rates past the last day of the Banco Central's table of foreign rates, which trails by a few business days:
+  on December 27, 2026 it ended on the 22nd, the day before the ECB's December 17 rise to 2.75% took effect.
 
 - Global financial indicators for the financial conditions index, both public domain and committed under data/global/:
   the Federal Reserve Board's excess bond premium (EBP, Gilchrist and Zakrajšek, monthly since 1973: ebp_csv.csv with
@@ -13,8 +18,8 @@
   2000: fsi.csv with the index and the contributions of its five categories and three regions, which add up to it).
 
 The VIX, the S&P 500 and bitcoin are market data their owners license: like the IPSA's closes they are shown on the
-site but neither committed nor offered for download (data/licensed/, kept in the site workflow's cache). The three
-Federal Reserve series are public domain and committed under data/fred/.
+site but neither committed nor offered for download (data/licensed/, kept in the site workflow's cache). The Federal
+Reserve's series are public domain and committed under data/fred/, with the ECB's deposit rate.
 """
 
 from __future__ import annotations
@@ -59,13 +64,17 @@ SOURCES = {
     "us_5y": Source("dgs5", "FRED (Federal Reserve, H.15)", False, -2, 25),
     "usd_broad_goods": Source("dtwexb", "FRED (Federal Reserve, H.10)", False, 50, 250),
     "us_real_10y": Source("dfii10", "FRED (Federal Reserve, H.15)", False, -5, 10),
+    "fed_upper": Source("dfedtaru", "FRED (Federal Reserve)", False, 0, 25),
+    "ecb_deposit": Source("ecbdfr", "FRED (European Central Bank)", False, -2, 10),
 }
 FRED_IDS = {"sp500": "SP500", "us_10y": "DGS10", "usd_broad": "DTWEXBGS", "us_2y": "DGS2", "usd_broad_goods": "DTWEXB",
-            "us_real_10y": "DFII10", "us_5y": "DGS5"}
-# The Federal Reserve's public-domain series, committed under data/fred/. DTWEXB, the broad dollar index for goods
-# (1995 to 2019), carries the dollar index back before DTWEXBGS starts in 2006, and DFII10 is the 10-year TIPS yield.
-# DGS5, the 5-year Treasury yield, is the benchmark for Chile's 5-year local-currency sovereign spread (the FCI).
-PUBLIC = ("us_10y", "usd_broad", "us_2y", "usd_broad_goods", "us_real_10y", "us_5y")
+            "us_real_10y": "DFII10", "us_5y": "DGS5", "fed_upper": "DFEDTARU", "ecb_deposit": "ECBDFR"}
+# The public series committed under data/fred/: the Federal Reserve's (public domain) and the ECB's deposit rate (free
+# reuse with the source quoted and the figures unmodified, the ESCB's policy). DTWEXB, the broad dollar index for goods (1995 to 2019), carries the dollar index back
+# before DTWEXBGS starts in 2006, and DFII10 is the 10-year TIPS yield. DGS5, the 5-year Treasury yield, is the
+# benchmark for Chile's 5-year local-currency sovereign spread (the FCI). DFEDTARU and ECBDFR are the Fed's and the
+# ECB's policy rates, day by day, for Internacional's rates.
+PUBLIC = ("us_10y", "usd_broad", "us_2y", "usd_broad_goods", "us_real_10y", "us_5y", "fed_upper", "ecb_deposit")
 
 
 def _checked(series: pd.Series, source: Source) -> pd.Series:

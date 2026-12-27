@@ -50,6 +50,19 @@ class Data:
             self._cache[key] = series if series is not None and len(series) else None
         return self._cache[key]
 
+    def market(self, key: str) -> pd.Series | None:
+        """A daily price the Banco Central dates by the business day it applies (the observed dollar, the parities
+        ``fx_*``, gold) on the market's day instead: each value moved to the date before it in the series itself
+        (chilometro.dollar.market_days), the newest included. Gold dated Monday, December 28, 2026 is Thursday the
+        24th's price, and the observed dollar dated that Monday the average of Thursday's trades."""
+        cache = f"_market_{key}"
+        if cache not in self._cache:
+            from chilometro.dollar import market_days
+
+            series = read_series(key, self.root)
+            self._cache[cache] = market_days(series) if series is not None and len(series) > 1 else None
+        return self._cache[cache]
+
     def freq(self, key: str) -> str:
         return self.meta.loc[key, "frequency"] if key in self.meta.index else ""
 

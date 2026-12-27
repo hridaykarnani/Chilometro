@@ -41,7 +41,8 @@ def test_reading_ranks_the_region(tmp_path):
     write_all(tmp_path / "series", MOVES)
     section = currencies_section(Data(tmp_path / "series"), F(ES))
     reading = section.panels[0].reading
-    assert reading.startswith("En los 12 meses al 22 dic 2026, el peso chileno se depreció ")
+    # The quotes dated Tuesday the 22nd (the day they apply) are Monday the 21st's market: the section names the market's day.
+    assert reading.startswith("En los 12 meses al 21 dic 2026, el peso chileno se depreció ")
     assert "la de mejor desempeño fue el real brasileño (+" in reading and "la de peor, el peso mexicano (−" in reading
     assert " El euro se apreció " in reading
     english = currencies_section(Data(tmp_path / "series"), F(EN)).panels[0].reading
@@ -70,7 +71,8 @@ def test_chart_opens_on_two_years_and_keeps_the_earlier_ones(tmp_path):
     spec = section.panels[0].charts[0].spec
     first = (pd.Timestamp("1970-01-01") + pd.Timedelta(days=spec["series"][0]["t"][0])).strftime("%Y-%m-%d")
     assert first == "2024-06-03"  # the range bar reaches back to the first day the four currencies share
-    assert spec["view"] == "2024-12-22" and spec["range"] is True  # the view opens two years back, on the base day's eve
+    # The view opens two years before the last market day (December 21, 2026: the quotes dated the 22nd apply that day).
+    assert spec["view"] == "2024-12-21" and spec["range"] is True
     base = section.panels[0].charts[0].title
     assert "23 dic 2024 = 100" in base
 
@@ -97,4 +99,18 @@ def test_the_note_names_the_quotes_left_out(tmp_path):
     cop[days[100]] = cop[days[100]] / 100  # synthetic: a misplaced decimal
     write_series("fx_cop", cop, tmp_path / "series")
     note = currencies_section(Data(tmp_path / "series"), F(ES)).panels[0].footnote
-    assert "Se omiten cotizaciones aisladas" in note and f"peso colombiano, {F(ES).day(days[100])}" in note
+    # The quote the database dates days[100] is days[99]'s market, the date the chart and the note give it.
+    assert "Se omiten cotizaciones aisladas" in note and f"peso colombiano, {F(ES).day(days[99])}" in note
+    assert "aquí va en el día del mercado" in note
+
+
+def test_quotes_dated_by_the_day_they_apply_are_shown_on_the_market_day(tmp_path):
+    """The Banco Central dates a quote by the business day it applies: Monday the 28th's is Thursday the 24th's market
+    (Friday the 25th a holiday). The section never names a day after the last market day."""
+    days = pd.bdate_range("2024-06-03", "2026-12-24").append(pd.DatetimeIndex(["2026-12-28"]))
+    days = days[days != pd.Timestamp("2026-12-25")]
+    for key, (start, end) in MOVES.items():
+        write_series(key, quotes(start, end, days), tmp_path / "series")
+    section = currencies_section(Data(tmp_path / "series"), F(ES))
+    assert section.panels[0].reading.startswith("En los 12 meses al 24 dic 2026, ")
+    assert {row.period for row in section.bars[0].rows} == {"24 dic 2026"}

@@ -4,8 +4,8 @@
 Sources (chilometro.globalmarkets): Cboe (VIX), FRED (S&P 500, Treasury yields, dollar index), the US Treasury's daily
 par yield curve for the yields' newest days (chilometro.treasury), the Banco Central's parities for the dollar index's
 days after the Fed's weekly release (chilometro.dollar), Coinbase (bitcoin), Cochilco (copper's LME cash price) and
-the Banco Central de Chile (gold and oil). The VIX, the S&P 500 and bitcoin are licensed: shown, not offered for
-download.
+the Banco Central de Chile (gold, on the market's day: Data.market, and oil, the US Energy Information Administration's
+Cushing spot price). The VIX, the S&P 500 and bitcoin are licensed: shown, not offered for download.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def world_series(d: Data) -> dict:
         "us_2y": d.us_yield(SOURCES["us_2y"].key),
         "usd_broad": d.broad_dollar(),
         "usd_broad_fed_end": d.broad_dollar_fed_end(),
-        "gold": d("gold"),
+        "gold": d.market("gold"),  # the Banco Central dates it by the day it applies, the business day after the market's
         "oil": d("oil_wti"),
         "copper": d.copper(),
         "copper_from_cochilco": d.copper_from_cochilco(),
@@ -132,10 +132,11 @@ def us_rates_panel(f: F, yield10: pd.Series | None, dollar: pd.Series | None,
         change = pct_year(dollar)
         if _ok(change):
             parts_es.append(f"El índice amplio del dólar de la Reserva Federal, frente a las monedas de sus socios "
-                            f"comerciales, {'subió' if change >= 0 else 'bajó'} {f.pct(abs(change), 1)} en el año al "
-                            f"{f.day(when)}.")
+                            f"comerciales, {'subió' if change >= 0 else 'bajó'} {f.pct(abs(change), 1)} en los 12 meses "
+                            f"al {f.day(when)}.")
             parts_en.append(f"The Federal Reserve's broad dollar index, against its trading partners' currencies, "
-                            f"{'rose' if change >= 0 else 'fell'} {f.pct(abs(change), 1)} in the year to {f.day(when)}.")
+                            f"{'rose' if change >= 0 else 'fell'} {f.pct(abs(change), 1)} in the 12 months to "
+                            f"{f.day(when)}.")
         charts.append(chart(f, "chart-usd-broad", t("Índice amplio del dólar, enero de 2006 = 100",
                                                     "Broad dollar index, January 2006 = 100"),
                             [(t("Dólar amplio", "Broad dollar"), dollar, 1)], since=f"{when.year - 4}-01-01",
@@ -174,7 +175,10 @@ def gold_panel(f: F, gold: pd.Series | None) -> Panel | None:
         prices_switch(f, "chart-gold", t("Oro, US$ por onza troy", "Gold, US$ per troy ounce"),
                       t("Oro, variación en 12 meses, %", "Gold, 12-month change, %"), t("Oro", "Gold"), gold, when,
                       decimals=0, start="2008-12-01")],
-        t("Precio que publica el Banco Central de Chile.", "The price the Banco Central de Chile publishes."))
+        t("Precio que publica el Banco Central de Chile. El Banco Central lo fecha por el día hábil en que rige, el "
+          "siguiente al del mercado, y aquí va en el día del mercado.",
+          "The price the Banco Central de Chile publishes. The Banco Central dates it by the business day it applies to, "
+          "the one after the market's, and here it is on the market's day."))
 
 
 def bitcoin_panel(f: F, bitcoin: pd.Series | None) -> Panel | None:
@@ -218,7 +222,7 @@ def world_rows(f: F, s: dict) -> list[Row]:
     add("usd_broad", t("Dólar amplio (Reserva Federal)", "Broad dollar (Federal Reserve)"), level(1), yearly,
         t("Reserva Federal", "Federal Reserve"))
     add("gold", t("Oro, US$ por onza", "Gold, US$ per ounce"), level(0), yearly, "BCCh")
-    add("oil", t("Petróleo WTI, US$ por barril", "WTI oil, US$ per barrel"), level(2), yearly, "BCCh")
+    add("oil", t("Petróleo WTI, US$ por barril", "WTI oil, US$ per barrel"), level(2), yearly, t("EIA, vía BCCh", "EIA, via BCCh"))
     add("copper", t("Cobre, US$ por libra", "Copper, US$ per pound"), level(2), yearly,
         "Cochilco" if s.get("copper_from_cochilco") is not None else "BCCh")
     add("bitcoin", t("Bitcoin, US$", "Bitcoin, US$"), level(0), yearly, "Coinbase")

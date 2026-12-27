@@ -580,6 +580,14 @@ def data_status_topic(f: F, d: Data) -> Topic | None:
         if series is not None and not series.empty:
             day = f.day(series.index[-1].date())
             items.append(t(f"{es}: hasta el {day}.", f"{en}: through {day}."))
+    for name, es, en in (("dfedtaru", "FRED, límite superior de la tasa de la Reserva Federal",
+                          "FRED, upper limit of the Federal Reserve's rate"),
+                         ("ecbdfr", "FRED, tasa de depósito del BCE (estadísticas del BCE)",
+                          "FRED, the ECB's deposit rate (ECB statistics)")):
+        series = d.fred(name)
+        if series is not None and not series.empty:
+            day = f.day(series.index[-1].date())
+            items.append(t(f"{es}: hasta el {day}.", f"{en}: through {day}."))
     weo = _source(root / "imf" / "source.json")
     if weo.get("edition"):
         from chilometro.imf import edition_name
@@ -734,7 +742,9 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "VIX, el S&P 500 y el bitcoin tienen licencia, así que se muestran pero no se publican en el repositorio "
               "ni se ofrecen para descarga. El Banco Central fecha el cobre y el oro por el día hábil en que rigen en su "
               "cuadro de indicadores, que suele ser el siguiente al del mercado, y el sitio no muestra un precio fechado "
-              "después del día de hoy en Santiago.",
+              "después del día de hoy en Santiago. En Internacional, el oro y las monedas van en el día del mercado: cada "
+              "valor pasa a la fecha anterior a la suya en la serie, así que el oro fechado el lunes 28 de diciembre de "
+              "2026 es el precio del jueves 24.",
               "World markets come from their publishers: the VIX from Cboe, which calculates it. The S&P 500, the 2- and "
               "10-year US Treasury yields and the Federal Reserve's broad dollar index from FRED, the St. Louis Fed's "
               "database. FRED posts each yield the next business day, so the days it does not have yet come from the "
@@ -751,7 +761,9 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "bitcoin are licensed, so they are shown but neither published in the repository nor offered for "
               "download. The Banco Central dates copper and gold by the business day they apply in its table of "
               "indicators, usually the one after the market's, and the site shows no price dated after today in "
-              "Santiago."),
+              "Santiago. On Internacional, gold and the currencies are on the market's day: each value moves to the "
+              "date before its own in the series, so the gold dated Monday, December 28, 2026 is Thursday the 24th's "
+              "price."),
             t("Comparar países usa las Perspectivas de la economía mundial (World Economic Outlook) del Fondo Monetario "
               "Internacional, que se publican en abril y octubre, leídas de su API DataMapper cada mañana. Son datos "
               "anuales: crecimiento del PIB real, inflación promedio del año, desempleo, balance fiscal y deuda bruta del "
@@ -773,19 +785,25 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
             t("Qué movió el peso (Internacional, Monedas) es una estimación del sitio. Las variaciones semanales del "
               "valor del peso en dólares (el dólar observado) se explican con las del índice amplio del dólar de la "
               "Reserva Federal y las del precio del cobre, por mínimos cuadrados en los tres años previos a cada fecha. "
-              "La parte de cada factor es su coeficiente por su variación en las últimas 52 semanas, el resto queda como "
-              "otros factores, y las partes se reescalan para sumar la variación porcentual del peso. El Banco Central "
-              "fecha el dólar observado y el cobre al día hábil siguiente al del mercado, así que el sitio los lleva al "
-              "día del mercado antes de compararlos. El diferencial de tasas a dos años con Estados Unidos se probó y "
+              "El cobre es el mismo que muestra el resto del sitio: el precio contado de la Bolsa de Metales de Londres "
+              "de Cochilco desde enero de 2024 y, antes, el precio de referencia diario del Banco Central, empalmados "
+              "por sus variaciones. La parte de cada factor es su coeficiente por su variación en las últimas 52 semanas, "
+              "el resto queda como otros factores, y las partes se reescalan para sumar la variación porcentual del peso. "
+              "La lectura da los otros factores como la variación impresa menos las partes impresas, para que las cifras "
+              "sumen. El Banco Central fecha el dólar observado y su precio del cobre por el día hábil en que rigen, el "
+              "siguiente al del mercado, así que el sitio los lleva al día del mercado antes de compararlos. El diferencial de tasas a dos años con Estados Unidos se probó y "
               "quedó fuera: en casi nueve de cada diez ventanas de tres años su efecto semanal estimado tiene el signo "
               "contrario al esperado, porque las tasas se mueven con el peso más que antes que él.",
               "What moved the peso (International, Currencies) is the site's estimate. Weekly changes in the peso's "
               "value in dollars (the observed rate) are explained by those of the Federal Reserve's broad dollar index "
               "and of the copper price, by least squares over the three years before each date. Each factor's part is "
               "its coefficient times its change over the last 52 weeks, the rest is other factors, and the parts are "
-              "rescaled to add up to the peso's percentage change. The Banco Central dates the observed rate and copper "
-              "on the business day after the market's, so the site moves them back to the market's day before comparing "
-              "them. The two-year rate gap with the United States was tested and left out: in almost nine of every ten "
+              "rescaled to add up to the peso's percentage change. Copper is the price the rest of the site shows: the "
+              "London Metal Exchange's cash price from Cochilco since January 2024 and, before it, the Banco Central's "
+              "daily reference price, joined by their changes. The reading gives other factors as the printed change "
+              "minus the printed parts, so the figures add up. The Banco Central dates the observed rate and its copper "
+              "price by the business day they apply, the one after the market's, so the site moves them back to the "
+              "market's day before comparing them. The two-year rate gap with the United States was tested and left out: in almost nine of every ten "
               "three-year windows its estimated weekly effect has the unexpected sign, because rates move with the "
               "peso rather than ahead of it."),
             t("Todos los datos son públicos. Las transformaciones (tasas anualizadas, promedios, comparaciones) son de "
@@ -891,8 +909,12 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
             t("Ciclos de la TPM: seguidillas de movimientos en la misma dirección, según la tasa vigente cada día. En "
               "Internacional, el mismo criterio ubica a cada banco central en su ciclo: cuánto ha movido su tasa desde el "
               "primer movimiento del último ciclo, y si la movió en los últimos seis meses o está sin cambios desde entonces. "
-              "Zona euro: la tasa de depósito del BCE. Estados Unidos: el límite superior del rango de la Reserva Federal. La "
-              "TPM real "
+              "Zona euro: la tasa de depósito del BCE. Estados Unidos: el límite superior del rango de la Reserva Federal. "
+              "Las tasas de los bancos centrales extranjeros vienen de la tabla de tasas externas del Banco Central, que se "
+              "actualiza con unos días de rezago. Para la Reserva Federal y el BCE, los días que la tabla aún no tiene "
+              "vienen de FRED, que publica ambas tasas día a día (la del BCE, como estadística del BCE). La tasa real ex "
+              "post resta a la tasa de política la inflación en 12 meses más reciente, con las cifras tal como se "
+              "publican, y se muestra con dos decimales. La TPM real "
               "resta la inflación que esperan los economistas a 11 meses (EEE de ese mes). Tipo de cambio real: el índice TCR "
               "del Banco Central frente a su promedio de los últimos 20 años. Estrés financiero: el índice de stress local del "
               "Banco Central, la suma de sus componentes de tipo de cambio y tasa soberana. El percentil compara el último día "
@@ -900,7 +922,11 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "Policy-rate cycles: runs of moves in the same direction, from the rate in force each day. On Internacional, the "
               "same rule places each central bank in its cycle: how far it has moved its rate since the first move of its latest "
               "cycle, and whether it moved it in the last six months or has left it unchanged since. Euro area: the ECB's "
-              "deposit rate. United States: the top of the Federal Reserve's range. The real policy rate "
+              "deposit rate. United States: the top of the Federal Reserve's range. Foreign central banks' rates come from "
+              "the Banco Central's table of foreign rates, which is updated a few days late. For the Federal Reserve and "
+              "the ECB, the days the table does not have yet come from FRED, which publishes both rates day by day (the "
+              "ECB's as ECB statistics). The ex post real rate subtracts the latest 12-month inflation from the policy "
+              "rate, with the figures as published, and shows two decimals. The real policy rate "
               "subtracts the inflation economists expect 11 months ahead (that month's EEE). Real exchange rate: the Banco "
               "Central's TCR index against its average of the last 20 years. Financial stress: the Banco Central's local stress "
               "index, the sum of its exchange-rate and sovereign-rate components. The percentile compares the latest day with "
@@ -912,11 +938,15 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "from 0 to 100. Above 50, optimistic answers dominate. Commodities: dollar prices of copper (London Metal "
               f"Exchange), lithium and WTI oil, as indices ({BASE_YEAR} average = 100)."),
             t("Monedas: el Banco Central publica cada moneda en unidades por dólar (para el peso chileno, el dólar "
-              "observado). El sitio usa su inverso, el valor en dólares, para que un alza sea una moneda más fuerte. El cambio "
-              "en 12 meses compara la última cotización con la del mismo día un año antes, o la anterior más cercana.",
+              "observado). El sitio usa su inverso, el valor en dólares, para que un alza sea una moneda más fuerte. El "
+              "Banco Central fecha cada cotización por el día hábil en que rige, el siguiente al del mercado, y el sitio "
+              "la muestra en el día del mercado. El cambio en 12 meses compara la última cotización con la del mismo día "
+              "un año antes, o la anterior más cercana.",
               "Currencies: the Banco Central publishes each currency in units per dollar (for the Chilean peso, the observed "
-              "dollar). The site uses the inverse, the value in dollars, so that a rise is a stronger currency. The 12-month "
-              "change compares the latest quote with the one on the same day a year earlier, or the closest one before it."),
+              "dollar). The site uses the inverse, the value in dollars, so that a rise is a stronger currency. The Banco "
+              "Central dates each quote by the business day it applies, the one after the market's, and the site shows it "
+              "on the market's day. The 12-month change compares the latest quote with the one on the same day a year "
+              "earlier, or the closest one before it."),
             t("Ingreso nacional (Actividad): el ingreso nacional bruto disponible real del Banco Central (serie empalmada, "
               "referencia 2018) junto al PIB, ambos sin desestacionalizar, cada trimestre frente al mismo trimestre del año "
               "anterior. El ingreso parte del PIB y le agrega el efecto de los términos de intercambio, las rentas netas con "

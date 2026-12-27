@@ -1563,6 +1563,7 @@ ECONOMIES = [  # key suffix, Spanish, English
     ("chn", "China", "China"),
 ]
 PACIFIC = ["chl", "per", "col", "mex"]  # the Pacific Alliance, charted over time
+MOVING_QUARTERS = {"chl", "per", "bra"}  # unemployment rates measured over moving quarters
 
 
 def international_page(d: Data, f: F) -> Page:
@@ -1593,22 +1594,31 @@ def international_page(d: Data, f: F) -> Page:
 
     cpi_lines = [(names[c], d("cpi_yoy" if c == "chl" else f"intl_cpi_{c}"), i + 1) for i, c in enumerate(PACIFIC)]
     sections.append(Section("inflacion", t("Inflación", "Inflation"), t(
-        "Variación del IPC en 12 meses. Las metas son de 3% en Chile, Colombia y México, y de 2% en Perú, Estados Unidos y la zona euro.",
-        "CPI change over 12 months. Targets are 3% in Chile, Colombia and Mexico, and 2% in Peru, the United States and the euro area."),
+        "Variación del IPC en 12 meses. Las metas son de 3% en Chile, Colombia, México y Brasil, y de 2% en Perú, Estados "
+        "Unidos y la zona euro. La de la Reserva Federal se mide con el deflactor del consumo personal, no con el IPC.",
+        "CPI change over 12 months. Targets are 3% in Chile, Colombia, Mexico and Brazil, and 2% in Peru, the United "
+        "States and the euro area. The Federal Reserve's is measured with the personal consumption expenditures price "
+        "index, not the CPI."),
         [Panel(t("Chile y la Alianza del Pacífico", "Chile and the Pacific Alliance"), "",
                [chart(f, "chart-intl-cpi", t("IPC, variación en 12 meses, %", "CPI, 12-month change, %"), cpi_lines,
                       since="2021-01-01")],
-               t("Chile: IPC del INE. Resto: datos de cada país recopilados por el Banco Central de Chile.",
-                 "Chile: INE's CPI. Others: each country's data as compiled by the Banco Central de Chile."))],
+               t("Chile: IPC del INE. Resto: datos de cada país recopilados por el Banco Central de Chile. Perú: IPC de "
+                 "Lima Metropolitana, al que apunta la meta de su banco central.",
+                 "Chile: INE's CPI. Others: each country's data as compiled by the Banco Central de Chile. Peru: Lima's "
+                 "CPI, the one its central bank's target refers to."))],
         bars=[bar_table(f, t("Último dato", "Latest reading"), cpi_items, signed=False)], side=True))
 
     unemp_key = {code: ("unemployment" if code == "chl" else f"intl_unemp_{code}") for code, _, _ in ECONOMIES}
     if sum(d(key) is not None for key in unemp_key.values()) >= 4:
+        # Chile's, Peru's and Brazil's rates are moving quarters dated by their last month (Aug–Oct 2026, as each agency
+        # gives it), and Peru's is Lima's: the national rate comes out quarterly.
+        unemp_names = {**names, "per": t("Perú (Lima)", "Peru (Lima)")}
         unemp_items = []
         for code, _, _ in ECONOMIES:
-            u, u_period = latest(unemp_key[code])
-            unemp_items.append((names[code], u, u_period, code == "chl"))
-        unemp_lines = [(names[c], d(unemp_key[c]), i + 1) for i, c in enumerate(PACIFIC) if d(unemp_key[c]) is not None]
+            when, u = last(d(unemp_key[code]))
+            period = DASH if when is None else f.rolling_quarter(when) if code in MOVING_QUARTERS else f.period(when, "MONTHLY")
+            unemp_items.append((unemp_names[code], u, period, code == "chl"))
+        unemp_lines = [(unemp_names[c], d(unemp_key[c]), i + 1) for i, c in enumerate(PACIFIC) if d(unemp_key[c]) is not None]
         sections.append(Section("desempleo", t("Desempleo", "Unemployment"), t(
             "La tasa de desempleo de cada país según su propia encuesta. Las definiciones y los ajustes estacionales "
             "difieren, así que conviene comparar tendencias más que niveles.",
@@ -1617,12 +1627,16 @@ def international_page(d: Data, f: F) -> Page:
             [Panel(t("Chile y la Alianza del Pacífico", "Chile and the Pacific Alliance"), "",
                    [chart(f, "chart-intl-unemployment", t("Tasa de desempleo, %", "Unemployment rate, %"), unemp_lines,
                           since="2019-01-01")],
-                   t("Chile: tasa desestacionalizada del INE. Resto: datos de cada país recopilados por el Banco Central de Chile.",
+                   t("Chile: tasa desestacionalizada del INE. Resto: datos de cada país recopilados por el Banco Central de "
+                     "Chile. Perú: Lima Metropolitana. Chile, Perú y Brasil miden trimestres móviles, fechados en el gráfico "
+                     "por su último mes.",
                      "Chile: INE's seasonally adjusted rate. Others: each country's data as compiled by the Banco Central de "
-                     "Chile."))],
+                     "Chile. Peru: Lima. Chile, Peru and Brazil measure moving quarters, dated on the chart by their last "
+                     "month."))],
             bars=[bar_table(f, t("Último dato", "Latest reading"), unemp_items, signed=False)], side=True))
 
-    tpm, fed = d("tpm"), d("us_policy_rate")
+    rates = policy_rates(d)
+    tpm, fed = rates["chl"], rates["usa"]
     if tpm is not None and fed is not None:
         when, tv = last(tpm)
         _, fv = last(fed)
@@ -1641,9 +1655,12 @@ def international_page(d: Data, f: F) -> Page:
                    [(t("TPM (Chile)", "TPM (Chile)"), tpm, 1, "step"), (t("Fed, límite superior", "Fed, upper bound"), fed, 2, "step")],
                    since="2019-01-01", xfmt="day", frequency="DAILY", decimals=2)],
             t("Tasas de política vigentes cada día: la TPM del Banco Central de Chile y el límite superior del rango de la "
-              "Reserva Federal. La diferencia entre ambas es uno de los factores que pesan en el tipo de cambio.",
+              "Reserva Federal, de la tabla de tasas externas del Banco Central y, para los días que esta aún no tiene, "
+              "de la Reserva Federal por medio de FRED. La diferencia entre ambas es uno de los factores que pesan en el "
+              "tipo de cambio.",
               "Policy rates in force each day: the Banco Central de Chile's TPM and the upper end of the Federal Reserve's "
-              "range. The gap between them is one of the factors that bear on the exchange rate."),
+              "range, from the Banco Central's table of foreign rates and, for the days it does not have yet, from the "
+              "Federal Reserve through FRED. The gap between them is one of the factors that bear on the exchange rate."),
         )], side=True))  # with the region's rates (below), the charts on one half and the real-rate table on the other
 
     peers = peer_rates_panel(d, f, names)
@@ -1676,12 +1693,46 @@ def international_page(d: Data, f: F) -> Page:
         "inflation, unemployment and the IMF's projections."), sections)
 
 
+# The Banco Central's table of foreign policy rates trails by a few business days (on December 27, 2026 it ended on the
+# 22nd, the day before the ECB's December 17 rise took effect). The Fed's upper bound and the ECB's deposit rate also
+# come day by day from FRED (data/fred/, chilometro.globalmarkets), which carries them past the table's last day.
+FRED_RATES = {"usa": "dfedtaru", "eur": "ecbdfr"}
+
+
+def carried(base: pd.Series | None, newer: pd.Series | None) -> pd.Series | None:
+    """``base`` with the days of ``newer`` after its last one (either may be missing)."""
+    base = base.dropna() if base is not None else None
+    newer = newer.dropna() if newer is not None else None
+    if base is None or base.empty:
+        return newer if newer is not None and len(newer) else None
+    if newer is None or newer.empty:
+        return base
+    return pd.concat([base, newer[newer.index > base.index[-1]]])
+
+
+def policy_rates(d: Data) -> dict:
+    """Each central bank's policy rate by day: Chile's TPM, the Banco Central's table of foreign rates (Peru, Colombia,
+    Mexico, Brazil, the Fed's upper bound and the ECB's deposit rate) and, after the table's last day, the Fed's and the
+    ECB's rates from FRED. China is left out: the rate the BDE carries for it is the old one-year benchmark, no longer
+    the policy tool."""
+    rates = {"chl": d("tpm"), "usa": d("us_policy_rate"), **{c: d(f"intl_policy_{c}") for c in ("per", "col", "mex", "bra", "eur")}}
+    for code, name in FRED_RATES.items():
+        rates[code] = carried(rates[code], d.fred(name))
+    return rates
+
+
+def stated(value: float) -> int:
+    """How many decimals a published rate has, up to two (INE's CPI change has one, Peru's and Brazil's two)."""
+    return 1 if abs(round(value, 1) - value) < 1e-9 else 2
+
+
 def peer_rates_panel(d: Data, f: F, names: dict):
     """Policy rates of Chile and its neighbors over time, and every economy's policy rate minus its latest 12-month
-    inflation (an ex post real rate), as (panel, bar table), or None."""
+    inflation (an ex post real rate), as (panel, bar table), or None. The real rate is the difference of the figures
+    as published, two decimals at most, and shows both decimals: 13.75 minus 4.63 is 9.12, and 4.75 minus 4.8 is
+    −0.05, which one decimal would print as 0.0."""
     t = f.t
-    # China is left out: the rate the BDE carries for it is the old one-year benchmark, no longer the policy tool.
-    policy = {"chl": d("tpm"), "usa": d("us_policy_rate"), **{c: d(f"intl_policy_{c}") for c in ("per", "col", "mex", "bra", "eur")}}
+    policy = policy_rates(d)
     if sum(s is not None for s in policy.values()) < 5:
         return None
     items = []
@@ -1693,22 +1744,33 @@ def peer_rates_panel(d: Data, f: F, names: dict):
             items.append((names[code], float("nan"), "", code == "chl"))
             continue
         r_v, c_when, c_v = float(rate.dropna().iloc[-1]), cpi.dropna().index[-1], float(cpi.dropna().iloc[-1])
-        items.append((names[code], r_v - c_v, t(f"{f.pct(r_v, 2)} menos {f.pct(c_v)} ({f.short_period(c_when, 'MONTHLY')})",
-                                                f"{f.pct(r_v, 2)} minus {f.pct(c_v)} ({f.short_period(c_when, 'MONTHLY')})"),
+        r_v, c_v = round(r_v, 2), round(c_v, 2)
+        cpi_text = f.pct(c_v, stated(c_v))
+        items.append((names[code], round(r_v - c_v, 2),
+                      t(f"{f.pct(r_v, 2)} menos {cpi_text} ({f.short_period(c_when, 'MONTHLY')})",
+                        f"{f.pct(r_v, 2)} minus {cpi_text} ({f.short_period(c_when, 'MONTHLY')})"),
                       code == "chl"))
     table = bar_table(f, t("Tasa de política menos la inflación en 12 meses, puntos", "Policy rate minus 12-month inflation, points"),
-                      items, signed=True, fmt=lambda v: f.num(v, 1, signed=True),
+                      items, signed=True, fmt=lambda v: f.num(v, 2, signed=True),
                       head=[t("Economía", "Economy"), t("Real ex post", "Real, ex post"), t("Cálculo", "Calculation")],
-                      note=t("La tasa de política vigente menos la inflación en 12 meses más reciente de cada país: una tasa real "
-                             "mirando hacia atrás. En azul, Chile.",
-                             "The policy rate in force minus each country's latest 12-month inflation: a backward-looking real "
-                             "rate. In blue, Chile."))
+                      note=t("La tasa de política vigente menos la inflación en 12 meses más reciente de cada país, tal como se "
+                             "publican: una tasa real mirando hacia atrás. Zona euro: la tasa de depósito del Banco Central "
+                             "Europeo (estadísticas del BCE). En azul, Chile.",
+                             "The policy rate in force minus each country's latest 12-month inflation, as published: a "
+                             "backward-looking real rate. Euro area: the European Central Bank's deposit rate (ECB "
+                             "statistics). In blue, Chile."))
     lines = [(names[c], policy[c], i + 1, "step") for i, c in enumerate(PACIFIC) if policy.get(c) is not None]
-    latest = {c: float(policy[c].dropna().iloc[-1]) for c in PACIFIC if policy.get(c) is not None and not policy[c].dropna().empty}
+    shown = {c: policy[c].dropna() for c in PACIFIC if policy.get(c) is not None and not policy[c].dropna().empty}
+    # The rates in force on the last day every series covers (the Banco Central's table trails by a few days, while
+    # the TPM is dated by the day it applies, which can be tomorrow): no rate is given for a day its series has not
+    # reached.
+    day = min(s_.index[-1] for s_ in shown.values()) if shown else None
+    latest = {c: float(s_.loc[:day].iloc[-1]) for c, s_ in shown.items()}
     text_es = ", ".join(f"{names[c]} {f.pct(v, 2)}" for c, v in latest.items())
+    on_es, on_en = (f" el {f.day(day)}", f" on {f.day(day)}") if day is not None else ("", "")
     panel = Panel(
         t("Las tasas de la región", "Rates in the region"),
-        t(f"Tasas de política vigentes: {text_es}.", f"Policy rates in force: {text_es}."),
+        t(f"Tasas de política vigentes{on_es}: {text_es}.", f"Policy rates in force{on_en}: {text_es}."),
         [chart(f, "chart-peer-policy", t("Tasas de política monetaria, %", "Policy rates, %"), lines, since="2021-01-01",
                xfmt="day", frequency="DAILY", decimals=2)],
         t("Tasas de cada banco central recopiladas por el Banco Central de Chile.",
@@ -1726,7 +1788,7 @@ def policy_cycle_table(d: Data, f: F, names: dict):
     last move (metrics.policy_cycles), how much it has moved the rate, and whether it moved in the last six months.
     Returns (bar table, sentence in the reader's language) or (None, "")."""
     t = f.t
-    policy = {"chl": d("tpm"), "usa": d("us_policy_rate"), **{c: d(f"intl_policy_{c}") for c in ("per", "col", "mex", "bra", "eur")}}
+    policy = policy_rates(d)
     in_sentence = {"usa": t("Estados Unidos", "the United States"), "eur": t("la zona euro", "the euro area")}
     items, up, down = [], [], []
     for code in CYCLE_BANKS:
@@ -1757,11 +1819,14 @@ def policy_cycle_table(d: Data, f: F, names: dict):
                       head=[t("Economía", "Economy"), t("Ciclo", "Cycle"), t("Movimientos", "Moves")],
                       note=t("Un ciclo es una seguidilla de movimientos de la tasa en la misma dirección. La barra suma los del "
                              "último ciclo de cada banco central. Si no movió su tasa en los últimos seis meses, la tabla dice "
-                             "desde cuándo. Zona euro: la tasa de depósito. Estados Unidos: el límite superior del rango. En "
-                             "azul, Chile.",
+                             "desde cuándo. Zona euro: la tasa de depósito (estadísticas del BCE). Estados Unidos: el límite "
+                             "superior del rango. Ambas vienen de la tabla de tasas externas del Banco Central y, para los "
+                             "días que esta aún no tiene, de FRED. En azul, Chile.",
                              "A cycle is a run of moves of the rate in the same direction. The bar adds up those of each "
                              "central bank's latest cycle. If it has not moved its rate in the last six months, the table says "
-                             "since when. Euro area: the deposit rate. United States: the top of the range. In blue, Chile."))
+                             "since when. Euro area: the deposit rate (ECB statistics). United States: the top of the range. "
+                             "Both come from the Banco Central's table of foreign rates and, for the days it does not have "
+                             "yet, from FRED. In blue, Chile."))
 
     def listed(names_: list[str]) -> str:
         if len(names_) == 1:

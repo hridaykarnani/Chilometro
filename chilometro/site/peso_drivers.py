@@ -3,15 +3,22 @@ weekly changes in the peso's value in dollars are regressed on the Federal Reser
 of copper over the three years before each date, and the change over the last 52 weeks is split into each factor's
 part and the rest.
 
-- Dates: the Banco Central dates the dólar observado and copper by the business day after the market's (the observed
-  dollar is the average of the previous day's trades), so both move back one business day, to the market's day, which
-  is how the Fed dates its index.
+- Dates: the Banco Central dates the dólar observado by the business day after the market's (the average of the
+  previous day's trades), so each value moves back to the date before it in the series (Data.market), the market's
+  day, which is how the Fed dates its index.
+- Copper: the price the rest of the site shows (Data.copper), Cochilco's LME cash price from its first day (January 2,
+  2024), and before it the Banco Central's daily reference price (``copper_lme``) on the market's day, scaled to meet
+  Cochilco's on that day so that no week's change mixes the two prices. Until December 27, 2026 the model used the
+  Banco Central's price throughout, moved back one weekday: over the 52 weeks to December 18, 2026 it rose 1.6% where
+  Cochilco's LME cash price rose 0.2%, and the fit's R² was 0.42 against 0.47 now.
 - Weeks: points seven days apart ending on the last day the three series share, each the last value on or before
   that day (and no older than a week).
 - Model: least squares with a constant on the last 156 weekly changes (three years), y = 100 Δln(dollars per peso),
   x = 100 Δln(broad dollar index) and 100 Δln(copper price).
 - Parts: each factor's coefficient times its summed change over the last 52 weeks. The rest (the constant and the
   residuals) is "other factors". Parts are log points, rescaled so that they add up to the peso's percentage change.
+  The reading prints them to one decimal and gives the rest as the printed change less the printed parts, so the
+  printed figures add up too (``printed_parts``).
 - The rate gap (Chile's two-year swap rate minus the two-year Treasury yield) was tested and left out: week by week
   its estimated effect is unstable and mostly of the unexpected sign, since rates move with the peso rather than
   ahead of it. It stays in the rest.
@@ -25,7 +32,6 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
-from pandas.tseries.offsets import BDay
 
 from chilometro.site.charts import chart
 from chilometro.site.data import Data
@@ -52,20 +58,31 @@ class Split:
     history: pd.DataFrame = field(default_factory=pd.DataFrame)  # dollar, copper, other, total by end date
 
 
-def market_day(s: pd.Series) -> pd.Series:
-    """A Banco Central daily series moved from the day it applies to the market's day (one business day earlier)."""
-    s = s.copy()
-    s.index = pd.DatetimeIndex(s.index) - BDay(1)
-    return s
+def copper_by_market_day(d: Data) -> pd.Series | None:
+    """Copper in US$ a pound by market day: Cochilco's LME cash price from its first day (as Data.copper shows it), and
+    before that the Banco Central's daily reference price moved to the market's day (Data.market), scaled to meet
+    Cochilco's on that first day so that no week's change mixes the two prices."""
+    bcch, first = d.market("copper_lme"), d.copper_from_cochilco()
+    copper = d.copper() if first is not None else None
+    lme = copper[copper.index >= first].dropna() if copper is not None else None
+    if lme is None or lme.empty:
+        return bcch
+    if bcch is None:
+        return lme
+    meet = bcch[bcch.index <= first].dropna()
+    if meet.empty or not meet.iloc[-1] > 0:
+        return lme
+    ratio = float(lme.iloc[0]) / float(meet.iloc[-1])
+    return pd.concat([bcch[bcch.index < first] * ratio, lme]).sort_index()
 
 
 def weekly_points(d: Data) -> pd.DataFrame | None:
     """The peso (dollars per peso), the broad dollar index and copper, every seven days back from the last day all
     three have, each the last value on or before the day."""
-    peso, copper, dollar = d("usd_observed"), d("copper_lme"), d.fred("dtwexbgs")
+    peso, copper, dollar = d.market("usd_observed"), copper_by_market_day(d), d.fred("dtwexbgs")
     if peso is None or copper is None or dollar is None:
         return None
-    series = {"peso": 1 / market_day(peso.dropna()), "dollar": dollar.dropna(), "copper": market_day(copper.dropna())}
+    series = {"peso": 1 / peso[peso > 0].dropna(), "dollar": dollar.dropna(), "copper": copper.dropna()}
     series = {k: s[s > 0].sort_index() for k, s in series.items()}
     if any(s.empty for s in series.values()):
         return None
@@ -147,30 +164,46 @@ def peso_measures(d: Data) -> dict:
     return {k: {"date": day, "value": float(v)} for k, v in out.items()}
 
 
+def printed_parts(total: float, parts: dict) -> tuple[float, dict]:
+    """The change and its parts as the reading prints them, to one decimal: the rest ("other") is the printed change
+    less the printed factors, so the printed figures add up (−10.3 = −4.9 + 0.0 − 5.4, not −5.2 + 0.3 − 5.3)."""
+    shown = float(f"{total:.1f}")
+    out = {k: float(f"{parts[k]:.1f}") for k in FACTORS}
+    out["other"] = round(shown - sum(out.values()), 1)
+    return shown, out
+
+
 def peso_panel(d: Data, f: F) -> Panel | None:
     t = f.t
     s = peso_split(d)
     if s is None or not all(_ok(v) for v in (s.total, *s.parts.values())):
         return None
     end = f.day(s.end.date())
+    total, shown = printed_parts(s.total, s.parts)
+    dollar, copper, other = shown["dollar"], shown["copper"], shown["other"]
 
     def points(v):
         return f.num(abs(v), 1)
 
-    gained = s.total >= 0
-    dollar, copper, other = s.parts["dollar"], s.parts["copper"], s.parts["other"]
+    def effect_es(v, plural=False, unit=" puntos"):
+        if v == 0:
+            return "casi no lo movieron" if plural else "casi no lo movió"
+        verb = ("sumaron" if v > 0 else "restaron") if plural else ("sumó" if v > 0 else "restó")
+        return f"le {verb} {points(v)}{unit}"
+
+    def effect_en(v, unit=" points"):
+        return "barely moved it" if v == 0 else f"{'added' if v > 0 else 'subtracted'} {points(v)}{unit}"
+
+    gained = total >= 0
     reading = t(
-        f"En las 52 semanas al {end}, el peso {'ganó' if gained else 'perdió'} {f.pct(abs(s.total), 1)} frente al dólar. "
+        f"En las 52 semanas al {end}, el peso {'ganó' if gained else 'perdió'} {f.pct(abs(total), 1)} frente al dólar. "
         f"Según la estimación del sitio, el dólar en el mundo ({f.pct(s.moves['dollar'], 1, signed=True)} en el índice "
-        f"amplio de la Reserva Federal) le {'sumó' if dollar >= 0 else 'restó'} {points(dollar)} puntos y el cobre "
-        f"({f.pct(s.moves['copper'], 1, signed=True)}) le {'sumó' if copper >= 0 else 'restó'} {points(copper)}. Los "
-        f"demás factores, que el modelo no separa, {'sumaron' if other >= 0 else 'restaron'} {points(other)} puntos.",
-        f"In the 52 weeks to {end}, the peso {'gained' if gained else 'lost'} {f.pct(abs(s.total), 1)} against the "
+        f"amplio de la Reserva Federal) {effect_es(dollar)} y el cobre ({f.pct(s.moves['copper'], 1, signed=True)}) "
+        f"{effect_es(copper, unit='')}. Los demás factores, que el modelo no separa, {effect_es(other, plural=True)}.",
+        f"In the 52 weeks to {end}, the peso {'gained' if gained else 'lost'} {f.pct(abs(total), 1)} against the "
         f"dollar. By the site's estimate, the dollar's moves worldwide ({f.pct(s.moves['dollar'], 1, signed=True)} in "
-        f"the Federal Reserve's broad index) {'added' if dollar >= 0 else 'subtracted'} {points(dollar)} points and "
-        f"copper ({f.pct(s.moves['copper'], 1, signed=True)}) {'added' if copper >= 0 else 'subtracted'} "
-        f"{points(copper)}. Other factors, which the model does not separate, {'added' if other >= 0 else 'subtracted'} "
-        f"{points(other)} points.")
+        f"the Federal Reserve's broad index) {effect_en(dollar)} and copper ({f.pct(s.moves['copper'], 1, signed=True)}) "
+        f"{effect_en(copper, unit='')}. Other factors, which the model does not separate, {effect_en(other)}.")
     # One bar a month: the split of the 52 weeks to the month's last weekly point.
     monthly = s.history.groupby(s.history.index.to_period("M")).tail(1)
     lines = [(t("Dólar en el mundo", "Global dollar"), monthly["dollar"], 1, "stack"),
@@ -184,10 +217,12 @@ def peso_panel(d: Data, f: F) -> Panel | None:
                lines, since=f"{s.end.year - 3}-01-01", start="2010-01-01", xfmt="day", frequency="MONTHLY",
                refs=[{"name": "", "value": 0}], signed=True, rows=13)],
         t("Estimación del sitio: las variaciones semanales del valor del peso en dólares (dólar observado) se explican "
-          "con las del índice amplio del dólar de la Reserva Federal y del precio del cobre, en los tres años previos a "
-          "cada fecha. Cada barra reparte la variación de las 52 semanas previas. Los demás factores incluyen todo lo "
-          "que el modelo no separa, como las tasas de interés, la actividad y el riesgo local. Ver Métodos.",
+          "con las del índice amplio del dólar de la Reserva Federal y del precio del cobre (el contado de la Bolsa de "
+          "Metales de Londres, de Cochilco, desde 2024), en los tres años previos a cada fecha. Cada barra reparte la "
+          "variación de las 52 semanas previas. Los demás factores incluyen todo lo que el modelo no separa, como las "
+          "tasas de interés, la actividad y el riesgo local. Ver Métodos.",
           "The site's estimate: weekly changes in the peso's value in dollars (the observed rate) are explained by "
-          "those of the Federal Reserve's broad dollar index and the copper price over the three years before each "
-          "date. Each bar splits the change over the previous 52 weeks. Other factors include all the model does not "
-          "separate, such as interest rates, activity and domestic risk. See Methods."))
+          "those of the Federal Reserve's broad dollar index and the copper price (the London Metal Exchange's cash "
+          "price, from Cochilco, since 2024) over the three years before each date. Each bar splits the change over "
+          "the previous 52 weeks. Other factors include all the model does not separate, such as interest rates, "
+          "activity and domestic risk. See Methods."))

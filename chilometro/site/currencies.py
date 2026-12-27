@@ -1,6 +1,11 @@
 """Internacional, Monedas: the Chilean peso against its neighbors' currencies and the large economies', all measured by
 their value in US dollars. The Banco Central's database quotes each currency per dollar (an increase is a weaker
-currency); the site turns that into dollars per unit, so a rise means the currency gained."""
+currency); the site turns that into dollars per unit, so a rise means the currency gained.
+
+The Banco Central dates the observed dollar and its parities by the business day they apply, the one after the
+market's: the quotes dated Monday, December 28, 2026 are Thursday the 24th's. The section puts each on the market's
+day (Data.market), so it never names a day that has not come yet. Until December 27, 2026 it gave the parities' own
+dates ("12 months to Dec 28, 2026" on the 27th)."""
 
 from __future__ import annotations
 
@@ -66,7 +71,7 @@ def change_12m(per_dollar: pd.Series, when: pd.Timestamp) -> float:
 
 def currencies_section(d: Data, f: F) -> Section | None:
     t = f.t
-    quotes = {key: d(key) for key, *_ in CURRENCIES}
+    quotes = {key: d.market(key) for key, *_ in CURRENCIES}  # on the market's day, not the day they apply
     quotes = {k: s.dropna() for k, s in quotes.items() if s is not None and len(s.dropna()) > 300}
     if not all(k in quotes for k in REGION):
         return None
@@ -132,13 +137,15 @@ def currencies_section(d: Data, f: F) -> Section | None:
                lines, since=f"{base:%Y-%m-%d}", start=f"{index.index[0]:%Y-%m-%d}", xfmt="day", frequency="DAILY",
                refs=[{"name": "", "value": 100}], decimals=1, unit="", rows=12, view_years=2)],
         t("Banco Central de Chile: tipo de cambio de cada moneda por dólar. El peso chileno es el dólar observado. El valor "
-          "en dólares es el inverso de esa cotización, así que un alza es una moneda más fuerte. Las cotizaciones de cada "
-          "moneda pueden corresponder a horas distintas del día. La barra bajo el gráfico muestra los años anteriores, "
-          "medidos frente al mismo día base." + omitted_es,
+          "en dólares es el inverso de esa cotización, así que un alza es una moneda más fuerte. El Banco Central fecha "
+          "cada cotización por el día hábil en que rige, el siguiente al del mercado, y aquí va en el día del mercado. Las "
+          "cotizaciones de cada moneda pueden corresponder a horas distintas del día. La barra bajo el gráfico muestra los "
+          "años anteriores, medidos frente al mismo día base." + omitted_es,
           "Banco Central de Chile: each currency's rate per dollar. The Chilean peso is the observed dollar. The value in "
-          "dollars is the inverse of that quote, so a rise is a stronger currency. Each currency's quote may be taken at a "
-          "different time of day. The bar under the chart shows earlier years, measured against the same base day."
-          + omitted_en),
+          "dollars is the inverse of that quote, so a rise is a stronger currency. The Banco Central dates each quote by "
+          "the business day it applies to, the one after the market's, and here it is on the market's day. Each "
+          "currency's quote may be taken at a different time of day. The bar under the chart shows earlier years, "
+          "measured against the same base day." + omitted_en),
     )
     from chilometro.site.peso_drivers import peso_panel  # imports the home page's Panel too
 
