@@ -68,6 +68,9 @@ def test_gdp_reading_names_the_series_of_each_figure(tmp_path):
     write_series("gdp_sa", quarterly([100 + i * 0.4 for i in range(14)] + [104.2 * 0.982]), root)
     write_series("gdp_nonmining_sa", quarterly([100 + i * 0.5 for i in range(15)]), root)
     reading = section(activity_page(Data(root), F(ES)), "pib").panels[0].reading
-    assert reading.startswith("En el 3er trim. 2026, el PIB varió −1,1% frente al mismo trimestre de un año antes. "
-                              "Desestacionalizado, varió −")
-    assert "a tasa anualizada respecto del trimestre anterior (no minero: +" in reading
+    # The verbs follow the signs, and the seasonally adjusted change on the quarter is not annualized, as the Banco
+    # Central reports it and the front page's tile gives it, with the annualized rate beside it.
+    assert reading.startswith("En el 3er trim. 2026, el PIB cayó 1,1% frente al mismo trimestre de un año antes. "
+                              "Desestacionalizado, cayó 2,7% respecto del trimestre anterior (−10,5% a tasa anualizada). ")
+    assert "El PIB no minero desestacionalizado creció 0,5% (+1,9% anualizado)." in reading
+    assert "varió" not in reading

@@ -894,12 +894,14 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
             t("Tasas largas (Mercados): la tasa en pesos a 10 años (BCP/BTP) se reparte en la tasa en UF del mismo plazo "
               "(BCU/BTU), que es real, y la compensación inflacionaria, la diferencia entre ambas, solo con los días en que "
               "se transaron los dos bonos. La comparación con Estados Unidos le resta el rendimiento del bono del Tesoro "
-              "a 10 años (FRED). Los cambios en un año usan el último día con las tres tasas y el último día así un año "
+              "a 10 años (FRED, y los días que FRED aún no publica, de la curva diaria del Tesoro, como en Internacional). "
+              "Los cambios en un año usan el último día con las tres tasas y el último día así un año "
               "antes, de modo que las partes suman exacto.",
               "Long rates (Markets): the 10-year yield in pesos (BCP/BTP) is split into the UF yield of the same maturity "
               "(BCU/BTU), which is real, and inflation compensation, the difference between the two, using only days on "
               "which both bonds traded. The comparison with the United States subtracts the 10-year Treasury yield "
-              "(FRED). Changes over a year use the last day with all three yields and the last such day a year earlier, "
+              "(FRED, and the days FRED does not have yet from the Treasury's daily par yield curve, as on International). "
+              "Changes over a year use the last day with all three yields and the last such day a year earlier, "
               "so the parts add up exactly."),
             t("Salarios reales: el índice de remuneraciones del INE dividido por su IPC, en variación de 12 meses. Ventas "
               "minoristas (IVDCM): promedio de 28 días frente a los mismos 28 días 52 semanas antes, para comparar los mismos "
@@ -997,7 +999,8 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "plana, una caída mayor del IPSA, estándares de crédito más restrictivos, una cuenta corriente, una posición de "
               "inversión o un balance fiscal más bajos. El punto es el mismo indicador un año antes, frente a la misma "
               "historia. El percentil usa toda la historia de cada serie, también la posterior a cada fecha. Los indicadores "
-              "diarios (estrés, spread, curva e IPSA) entran como promedios del mes, el último hasta la fecha. El promedio en el "
+              "diarios (estrés, spread, curva e IPSA) entran como promedios del mes, el último hasta el día que indica la tabla. "
+              "El promedio en el "
               "tiempo toma los indicadores con al menos diez años de historia, promedia cada área y luego las áreas, y un dato "
               "trimestral se mantiene hasta seis meses después de su trimestre, a la espera del siguiente.",
               "Risk monitor (Risks): each indicator is placed in its own history by its percentile, the share of months or "
@@ -1006,7 +1009,7 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "the IPSA, tighter lending standards, a lower current account, investment position or fiscal balance. The dot is "
               "the same indicator a year earlier, against the same history. The percentile uses each series' whole history, "
               "including what came after each date. The daily indicators (stress, spread, curve and IPSA) enter as monthly "
-              "averages, the latest month to date. The average over time takes the indicators with at least ten years of "
+              "averages, the latest to the day the table gives. The average over time takes the indicators with at least ten years of "
               "history, averages each area and then the areas, and a quarterly figure stands for up to six months after its "
               "quarter, waiting for the next."),
             t("Señales de recesión (Riesgos): siete reglas, cada una con su historial frente a los episodios de dos o más "
@@ -1021,8 +1024,9 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "no cuentan como falsas alarmas, porque nada dice si vino un episodio, y el tiempo encendida se mide desde 1996 o "
               "desde el primer dato de la señal. La desocupación es la tasa desestacionalizada que publica el INE, a un decimal, "
               "desde 2011, y antes la serie histórica del INE desestacionalizada por Chilómetro, también a un decimal. El IPSA "
-              "real es el promedio mensual del Banco Central y, para los meses que aún no publica, la estimación con el fondo "
-              "indexado que informa la CMF, sobre el IPC. El cobre es el promedio mensual del precio contado de la Bolsa de "
+              "real es el promedio mensual del Banco Central y, para los meses que aún no publica, el promedio de los cierres "
+              "diarios de la Bolsa de Santiago (sin ellos, la estimación con el fondo indexado que informa la CMF), sobre el "
+              "IPC, como en el índice de condiciones financieras. El cobre es el promedio mensual del precio contado de la Bolsa de "
               "Metales de Londres, del Banco Central y, después de su último mes, de Cochilco.",
               "Recession signals (Risks): seven rules, each with its record against the episodes of two or more quarters in a "
               "row of falling seasonally adjusted GDP since 1996 (the rule of Past recessions): the inverted curve (10 minus 2 "
@@ -1036,7 +1040,8 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "and the time on is measured from 1996 or from the signal's first reading. Unemployment is INE's published "
               "seasonally adjusted rate, to one decimal, from 2011, and before that INE's historical series seasonally adjusted "
               "by Chilómetro, also to one decimal. The real IPSA is the Banco Central's monthly average and, for the months it "
-              "has not yet published, the estimate from the index fund the CMF reports, over the CPI. Copper is the monthly "
+              "has not yet published, the average of the Santiago exchange's daily closes (without them, the estimate from the "
+              "index fund the CMF reports), over the CPI, as in the financial conditions index. Copper is the monthly "
               "average of the London Metal Exchange's cash price, from the Banco Central and, after its last month, from "
               "Cochilco."),
             t(""

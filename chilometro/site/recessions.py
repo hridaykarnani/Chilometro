@@ -248,14 +248,15 @@ def recession_section(d: Data, f: F) -> Section | None:
                     v = p[k] - 100
                     compare_es.append(f"{f.pct(v, signed=True)} en {label(f, e)}")
                     compare_en.append(f"{f.pct(v, signed=True)} in {label(f, e)}")
+            grow = ("creció", "cayó", "no varió"), ("grown", "fallen", "not changed")
             reading = t(
-                f"Desde su último máximo, en el {f.period(current.peak, 'QUARTERLY')}, el PIB desestacionalizado varió "
-                f"{f.pct(fall, signed=True)} en {k} {'trimestre' if k == 1 else 'trimestres'}. A la misma distancia de su "
-                f"máximo, había variado {', '.join(compare_es[:-1]) + ' y ' if len(compare_es) > 1 else ''}"
+                f"Desde su último máximo, en el {f.period(current.peak, 'QUARTERLY')}, el PIB desestacionalizado "
+                f"{f.moved(fall, *grow)} en {k} {'trimestre' if k == 1 else 'trimestres'}. A la misma distancia de su "
+                f"máximo, el cambio había sido de {', '.join(compare_es[:-1]) + ' y ' if len(compare_es) > 1 else ''}"
                 f"{compare_es[-1] if compare_es else DASH}.",
-                f"Since its last peak, in {f.period(current.peak, 'QUARTERLY')}, seasonally adjusted GDP has changed "
-                f"{f.pct(fall, signed=True)} in {k} {'quarter' if k == 1 else 'quarters'}. At the same distance from its peak, "
-                f"it had changed {', '.join(compare_en[:-1]) + ' and ' if len(compare_en) > 1 else ''}"
+                f"Since its last peak, in {f.period(current.peak, 'QUARTERLY')}, seasonally adjusted GDP has "
+                f"{f.moved(fall, *grow)} in {k} {'quarter' if k == 1 else 'quarters'}. At the same distance from its peak, "
+                f"the change had been {', '.join(compare_en[:-1]) + ' and ' if len(compare_en) > 1 else ''}"
                 f"{compare_en[-1] if compare_en else DASH}.")
             u_now = data["unemployment"][found.index(current)]
             last_k = max(u_now.index) if not u_now.empty else None
@@ -266,11 +267,18 @@ def recession_section(d: Data, f: F) -> Section | None:
                     if last_k in p.index:
                         bits_es.append(f"{f.pp(p[last_k])} en {label(f, e)}")
                         bits_en.append(f"{f.pp(p[last_k])} in {label(f, e)}")
+                u = float(u_now[last_k])
+                size = f.num(abs(u), 1)
+                if size.strip("0.,") == "":
+                    u_es, u_en = "no varió", "has not changed"
+                else:
+                    u_es = f"{'subió' if u > 0 else 'bajó'} {size} pp"
+                    u_en = f"has {'risen' if u > 0 else 'fallen'} {size} pp"
                 reading += t(
-                    f" La tasa de desocupación desestacionalizada cambió {f.pp(u_now[last_k])} desde el trimestre del máximo, "
+                    f" La tasa de desocupación desestacionalizada {u_es} desde el trimestre del máximo, "
                     f"frente a {', '.join(bits_es[:-1]) + ' y ' if len(bits_es) > 1 else ''}{bits_es[-1] if bits_es else DASH} "
                     f"a la misma distancia.",
-                    f" The seasonally adjusted unemployment rate has changed {f.pp(u_now[last_k])} since the peak quarter, "
+                    f" The seasonally adjusted unemployment rate {u_en} since the peak quarter, "
                     f"against {', '.join(bits_en[:-1]) + ' and ' if len(bits_en) > 1 else ''}{bits_en[-1] if bits_en else DASH} "
                     f"the same distance out.")
     grid = summary_grid(f, found, data, current)

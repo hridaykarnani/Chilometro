@@ -178,8 +178,11 @@ def test_projections_join_the_rule_and_the_debt_readings(tmp_path):
     english = rule_panel(d, F(EN)).reading
     assert "In the public finance report for the third quarter of 2026, the budget office projects" in english
     debt = debt_anchor_panel(d, F(ES)).reading
-    assert debt.endswith("proyecta una deuda bruta de 42,7% del PIB al cierre de 2026, con un máximo de 44,0% en 2029, "
-                         "bajo el ancla de 45%.")
+    assert ("proyecta una deuda bruta de 42,7% del PIB al cierre de 2026, con un máximo de 44,0% en 2029, bajo el ancla "
+            "de 45%." in debt)
+    # The year-end projection read against the latest quarter (the synthetic ratio is flat at 44.7%).
+    assert debt.endswith("Esa proyección está 2,0 puntos bajo la razón del 3er trim. 2026. Un año antes, la razón se "
+                         "mantuvo en 44,7% del 3er trim. 2025 al 4º trim. 2025.")
     row = [r for r in structural_rows(d, F(ES)) if r.label.startswith("Balance estructural proyectado")][0]
     assert (row.value, row.period, row.change, row.note) == ("−2,3%", "2026", "meta −2,6%", "Dipres, IFP 3T26")
 

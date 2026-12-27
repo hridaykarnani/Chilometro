@@ -1,5 +1,6 @@
 """Long rates: the 10-year yield in pesos (bcp_10y) as the 10-year yield in UF (bcu_10y, real) plus inflation
-compensation, and against the 10-year Treasury yield (data/fred/dgs10.csv), on the last day the three share, with each
+compensation, and against the 10-year Treasury yield (data/fred/dgs10.csv, with the days after FRED's last one from
+Treasury's daily par yield curve, data/treasury/par_yields.csv, column 10y), on the last day the three share, with each
 change over a year from the last day they share a year earlier or before (in basis points). Also the correlation, over
 the last ten years of months, between the gap to the Treasury and the observed dollar's 12-month change.
 
@@ -22,7 +23,14 @@ def treasury(root: Path) -> pd.Series:
     if not path.exists():
         return pd.Series(dtype=float)
     frame = pd.read_csv(path, parse_dates=["date"])
-    return pd.to_numeric(frame["value"], errors="coerce").set_axis(frame["date"]).dropna().sort_index()
+    fred = pd.to_numeric(frame["value"], errors="coerce").set_axis(frame["date"]).dropna().sort_index()
+    par_path = Path(root) / "treasury" / "par_yields.csv"
+    if par_path.exists():
+        par = pd.read_csv(par_path, parse_dates=["date"]).set_index("date").sort_index()
+        later = pd.to_numeric(par["10y"], errors="coerce").dropna()
+        later = later[later.index > fred.index[-1]] if len(fred) else later
+        fred = pd.concat([fred, later]).sort_index()
+    return fred
 
 
 def build(root: Path) -> dict:

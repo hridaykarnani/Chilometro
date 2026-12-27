@@ -263,6 +263,9 @@ def activity_page(d: Data, f: F) -> Page:
     q_when, q_v = last(q_ann)
     _, y_v = last(gdp_yoy)
     _, nm_v = last(nm_ann)
+    _, q_q = last(metrics.pct_change(gdp_sa, 1) if gdp_sa is not None else None)
+    _, nm_q = last(metrics.pct_change(nm_gdp, 1) if nm_gdp is not None else None)
+    grow_es, grow_en = ("creció", "cayó", "no varió"), ("grew", "fell", "was unchanged")
     gdp_chart = chart(f, "chart-gdp", t("PIB, %", "GDP, %"),
                       [(t("Trimestre anualizado, desest.", "Quarter annualized, s.a."), q_ann, 1, "bars"),
                        (t("Variación en 12 meses", "12-month change"), gdp_yoy, 2)],
@@ -273,12 +276,14 @@ def activity_page(d: Data, f: F) -> Page:
         t("PIB trimestral", "Quarterly GDP"),
         # The 12-month change is the original series' (the Banco Central's headline), not the adjusted one's: the sentence
         # used to read as if both figures were seasonally adjusted (December 27, 2026).
-        t(f"En el {f.period(q_when, 'QUARTERLY')}, el PIB varió {f.pct(y_v, signed=True)} frente al mismo trimestre de un año "
-          f"antes. Desestacionalizado, varió {f.pct(q_v, signed=True)} a tasa anualizada respecto del trimestre anterior "
-          f"(no minero: {f.pct(nm_v, signed=True)}).",
-          f"In {f.period(q_when, 'QUARTERLY')}, GDP changed {f.pct(y_v, signed=True)} from the same quarter a year earlier. "
-          f"Seasonally adjusted, it changed {f.pct(q_v, signed=True)} at an annualized rate from the previous quarter "
-          f"(non-mining: {f.pct(nm_v, signed=True)})."),
+        t(f"En el {f.period(q_when, 'QUARTERLY')}, el PIB {f.moved(y_v, grow_es, grow_en)} frente al mismo trimestre de un "
+          f"año antes. Desestacionalizado, {f.moved(q_q, grow_es, grow_en)} respecto del trimestre anterior "
+          f"({f.pct(q_v, signed=True)} a tasa anualizada). El PIB no minero desestacionalizado "
+          f"{f.moved(nm_q, grow_es, grow_en)} ({f.pct(nm_v, signed=True)} anualizado).",
+          f"In {f.period(q_when, 'QUARTERLY')}, GDP {f.moved(y_v, grow_es, grow_en)} from the same quarter a year earlier. "
+          f"Seasonally adjusted, it {f.moved(q_q, grow_es, grow_en)} from the previous quarter ({f.pct(q_v, signed=True)} "
+          f"at an annualized rate). Seasonally adjusted non-mining GDP {f.moved(nm_q, grow_es, grow_en)} "
+          f"({f.pct(nm_v, signed=True)} annualized)."),
         [gdp_chart],
 
         t("Barras: variación trimestral anualizada. Compara el trimestre con el anterior, sin efectos estacionales, "
@@ -348,9 +353,11 @@ def activity_page(d: Data, f: F) -> Page:
             "Precios, ventas y permisos: el ciclo de la vivienda, que mueve la construcción y el crédito.",
             "Prices, sales and permits: the housing cycle, which drives construction and credit."), [Panel(
             t("Precios de vivienda", "House prices"),
-            t(f"El índice de precios de vivienda del Banco Central, medido en UF, varió {f.pct(h_v, signed=True)} en 12 meses "
-              f"en el {f.period(h_when, 'QUARTERLY')}.",
-              f"The Banco Central's house price index, measured in UF, changed {f.pct(h_v, signed=True)} over 12 months in "
+            t(f"El índice de precios de vivienda del Banco Central, medido en UF, "
+              f"{f.moved(h_v, ('subió', 'bajó', 'no varió'), ('rose', 'fell', 'was unchanged'))} en 12 meses en el "
+              f"{f.period(h_when, 'QUARTERLY')}.",
+              f"The Banco Central's house price index, measured in UF, "
+              f"{f.moved(h_v, ('subió', 'bajó', 'no varió'), ('rose', 'fell', 'was unchanged'))} over 12 months in "
               f"{f.period(h_when, 'QUARTERLY')}."),
             [level_change(
                 f,
@@ -458,9 +465,9 @@ def activity_page(d: Data, f: F) -> Page:
     # households, housing and regions, and the slow-moving measures last.
     sections.sort(key=lambda sec: ACTIVITY_ORDER.index(sec.id) if sec.id in ACTIVITY_ORDER else ACTIVITY_ORDER.index("datos"))
     return Page("actividad", t("Actividad", "Activity"), t(
-        "¿Cuánto crece la economía? El Imacec mes a mes y por sector, el PIB trimestral y la demanda, la economía frente "
+        "¿Cómo va la actividad? El Imacec mes a mes y por sector, el PIB trimestral y la demanda, la economía frente "
         "a su tendencia y a recesiones anteriores, el consumo, la confianza, las regiones y la vivienda.",
-        "How fast is the economy growing? The IMACEC month by month and by sector, quarterly GDP and demand, the economy "
+        "How is activity doing? The IMACEC month by month and by sector, quarterly GDP and demand, the economy "
         "against its trend and past recessions, consumption, confidence, the regions and housing."),
         sections)
 
@@ -918,11 +925,12 @@ def producer_section(d: Data, f: F) -> Section | None:
     panels = [Panel(
         t("Precios de productor", "Producer prices"),
         t(f"Los precios que reciben los productores de minería, manufactura y electricidad, gas y agua (IPP de Industrias del "
-          f"INE) variaron {f.pct(total, signed=True)} en los 12 meses a {f.period(when, 'MONTHLY')}: minería "
-          f"{f.pct(mining, signed=True)}, industria manufacturera {f.pct(manuf, signed=True)}.",
-          f"Prices received by producers in mining, manufacturing and utilities (INE's industries PPI) changed "
-          f"{f.pct(total, signed=True)} in the 12 months to {f.period(when, 'MONTHLY')}: mining {f.pct(mining, signed=True)}, "
-          f"manufacturing {f.pct(manuf, signed=True)}."),
+          f"INE) {f.moved(total, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))} en los 12 "
+          f"meses a {f.period(when, 'MONTHLY')}: minería {f.pct(mining, signed=True)}, industria manufacturera "
+          f"{f.pct(manuf, signed=True)}.",
+          f"Prices received by producers in mining, manufacturing and utilities (INE's industries PPI) "
+          f"{f.moved(total, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))} in the 12 months "
+          f"to {f.period(when, 'MONTHLY')}: mining {f.pct(mining, signed=True)}, manufacturing {f.pct(manuf, signed=True)}."),
         [chart(f, "chart-ppi", t("IPP, variación en 12 meses, %", "PPI, 12-month change, %"),
                [(t("IPP de Industrias", "Industries PPI"), yearly.get("ppi_total"), 1), (t("Industria manufacturera", "Manufacturing"),
                  yearly.get("ppi_manufacturing"), 2), (t("Minería", "Mining"), yearly.get("ppi_mining"), 3)],
@@ -949,11 +957,14 @@ def producer_section(d: Data, f: F) -> Section | None:
         _, tot_v = last(metrics.yoy(tot, "QUARTERLY") if tot is not None else None)
         panels.append(Panel(
             t("Precios del comercio exterior", "Trade prices"),
-            t(f"En el {f.period(q_when, 'QUARTERLY')}, los precios de las exportaciones de bienes variaron {f.pct(ex_v, signed=True)} "
-              f"en 12 meses y los de las importaciones {f.pct(im_v, signed=True)}. Los términos de intercambio, "
-              f"{f.pct(tot_v, signed=True)}.",
-              f"In {f.period(q_when, 'QUARTERLY')}, goods export prices changed {f.pct(ex_v, signed=True)} over 12 months and "
-              f"import prices {f.pct(im_v, signed=True)}. The terms of trade, {f.pct(tot_v, signed=True)}."),
+            t(f"En el {f.period(q_when, 'QUARTERLY')}, los precios de las exportaciones de bienes "
+              f"{f.moved(ex_v, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))} en 12 meses y "
+              f"los de las importaciones {f.moved(im_v, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))}. "
+              f"Los términos de intercambio {f.moved(tot_v, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))}.",
+              f"In {f.period(q_when, 'QUARTERLY')}, goods export prices "
+              f"{f.moved(ex_v, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))} over 12 months "
+              f"and import prices {f.moved(im_v, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))}. "
+              f"The terms of trade {f.moved(tot_v, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))}."),
             [chart(f, "chart-trade-prices", t("Variación en 12 meses, %", "12-month change, %"),
                    [(t("Exportaciones", "Exports"), ex_y, 1), (t("Importaciones", "Imports"), im_y, 2)],
                    since="2019-01-01", xfmt="quarter", frequency="QUARTERLY", rows=12, fmt=lambda x: f.pct(x, signed=True))],

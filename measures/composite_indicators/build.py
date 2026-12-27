@@ -64,7 +64,8 @@ def activity_inputs(root: Path) -> list[tuple[pd.Series, int]]:
     three = sa.rolling(3, min_periods=3).mean()
     ann = ((three / three.shift(3, freq="MS").reindex(three.index)) ** 4 * 100 - 100).dropna()
     caps = by_month(series(root, "imports_capital")).asfreq("MS").rolling(3, min_periods=3).sum()
-    rate = by_month(series(root, "unemployment"))
+    # INE's rate as published, to one decimal: its change is the difference of the published figures (rule 17).
+    rate = by_month(series(root, "unemployment")).map(lambda v: float(f"{v:.1f}"))
     return [
         (year_change(series(root, "imacec_nonmining")), 1),
         (ann, 1),

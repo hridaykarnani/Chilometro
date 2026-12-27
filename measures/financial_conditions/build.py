@@ -74,8 +74,25 @@ def yoy(s: pd.Series) -> pd.Series:
     return (100 * (s / earlier.reindex(s.index) - 1)).dropna()
 
 
+def licensed_closes(root: Path) -> pd.Series:
+    """The Santiago exchange's official closes the site build reads (data/licensed/, not committed), when the JSON beside
+    them names the exchange, as measures/ipsa_daily reads them."""
+    import json
+
+    path = Path(root) / "licensed" / "ipsa_daily.csv"
+    meta = path.with_suffix(".json")
+    source = json.loads(meta.read_text(encoding="utf-8")).get("source") if meta.exists() else None
+    return csv(path, "close") if source == "Bolsa de Santiago" else pd.Series(dtype=float)
+
+
 def ipsa_monthly(root: Path, cut) -> pd.Series:
+    """The Banco Central's monthly IPSA, then the month to date from the exchange's closes when present, else from the
+    CMF index fund scaled to the Banco Central's months."""
     official = by_month(series(root, "ipsa"))
+    closes = licensed_closes(root)
+    if len(closes) and not official.empty:
+        estimate = by_month(cut(closes))
+        return pd.concat([official, estimate[estimate.index > official.index[-1]]]).sort_index()
     fund = csv(root / "cmf" / "ipsa_fund.csv", "value")
     if fund.empty or official.empty:
         return official

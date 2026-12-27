@@ -56,13 +56,15 @@ def productivity_section(d: Data, f: F) -> Section | None:
     when = frame.index[-1]
     row = frame.iloc[-1]
     quarter = f.period(when, "QUARTERLY")
+    grow = ('creció', 'cayó', 'no varió'), ('grew', 'fell', 'was unchanged')
+    grow_pl = ('crecieron', 'cayeron', 'no variaron'), ('grew', 'fell', 'were unchanged')
     reading = t(
-        f"En el {quarter}, el PIB por hora trabajada varió {f.pct(row['per_hour_yoy'], 1, signed=True)} respecto del mismo "
-        f"trimestre de un año antes: el PIB varió {f.pct(row['gdp_yoy'], 1, signed=True)} y las horas trabajadas "
-        f"{f.pct(row['hours_yoy'], 1, signed=True)}. Por persona ocupada, la variación fue {f.pct(row['per_worker_yoy'], 1, signed=True)}.",
-        f"In {quarter}, GDP per hour worked changed {f.pct(row['per_hour_yoy'], 1, signed=True)} from the same quarter a year "
-        f"earlier: GDP changed {f.pct(row['gdp_yoy'], 1, signed=True)} and hours worked {f.pct(row['hours_yoy'], 1, signed=True)}. "
-        f"Per person employed, the change was {f.pct(row['per_worker_yoy'], 1, signed=True)}.")
+        f"En el {quarter}, el PIB por hora trabajada {f.moved(row['per_hour_yoy'], *grow)} respecto del mismo "
+        f"trimestre de un año antes: el PIB {f.moved(row['gdp_yoy'], *grow)} y las horas trabajadas "
+        f"{f.moved(row['hours_yoy'], *grow_pl)}. El PIB por persona ocupada {f.moved(row['per_worker_yoy'], *grow)}.",
+        f"In {quarter}, GDP per hour worked {f.moved(row['per_hour_yoy'], *grow)} from the same quarter a year "
+        f"earlier: GDP {f.moved(row['gdp_yoy'], *grow)} and hours worked {f.moved(row['hours_yoy'], *grow_pl)}. "
+        f"GDP per person employed {f.moved(row['per_worker_yoy'], *grow)}.")
     four = frame[["per_hour", "per_worker"]].rolling(4, min_periods=4).mean().dropna()
     return Section("productividad", t("Productividad", "Productivity"), t(
         "Cuánto se produce por hora trabajada y por persona ocupada.", "How much is produced per hour worked and per person employed."), [Panel(

@@ -17,7 +17,7 @@ import pandas as pd
 
 from chilometro.site.charts import chart
 from chilometro.site.data import ROOT, Data
-from chilometro.site.fmt import DASH, F, _ok, last
+from chilometro.site.fmt import DASH, F, _ok, last, shown
 from chilometro.site.home import Panel, Row
 from chilometro.site.trade import money as usd_millions
 from chilometro.site.trade import monthly, rolling12
@@ -368,6 +368,36 @@ def anchor_decree(targets: pd.DataFrame) -> tuple[str, str]:
     return f"N°{number} de {year}", f"No. {number.replace('.', ',')} of {year}"
 
 
+def year_end_sentence(f: F, gross: pd.Series, when, year: int, projected_end: float) -> str:
+    """Before the year's last quarter is out, how the latest quarter's ratio compares with Dipres's projection for the
+    year's end (the debt simulator's start) and how the ratio moved from the same quarter to the year's end a year
+    earlier, so the two figures on the page read together. It states what happened, not a seasonal rule: the ratio fell
+    in the fourth quarter in only 4 of the 16 years since 2010."""
+    when = pd.Timestamp(when)
+    if when.year != year or when.month == 10:
+        return ""
+    before = when - pd.DateOffset(years=1)
+    end_before = pd.Timestamp(before.year, 10, 1)
+    then, then_end = gross.get(before), gross.get(end_before)
+    if then is None or then_end is None:
+        return ""
+    gap = shown(projected_end) - shown(float(gross[when]))
+    if shown(gap) == 0:
+        return ""
+    side_es, side_en = ("bajo", "below") if gap < 0 else ("sobre", "above")
+    q, q_end = f.period(before, "QUARTERLY"), f.period(end_before, "QUARTERLY")
+    if shown(float(then)) == shown(float(then_end)):
+        last_es = f"Un año antes, la razón se mantuvo en {f.pct(then)} del {q} al {q_end}."
+        last_en = f"A year earlier, the ratio held at {f.pct(then)} from {q} to {q_end}."
+    else:
+        last_es = f"Un año antes, la razón pasó de {f.pct(then)} en el {q} a {f.pct(then_end)} en el {q_end}."
+        last_en = f"A year earlier, the ratio went from {f.pct(then)} in {q} to {f.pct(then_end)} in {q_end}."
+    return f.t(f" Esa proyección está {f.num(abs(gap), 1)} puntos {side_es} la razón del {f.period(when, 'QUARTERLY')}. "
+               + last_es,
+               f" That projection is {f.num(abs(gap), 1)} points {side_en} the ratio in {f.period(when, 'QUARTERLY')}. "
+               + last_en)
+
+
 def debt_anchor_panel(d: Data, f: F) -> Panel | None:
     t = f.t
     gross, net = d("fiscal_debt_gdp"), d("fiscal_net_debt_gdp")
@@ -409,6 +439,7 @@ def debt_anchor_panel(d: Data, f: F) -> Panel | None:
                          f"de {anchor}.",
                          f" In {title}, the budget office projects gross debt at {f.pct(path.iloc[0])} of GDP at the end of "
                          f"{first}, peaking at {f.pct(path.max())} in {peak_year}, {side_en} the {anchor} anchor.")
+        reading += year_end_sentence(f, gross, when, first, float(path.iloc[0]))
     lines = [(t("Deuda bruta", "Gross debt"), gross, 1)]
     if net is not None:
         lines.append((t("Deuda neta", "Net debt"), net, 2))

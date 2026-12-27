@@ -104,7 +104,7 @@ def build(root: Path) -> dict:
         value = percentile(s, higher)
         if value is not None:
             out[f"risk_pct_{key}"] = value
-    out["signal_curve"] = latest(spread_10_2(root))
+    out["signal_curve"] = latest(spread_10_2(root) * 100)  # basis points, as the site prints the slope
     copper = months(series(root, "copper_lme_monthly"))
     # After the Banco Central's last month, Cochilco's monthly average of the LME cash price (cents a pound), the
     # latest month to date: the two agree to the fourth decimal where they overlap.

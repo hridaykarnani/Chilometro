@@ -39,8 +39,10 @@ def sectors_section(d: Data, f: F) -> Section | None:
     return Section("sectores", t("Por sector", "By sector"), t(
         "Qué actividades empujan y cuáles frenan el Imacec.", "Which activities push the IMACEC up and which hold it back."), [Panel(
         t("Aportes al crecimiento", "Contributions to growth"),
-        t(f"El Imacec varió {f.pct(total, 1, signed=True)} en 12 meses en {month}: {' y '.join(parts_es)}.",
-          f"The IMACEC changed {f.pct(total, 1, signed=True)} over 12 months in {month}: {' and '.join(parts_en)}."),
+        t(f"El Imacec {f.moved(total, ('creció', 'cayó', 'no varió'), ('grew', 'fell', 'was unchanged'))} en 12 meses en "
+          f"{month}: {' y '.join(parts_es)}.",
+          f"The IMACEC {f.moved(total, ('creció', 'cayó', 'no varió'), ('grew', 'fell', 'was unchanged'))} over 12 months "
+          f"in {month}: {' and '.join(parts_en)}."),
         [chart(f, "chart-imacec-sectors", t("Variación del Imacec en 12 meses y aporte de cada sector, puntos porcentuales",
                                             "IMACEC's 12-month change and each sector's contribution, percentage points"),
                history, since="2023-01-01", start="2014-01-01", unit=" pp", decimals=1, signed=True,
@@ -495,11 +497,13 @@ def home_sales_panel(d: Data, f: F) -> Panel | None:
         t("Compraventas de viviendas", "Home sales"),
         t(f"En el {f.period(when, 'QUARTERLY')}, el índice de compraventas de viviendas registradas por el SII fue "
           f"{f.num(value, 1)} (2008 = 100), {f.pct(c, 1, signed=True)} respecto del mismo trimestre de un año antes. En los "
-          f"últimos cuatro trimestres, las compraventas variaron {f.pct(yearly, 1, signed=True)} frente a los cuatro "
-          f"anteriores.",
+          f"últimos cuatro trimestres, las compraventas "
+          f"{f.moved(yearly, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))} frente a los "
+          f"cuatro anteriores.",
           f"In {f.period(when, 'QUARTERLY')}, the index of home sales recorded by the tax service (SII) stood at "
           f"{f.num(value, 1)} (2008 = 100), {f.pct(c, 1, signed=True)} against the same quarter a year earlier. Over the "
-          f"last four quarters, sales changed {f.pct(yearly, 1, signed=True)} from the four before."),
+          f"last four quarters, sales {f.moved(yearly, ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged'))} "
+          f"from the four before."),
         [level_change(
             f,
             chart(f, "chart-home-sales", t("Índice de compraventas, promedio de cuatro trimestres (2008 = 100)",
@@ -780,6 +784,15 @@ def regional_gdp_section(d: Data, f: F) -> Section | None:
         if before is not None and before > 0:
             es, en = moved(float(regionalized[when] / before * 100 - 100))
             total_es, total_en = f" La suma de las regiones {es}.", f" The sum of the regions {en}."
+            national = d("gdp_q")
+            prior = national.get(when - pd.DateOffset(months=12)) if national is not None else None
+            if prior is not None and prior > 0 and when in national.index:
+                # Actividad's GDP, so the two pages' figures meet: the regions leave out taxes on products and the
+                # extra-regional part, which national GDP counts.
+                n_es, n_en = moved(float(national[when] / prior * 100 - 100))
+                total_es += (f" El PIB nacional, que suma además los impuestos sobre los productos y lo extrarregional, "
+                             f"{n_es}.")
+                total_en += f" National GDP, which also counts taxes on products and the extra-regional part, {n_en}."
     rm_es = rm_en = ""
     if "13" in rows and _ok(rows["13"][1]):
         weight_es = f", que pesa {f.pct(shares['13'], 0)} del PIB regional," if "13" in shares else ""
@@ -797,11 +810,14 @@ def regional_gdp_section(d: Data, f: F) -> Section | None:
         falls = sorted((v[1], code) for code, v in rows.items() if _ok(v[1]) and v[1] < 0 and code in consumption)[:2]
         if len(falls) == 2:
             (_, a), (_, b) = falls
-            p = lambda v: f.pct(v, 1, True)  # noqa: E731
-            spent_es += (f" Donde más cayó el PIB, en {name(a)} y {name(b)}, el consumo de los hogares varió "
-                         f"{p(consumption[a])} y {p(consumption[b])}, respectivamente.")
-            spent_en += (f" Where GDP fell most, in {name(a, 'en')} and {name(b, 'en')}, household consumption changed "
-                         f"{p(consumption[a])} and {p(consumption[b])} respectively.")
+            (a_es, a_en), (b_es, b_en) = moved(consumption[a]), moved(consumption[b])
+            if a_es.split(" ")[0] == b_es.split(" ")[0] and len(b_es.split(" ")) == 2:
+                # The same verb once: "creció 0,8% en Antofagasta y 1,0% en Atacama".
+                b_es, b_en = b_es.split(" ")[1], b_en.split(" ")[1]
+            spent_es += (f" Donde más cayó el PIB, el consumo de los hogares {a_es} en {name(a)} y {b_es} en "
+                         f"{name(b)}.")
+            spent_en += (f" Where GDP fell most, household consumption {a_en} in {name(a, 'en')} and {b_en} in "
+                         f"{name(b, 'en')}.")
     reading = t(
         f"En el {quarter}, frente al mismo trimestre de un año antes, {q_es}." + total_es + rm_es
         + f" En los cuatro trimestres hasta el {quarter}, frente a los cuatro anteriores, {y_es}." + spent_es,
@@ -937,17 +953,25 @@ def power_construction_panel(d: Data, f: F) -> Panel | None:
     if not lines:
         return None
 
+    def verb(v: float, lang: str) -> str:
+        """A verb that follows the sign of the change as printed."""
+        if f.num(abs(v), 1).strip("0.,") == "":
+            return "no varió" if lang == "es" else "was unchanged"
+        size = f.pct(abs(v), 1)
+        if lang == "es":
+            return f"creció {size}" if v > 0 else f"cayó {size}"
+        return f"grew {size}" if v > 0 else f"fell {size}"
+
     def sentence(parts, lang: str) -> str:
         months = {when for when, *_ in parts}
         if len(months) == 1:
             month = f.period(parts[0][0], "MONTHLY")
-            items = [f"{name} {'varió' if lang == 'es' else 'changed'} {f.pct(v, 1, True)}" if k == 0 else f"{name} {f.pct(v, 1, True)}"
-                     for k, (_, name, v) in enumerate(parts)]
+            items = [f"{name} {verb(v, lang)}" for _, name, v in parts]
             joined = f" {'y' if lang == 'es' else 'and'} ".join(items)
             return (f"En {month}, {joined}, frente al mismo mes del año anterior." if lang == "es"
                     else f"In {month}, {joined}, against the same month a year earlier.")
-        items = [(f"{name} varió {f.pct(v, 1, True)} en 12 meses en {f.period(w, 'MONTHLY')}" if lang == "es"
-                  else f"{name} changed {f.pct(v, 1, True)} over 12 months in {f.period(w, 'MONTHLY')}") for w, name, v in parts]
+        items = [(f"{name} {verb(v, lang)} en 12 meses en {f.period(w, 'MONTHLY')}" if lang == "es"
+                  else f"{name} {verb(v, lang)} over 12 months in {f.period(w, 'MONTHLY')}") for w, name, v in parts]
         text = f" {'y' if lang == 'es' else 'and'} ".join(items)
         return text[:1].upper() + text[1:] + "."
 

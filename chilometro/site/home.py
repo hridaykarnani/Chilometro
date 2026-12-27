@@ -311,10 +311,12 @@ def cpi_surprise_sentence(d: Data, f: F) -> str:
     row = table_.iloc[-1]
     month = f.period(table_.index[-1], "MONTHLY")
     return f.t(
-        f" En {month} el IPC varió {f.pct(row['actual'], signed=True)}, frente al {f.pct(row['expected'], signed=True)} que "
-        f"esperaban los operadores (EOF del {f.day(row['survey'])}): una sorpresa de {f.pp(row['surprise'])}.",
-        f" In {month} the CPI moved {f.pct(row['actual'], signed=True)}, against the {f.pct(row['expected'], signed=True)} "
-        f"traders expected (EOF of {f.day(row['survey'])}): a {f.pp(row['surprise'])} surprise.",
+        f" En {month} el IPC {f.moved(row['actual'], ('subió', 'bajó', 'no varió'), ('rose', 'fell', 'was unchanged'))}, "
+        f"frente al {f.pct(row['expected'], signed=True)} que esperaban los operadores (EOF del {f.day(row['survey'])}): una "
+        f"sorpresa de {f.pp(row['surprise'])}.",
+        f" In {month} the CPI {f.moved(row['actual'], ('subió', 'bajó', 'no varió'), ('rose', 'fell', 'was unchanged'))}, "
+        f"against the {f.pct(row['expected'], signed=True)} traders expected (EOF of {f.day(row['survey'])}): a "
+        f"{f.pp(row['surprise'])} surprise.",
     )
 
 
@@ -483,7 +485,7 @@ def q_inflation(d: Data, f: F) -> Panel:
         f"subyacente, que excluye los precios volátiles, fue {f.pct(v_core)}.",
         f"Consumer prices rose {f.pct(v_cpi)} in the 12 months to {f.period(t_cpi, 'MONTHLY')}. Core inflation, which "
         f"leaves out volatile prices, was {f.pct(v_core)}.",
-    ) + volatile_sentence(f, parts, t_cpi) + f.t(
+    ) + volatile_sentence(f, parts, t_cpi, v_cpi) + f.t(
         f" Los economistas de la encuesta del Banco Central ({f.period(t_e, 'MONTHLY')}) esperan {f.pct(v_e)} a dos años. "
         "La meta es 3%.",
         f" Economists in the Banco Central's survey ({f.period(t_e, 'MONTHLY')}) expect {f.pct(v_e)} two years out. "
@@ -572,7 +574,7 @@ def q_labor(d: Data, f: F) -> Panel:
     if ages is not None and "15-24" in ages:
         charts.append(age_chart(f, ages, "chart-home-unemployment-age"))
     return Panel(
-        f.t("¿Qué tan profundo es el deterioro del empleo?", "How deep is the labor slump?"),
+        f.t("¿Cómo va el mercado laboral?", "How is the labor market doing?"),
         reading,
         charts,
         f.t("Las tasas de la ENE son promedios móviles de tres meses fechados por su último mes, desestacionalizadas por el "
@@ -649,13 +651,14 @@ def q_activity(d: Data, f: F) -> Panel:
     _, v = last(nm3)
     grew = _ok(v) and v >= 0
     pace = f.pct(abs(v)) if _ok(v) else DASH
+    grow_es, grow_en = ("creció", "cayó", "no varió"), ("grew", "fell", "was unchanged")
     reading = f.t(
-        f"En los 12 meses a {f.period(t, 'MONTHLY')}, el Imacec no minero varió {f.pct(nm_yoy, signed=True)} y el total "
-        f"{f.pct(total_yoy, signed=True)}. Desestacionalizada, la actividad no minera {'creció' if grew else 'cayó'} a un "
-        f"ritmo anualizado de {pace} en los últimos tres meses.",
-        f"In the 12 months to {f.period(t, 'MONTHLY')}, the non-mining IMACEC changed {f.pct(nm_yoy, signed=True)} and the "
-        f"total {f.pct(total_yoy, signed=True)}. Seasonally adjusted, non-mining activity {'grew' if grew else 'shrank'} at "
-        f"a {pace} annualized pace over the last three months.",
+        f"En los 12 meses a {f.period(t, 'MONTHLY')}, el Imacec no minero {f.moved(nm_yoy, grow_es, grow_en)} y el total "
+        f"{f.moved(total_yoy, grow_es, grow_en)}. Desestacionalizada, la actividad no minera {'creció' if grew else 'cayó'} "
+        f"a un ritmo anualizado de {pace} en los últimos tres meses.",
+        f"In the 12 months to {f.period(t, 'MONTHLY')}, the non-mining IMACEC {f.moved(nm_yoy, grow_es, grow_en)} and the "
+        f"total {f.moved(total_yoy, grow_es, grow_en)}. Seasonally adjusted, non-mining activity "
+        f"{'grew' if grew else 'shrank'} at a {pace} annualized pace over the last three months.",
     ) + sector_sentence(d, f) + imacec_surprise_sentence(d, f) + tracker_sentence(d, f)
     from chilometro.site.demand import expectations_sentence
 
@@ -1054,6 +1057,36 @@ def recent_expectation(d: Data, f: F, label: str) -> str:
     return t(f"esperado {expected} ({survey})", f"expected {expected} ({survey})")
 
 
+def policy_meeting_row(d: Data, f: F, start, end):
+    """The latest monetary policy meeting between ``start`` and ``end`` as (day, "mercados", row) for the recent list:
+    the rate it set, from when (or unchanged), and the EOF median of the three weeks before (as on Mercados,
+    Sorpresas), or None. The TPM's row in the tables is "a diario", so the meeting would not enter the list by itself."""
+    meetings = d.rpm()
+    if meetings is None or meetings.empty:
+        return None
+    days = meetings[(meetings.index >= start) & (meetings.index <= end)]
+    if days.empty or not _ok(float(days["level"].iloc[-1])):
+        return None
+    day, level = days.index[-1], float(days["level"].iloc[-1])
+    t = f.t
+    tpm = d("tpm")
+    step = metrics.last_step(tpm) if tpm is not None else None
+    if step is not None and step.date > day and abs(step.level - level) < 1e-9 and (step.date - day).days <= 7:
+        period = t(f"desde el {f.day(step.date)}", f"from {f.day(step.date)}")
+    else:
+        period = t("sin cambio", "unchanged")
+    row = Row(t("Tasa de política monetaria (TPM)", "Monetary policy rate (TPM)"), f.pct(level, 2), period, "")
+    from chilometro.site.surprise_index import policy_surprises
+
+    policy = policy_surprises(d)
+    expect = ""
+    if policy is not None and day in policy.frame.index:
+        expect = t(f"esperado {f.pct(float(policy.frame.loc[day, 'expected']), 2)} (EOF)",
+                   f"expected {f.pct(float(policy.frame.loc[day, 'expected']), 2)} (EOF)")
+    row.note = expect  # carried to Recent.expect below
+    return pd.Timestamp(day), "mercados", row
+
+
 def recent_releases(d: Data, f: F, today, days: int = 21, limit: int = 8) -> list[Recent]:
     """Figures released in the last ``days`` days, newest first, from the rows of the latest-readings tables
     (their "Publicado" dates). Daily market series are left out."""
@@ -1072,6 +1105,9 @@ def recent_releases(d: Data, f: F, today, days: int = 21, limit: int = 8) -> lis
                 continue
             seen.add(row.label)
             picked.append((pd.Timestamp(day), page, row))
+    meeting = policy_meeting_row(d, f, start, end)
+    if meeting is not None:  # the calendar marks the RPM as a release that updates the site: so does this list
+        picked.append(meeting)
     picked.sort(key=lambda x: x[0], reverse=True)  # stable: within a day, pages and table order stay
     per_group: dict = {}
     kept = []
@@ -1084,8 +1120,8 @@ def recent_releases(d: Data, f: F, today, days: int = 21, limit: int = 8) -> lis
     for when, page, row in kept[:limit]:
         weekday, month = f.lang.days[when.weekday()], f.lang.months[when.month - 1]
         label = f"{weekday} {when.day} {month}" if f.es else f"{weekday} {month} {when.day}"
-        out.append(Recent(label, row.label, row.value, row.period, page, when.strftime("%Y-%m-%d"),
-                          recent_expectation(d, f, row.label)))
+        expect = row.note if page == "mercados" else recent_expectation(d, f, row.label)
+        out.append(Recent(label, row.label, row.value, row.period, page, when.strftime("%Y-%m-%d"), expect))
     return out
 
 

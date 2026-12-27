@@ -128,11 +128,11 @@ def test_regional_table_puts_household_consumption_beside_gdp(tmp_path):
         write_series(f"cons_r{code}", quarterly(base + [v * 1.01 for v in base] + [base[0] * 1.01 * spent]), root)
     for lang, title, sentence in (
             (ES, "PIB y consumo de los hogares por región, 1er trim. 2026",
-             "El consumo de los hogares creció en 15 de las 16 regiones. Donde más cayó el PIB, en Antofagasta y Atacama, el "
-             "consumo de los hogares varió +0,8% y +1,0%, respectivamente."),
+             "El consumo de los hogares creció en 15 de las 16 regiones. Donde más cayó el PIB, el consumo de los hogares "
+             "creció 0,8% en Antofagasta y 1,0% en Atacama."),
             (EN, "GDP and household consumption by region, Q1 2026",
-             "Household consumption grew in 15 of the 16 regions. Where GDP fell most, in Antofagasta and Atacama, household "
-             "consumption changed +0.8% and +1.0% respectively.")):
+             "Household consumption grew in 15 of the 16 regions. Where GDP fell most, household consumption grew 0.8% in "
+             "Antofagasta and 1.0% in Atacama.")):
         section = regional_gdp_section(Data(root), F(lang))
         table = section.bars[0]
         assert table.title.startswith(title) and sentence in section.panels[0].reading
@@ -152,9 +152,9 @@ def test_demand_section_reads_annualized_and_yearly_changes(tmp_path):
         write_series(original, quarterly([100.0] * 4 + [103.0] * 4 + [105.06]), root)  # original series: +2% a year
     section = demand_section(Data(root), F(ES))
     reading = section.panels[0].reading
-    assert reading == ("En el 1er trim. 2026, la demanda interna varió +2,0% frente al mismo trimestre del año anterior y el "
-                       "PIB +2,0%. El consumo privado varió +2,0% y la inversión +2,0%. Desestacionalizada, la demanda "
-                       "interna varió +4,1% a tasa anualizada respecto del trimestre anterior.")
+    assert reading == ("En el 1er trim. 2026, la demanda interna creció 2,0% frente al mismo trimestre del año anterior y "
+                       "el PIB creció 2,0%. El consumo privado creció 2,0% y la inversión creció 2,0%. Desestacionalizada, "
+                       "la demanda interna creció 4,1% a tasa anualizada respecto del trimestre anterior.")
     assert section.grids[0].rows[6][1:] == ["+8,2%", "+2,0%"]  # investment: 2% a quarter, annualized
     rows = section.grids[0].rows
     assert rows[0][0] == "Demanda interna" and rows[2][0] == "\u2003\u2003Bienes durables" and rows[-1][0] == "PIB"
@@ -212,13 +212,13 @@ def test_power_and_construction_keep_their_names(tmp_path):
     write_series("power_generation", monthly([100.0] * 12 + [103.0], start="2025-09-01"), root)  # synthetic
     write_series("imacon", monthly([100.0] * 12 + [98.0], start="2025-09-01"), root)
     panel = power_construction_panel(Data(root), F(ES))
-    assert panel.reading == ("En sept 2026, la generación eléctrica varió +3,0% y la actividad de la construcción (Imacon) "
-                             "−2,0%, frente al mismo mes del año anterior.")
+    assert panel.reading == ("En sept 2026, la generación eléctrica creció 3,0% y la actividad de la construcción (Imacon) "
+                             "cayó 2,0%, frente al mismo mes del año anterior.")
     assert panel.charts[0].table_head[1:] == ["Generación eléctrica", "Construcción (Imacon)"]
     write_series("imacon", monthly([100.0] * 12 + [98.0], start="2025-08-01"), root)  # one month behind
     panel = power_construction_panel(Data(root), F(EN))
-    assert panel.reading == ("Power generation changed +3.0% over 12 months in Sep 2026 and construction activity (IMACON) "
-                             "changed −2.0% over 12 months in Aug 2026.")
+    assert panel.reading == ("Power generation grew 3.0% over 12 months in Sep 2026 and construction activity (IMACON) "
+                             "fell 2.0% over 12 months in Aug 2026.")
 
 
 def test_uncertainty_panel_ranks_the_latest_month(tmp_path):

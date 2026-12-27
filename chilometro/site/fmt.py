@@ -32,6 +32,26 @@ def shown(value, decimals: int = 1) -> float:
     return float(f"{float(value):.{decimals}f}")
 
 
+def add_up(total, parts, decimals: int = 1) -> list[float]:
+    """``parts`` rounded to ``decimals`` so that, as printed, they add up to ``total`` as printed: each part rounded
+    down, then one unit more for the parts with the largest remainders (Hamilton's method), so no part moves more than
+    one unit from its value. Plain rounding when that cannot reach the total (a total that is not the parts' sum)."""
+    plain = [shown(p, decimals) for p in parts]
+    if not _ok(total) or not all(_ok(p) for p in parts):
+        return plain
+    unit = 10.0 ** -decimals
+    target = round(shown(total, decimals) / unit)
+    floors = [math.floor(float(p) / unit + 1e-9) for p in parts]
+    need = target - sum(floors)
+    if not 0 <= need <= len(parts):
+        return plain
+    order = sorted(range(len(parts)), key=lambda i: float(parts[i]) / unit - floors[i], reverse=True)
+    units = list(floors)
+    for i in order[:need]:
+        units[i] += 1
+    return [shown(u * unit, decimals) for u in units]
+
+
 def shown_series(s: pd.Series | None, decimals: int = 1) -> pd.Series | None:
     """A series rounded value by value as ``shown`` rounds it (INE's published figures)."""
     return s.map(lambda v: shown(v, decimals)) if s is not None else None
@@ -130,6 +150,19 @@ class F:
     def updown_between(self, now, before, decimals: int = 1) -> str:
         """``updown`` of the difference of the two figures as printed (see ``shown``)."""
         return self.updown(shown(now, decimals) - shown(before, decimals), decimals)
+
+    def net_easier(self, value) -> str:
+        """A lending survey's net percentage in the Banco Central's convention, positive when more banks eased than
+        tightened: '7% neto más flexibles' / '7% net easier', '9% neto más restrictivos' / '9% net tighter'. Mercados,
+        the risk monitor and the financial conditions index print it alike."""
+        if not _ok(value):
+            return DASH
+        size = self.num(abs(value), 0)
+        if size.strip("0.,") == "":
+            return self.t("sin cambio neto", "no net change")
+        if value > 0:
+            return self.t(f"{size}% neto más flexibles", f"{size}% net easier")
+        return self.t(f"{size}% neto más restrictivos", f"{size}% net tighter")
 
     def higher_lower(self, value, decimals: int = 1) -> str:
         """'1.0% lower than' / '1,0% menor que'."""

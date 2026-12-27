@@ -57,6 +57,7 @@ class Indicator:
     decimals: int = 1
     short: tuple[str, str] = ("", "")  # the label in the tables
     suffix: tuple[str, str] = ("", "")  # what the value is, after it in the tables ("del PIB")
+    through: pd.Timestamp | None = None  # a daily source's last day, when the latest month is an average to date
 
     @property
     def years(self) -> float:
@@ -73,6 +74,43 @@ def by_month(s: pd.Series | None, how: str = "mean") -> pd.Series | None:
     out = grouped.mean() if how == "mean" else grouped.last()
     out.index = out.index.to_timestamp()
     return out
+
+
+def month_to_date(s: pd.Series | None) -> pd.Timestamp | None:
+    """A daily series' last day when its month is not over (before the month's last weekday): the day the latest
+    monthly average reaches, which the tables name ("dic 2026 hasta el 23"), since the same figure on Mercados or
+    Internacional is that day's, not the month's average."""
+    if s is None or s.dropna().empty:
+        return None
+    last_day = s.dropna().index.max()
+    month_end = last_day + pd.offsets.MonthEnd(0)
+    last_weekday = month_end - pd.Timedelta(days=max(0, month_end.dayofweek - 4))
+    return last_day if last_day < last_weekday else None
+
+
+def period_text(f: F, when, frequency: str, through: pd.Timestamp | None = None) -> str:
+    """'dic 2026', or for a month to date 'dic 2026 hasta el 23' / 'Dec 2026 to the 23rd'."""
+    from chilometro.site.fci import ordinal
+
+    text = f.period(when, frequency)
+    if through is not None and frequency == "MONTHLY" and pd.Timestamp(through).to_period("M") == pd.Timestamp(when).to_period("M"):
+        text += f.t(f" hasta el {through.day}", f" to the {ordinal(through.day)}")
+    return text
+
+
+def ipsa_through(d: Data) -> pd.Timestamp | None:
+    """The day the real IPSA's latest month reaches: the site's daily IPSA up to the market day, when that month is
+    after the Banco Central's last monthly IPSA."""
+    from chilometro.site.fci import market_day
+
+    daily, official, day = d.ipsa_daily(), d("ipsa"), market_day(d)
+    if daily is None or official is None or official.dropna().empty:
+        return None
+    daily = daily.dropna()
+    daily = daily[daily.index <= day] if day is not None else daily
+    if daily.empty or daily.index[-1].to_period("M") <= official.dropna().index[-1].to_period("M"):
+        return None
+    return month_to_date(daily)
 
 
 def by_quarter(s: pd.Series | None) -> pd.Series | None:
@@ -164,7 +202,7 @@ LABELS = {  # key: ((short label es, en), (what the value is, es, en))
     "delinquency_commercial": (("Morosidad, comercial", "Delinquency, commercial"), ("de los créditos", "of loans")),
     "epu": (("Incertidumbre (EPU)", "Uncertainty (EPU)"), ("", "")),
     "delinquency_total": (("Morosidad, total", "Delinquency, all loans"), ("de los créditos", "of loans")),
-    "standards": (("Estándares de crédito", "Lending standards"), ("(neto más flexibles)", "(net easier)")),
+    "standards": (("Estándares de crédito", "Lending standards"), ("", "")),
     "stress": (("Estrés financiero local", "Local financial stress"), ("", "")),
     "embig": (("Spread soberano (EMBIG)", "Sovereign spread (EMBIG)"), ("", "")),
     "curve": (("Curva, 10 menos 2 años", "Curve, 10 minus 2 years"), ("", "")),
@@ -187,13 +225,13 @@ def indicators(d: Data) -> list[Indicator]:
 
     out: list[Indicator] = []
 
-    def add(key, area, es, en, riskier, series, frequency, unit="%", decimals=1):
+    def add(key, area, es, en, riskier, series, frequency, unit="%", decimals=1, through=None):
         if series is None:
             return
         s = series.dropna()
         if len(s) >= MIN_OBS[frequency]:
             short, suffix = LABELS[key]
-            out.append(Indicator(key, area, es, en, riskier, s, frequency, unit, decimals, short, suffix))
+            out.append(Indicator(key, area, es, en, riskier, s, frequency, unit, decimals, short, suffix, through))
 
     delinquency = bank_delinquency(d)
 
@@ -227,21 +265,22 @@ def indicators(d: Data) -> list[Indicator]:
             "Bank lending standards, net % easier", -1, by_quarter(standards), "QUARTERLY", "", 0)
     # Markets
     add("stress", "mercados", "Índice de estrés financiero local (Banco Central)", "Local financial stress index (Banco Central)",
-        1, by_month(d("stress_local")), "MONTHLY", "", 2)
+        1, by_month(d("stress_local")), "MONTHLY", "", 2, month_to_date(d("stress_local")))
     embig = d.embig()
     if embig is not None and "chile" in embig:
         add("embig", "mercados", "Spread soberano EMBIG Chile, pb", "EMBIG sovereign spread, Chile, bp", 1,
-            by_month(embig["chile"]), "MONTHLY", " pb", 0)
+            by_month(embig["chile"]), "MONTHLY", " pb", 0, month_to_date(embig["chile"]))
     b10, b2 = d("bcp_10y"), d("bcp_2y")
     if b10 is not None and b2 is not None:
         both = pd.concat([b10, b2], axis=1, join="inner", sort=True).dropna()
-        add("curve", "mercados", "Pendiente de la curva, 10 menos 2 años, pp", "Yield curve, 10 minus 2 years, pp", -1,
-            by_month(both.iloc[:, 0] - both.iloc[:, 1]), "MONTHLY", " pp", 2)
+        # In basis points, as the front page's tile and Mercados' curve give the slope.
+        add("curve", "mercados", "Pendiente de la curva, 10 menos 2 años, pb", "Yield curve, 10 minus 2 years, bp", -1,
+            by_month((both.iloc[:, 0] - both.iloc[:, 1]) * 100), "MONTHLY", " pb", 0, month_to_date(both.iloc[:, 0]))
     ipsa = real_ipsa(d)
     if ipsa is not None:
         drawdown = (ipsa / ipsa.rolling(12, min_periods=12).max() - 1) * 100
         add("ipsa_drawdown", "mercados", "IPSA real, distancia a su máximo de 12 meses",
-            "Real IPSA, distance from its 12-month high", -1, drawdown, "MONTHLY")
+            "Real IPSA, distance from its 12-month high", -1, drawdown, "MONTHLY", through=ipsa_through(d))
     # External accounts
     add("current_account", "externo", "Cuenta corriente, % del PIB, 12 meses", "Current account, % of GDP, 12 months", -1,
         by_quarter(d("current_account_gdp")), "QUARTERLY")
@@ -278,10 +317,15 @@ def listing(items: list[str], lang: str) -> str:
 
 
 def value_text(f: F, ind: Indicator, value: float) -> str:
+    if ind.key == "standards":
+        return f.net_easier(value)
     if ind.unit == "%":
         return f.pct(value, ind.decimals)
     if ind.unit == " pp":
         return f"{f.num(value, ind.decimals, signed=True)} pp"
+    if ind.unit == " pb":
+        signed = ind.key == "curve"
+        return f.num(value, ind.decimals, signed=signed) + f.t(" pb", " bp")
     return f.num(value, ind.decimals) + ind.unit
 
 
@@ -329,6 +373,7 @@ class Signal:
     unit: str
     decimals: int
     moving_quarters: bool = False  # INE's moving quarters, dated by their last month
+    through: pd.Timestamp | None = None  # a daily source's last day, when the latest month is an average to date
 
 
 def signals(d: Data) -> list[Signal]:
@@ -336,18 +381,19 @@ def signals(d: Data) -> list[Signal]:
 
     out: list[Signal] = []
 
-    def add(key, es, en, value, rule, unit, decimals, moving_quarters=False):
+    def add(key, es, en, value, rule, unit, decimals, moving_quarters=False, through=None):
         if value is None:
             return
         value = value.dropna()
         if len(value) >= 24:
-            out.append(Signal(key, es, en, rule(value), value, unit, decimals, moving_quarters))
+            out.append(Signal(key, es, en, rule(value), value, unit, decimals, moving_quarters, through))
 
     b10, b2 = d("bcp_10y"), d("bcp_2y")
     if b10 is not None and b2 is not None:
         both = pd.concat([b10, b2], axis=1, join="inner", sort=True).dropna()
         add("curve", "Curva invertida: 10 años bajo 2 años", "Inverted curve: 10 years below 2 years",
-            by_month(both.iloc[:, 0] - both.iloc[:, 1]), lambda v: v < 0, " pp", 2)
+            by_month((both.iloc[:, 0] - both.iloc[:, 1]) * 100), lambda v: v < 0, " pb", 0,
+            through=month_to_date(both.iloc[:, 0]))
     rise = unemployment_rise(d)
     if rise is not None:
         add("unemployment", "Desocupación 0,5 puntos sobre su mínimo de 12 meses",
@@ -356,11 +402,12 @@ def signals(d: Data) -> list[Signal]:
     ipsa = real_ipsa(d)
     if ipsa is not None:
         add("ipsa", "IPSA real 20% bajo su máximo de 12 meses", "Real IPSA 20% below its 12-month high",
-            (ipsa / ipsa.rolling(12, min_periods=12).max() - 1) * 100, lambda v: v <= -20, "%", 1)
+            (ipsa / ipsa.rolling(12, min_periods=12).max() - 1) * 100, lambda v: v <= -20, "%", 1,
+            through=ipsa_through(d))
     copper = copper_by_month(d)
     if copper is not None:
         add("copper", "Cobre 20% más barato que hace un año", "Copper 20% cheaper than a year earlier",
-            (copper / copper.shift(12) - 1) * 100, lambda v: v <= -20, "%", 1)
+            (copper / copper.shift(12) - 1) * 100, lambda v: v <= -20, "%", 1, through=month_to_date(d.copper()))
     imce = d("imce")
     if imce is not None:
         add("imce", "Confianza empresarial (IMCE) bajo 50", "Business confidence (IMCE) below 50", by_month(imce),
@@ -375,7 +422,7 @@ def signals(d: Data) -> list[Signal]:
     if embig is not None and "chile" in embig:
         spread = by_month(embig["chile"])
         add("embig", "Spread soberano 100 pb más alto que hace un año", "Sovereign spread 100 bp wider than a year earlier",
-            spread - spread.shift(12), lambda v: v >= 100, " pb", 0)
+            spread - spread.shift(12), lambda v: v >= 100, " pb", 0, through=month_to_date(embig["chile"]))
     return out
 
 
@@ -463,7 +510,7 @@ def monitor_section(d: Data, f: F) -> Section | None:
                       ind.short[1] + (f" (since {s.index[0].year})" if young else ""))
             what = t(ind.suffix[0], ind.suffix[1])
             items.append((label, score, f"{value_text(f, ind, value)}{' ' + what if what else ''}, "
-                                        f"{f.period(when, ind.frequency)}", False, before_score))
+                                        f"{period_text(f, when, ind.frequency, ind.through)}", False, before_score))
         if items:
             bars.append(bar_table(
                 f, t(es, en), items, signed=False, fmt=lambda v: f.num(v, 0), limits=(0, 100), wide=True,
@@ -534,20 +581,22 @@ def monitor_section(d: Data, f: F) -> Section | None:
         "plana, una caída mayor del IPSA, estándares de crédito más restrictivos, una cuenta corriente, una posición de "
         "inversión o un balance fiscal más bajos. El percentil usa toda la historia de cada serie, también la posterior "
         "a cada fecha. Los indicadores diarios (estrés, spread, curva e IPSA) entran como promedios del mes, el último "
-        "hasta la fecha. El promedio toma los indicadores con al menos diez años de historia, promedia cada área y luego "
+        "hasta el día que se indica. El promedio toma los indicadores con al menos diez años de historia, promedia cada área y luego "
         "las áreas. Fuentes: Banco Central de Chile (cuentas financieras, estrés, curva, balanza de pagos, encuesta de "
-        "crédito, precios de vivienda, IPSA, incertidumbre), INE (salarios, IPC), CMF (morosidad, y el fondo indexado al "
-        "IPSA para los meses que el Banco Central aún no publica), JP Morgan vía el Banco Central de Reserva del Perú "
+        "crédito, precios de vivienda, IPSA, incertidumbre), INE (salarios, IPC), Bolsa de Santiago (cierres diarios del "
+        "IPSA para los meses que el Banco Central aún no publica), CMF (morosidad, y el fondo indexado al IPSA cuando "
+        "faltan esos cierres), JP Morgan vía el Banco Central de Reserva del Perú "
         "(EMBIG), Dipres (fiscal).",
         "Percentile: the share of the months or quarters in each indicator's history with a value as risky as the latest "
         "or less, so 100 is the riskiest on record. Riskier means more debt, delinquency, stress, uncertainty, spread, "
         "interest or house prices against wages, and a flatter curve, a deeper fall in the IPSA, tighter lending "
         "standards, or a lower current account, investment position or fiscal balance. The percentile uses each series' "
         "whole history, including what came after each date. The daily indicators (stress, spread, curve and IPSA) enter "
-        "as monthly averages, the latest month to date. The average takes the indicators with at least ten years "
+        "as monthly averages, the latest to the day given. The average takes the indicators with at least ten years "
         "of history, averages each area and then the areas. Sources: Banco Central de Chile (financial accounts, stress, "
-        "curve, balance of payments, lending survey, house prices, IPSA, uncertainty), INE (wages, CPI), CMF "
-        "(delinquency, and the IPSA index fund for the months the Banco Central has not yet published), JP Morgan "
+        "curve, balance of payments, lending survey, house prices, IPSA, uncertainty), INE (wages, CPI), Santiago exchange "
+        "(the IPSA's daily closes for the months the Banco Central has not yet published), CMF (delinquency, and the IPSA "
+        "index fund when those closes are missing), JP Morgan "
         "through Peru's central bank (EMBIG), Dipres (fiscal).")
     return Section("monitor", t("Monitor de riesgos", "Risk monitor"), t(
         "Hogares, empresas, bancos, mercados, sector externo y fisco: dónde está cada indicador frente a su propia "
@@ -575,6 +624,7 @@ def signals_section(d: Data, f: F) -> Section | None:
         start = since_on(s.on)
         latest = float(s.value.iloc[-1])
         shown = (f.pct(latest, s.decimals, signed=True) if s.unit == "%" else
+                 f"{f.num(latest, s.decimals, signed=True)}{f.t(' pb', ' bp')}" if s.unit == " pb" else
                  f"{f.num(latest, s.decimals, signed=True)}{s.unit}" if s.unit else f.num(latest, s.decimals))
 
         def month(when, s=s):
@@ -584,7 +634,9 @@ def signals_section(d: Data, f: F) -> Section | None:
                  if start is not None else t("Apagada", "Off"))
         if start is not None:
             on_now.append(s)
-        rows.append([t(s.es, s.en), f"{state} ({shown}, {month(s.value.index[-1])})",
+        last_month = (month(s.value.index[-1]) if s.moving_quarters
+                      else period_text(f, s.value.index[-1], "MONTHLY", s.through))
+        rows.append([t(s.es, s.en), f"{state} ({shown}, {last_month})",
                      t(f"{r.warned} de {r.judged}", f"{r.warned} of {r.judged}"), f.num(r.late, 0),
                      f.num(r.false_alarms, 0), f.pct(r.share_on, 0), str(r.first.year)])
     head = [t("Señal", "Signal"), t("Hoy", "Today"), t("Avisó antes", "Warned before"), t("Tarde", "Late"),
@@ -600,7 +652,9 @@ def signals_section(d: Data, f: F) -> Section | None:
         "(Desde): antes no se sabe si vino un episodio. La desocupación es la tasa desestacionalizada que publica el INE, "
         "a un decimal (trimestres móviles), y antes de 2011 la serie histórica del INE desestacionalizada por Chilómetro, "
         "también a un decimal. "
-        "El IPSA y el cobre son promedios del mes, el último hasta la fecha. Las reglas vienen de otras economías: la "
+        "La curva, el IPSA, el cobre y el spread soberano son promedios del mes, el último hasta la fecha que se "
+        "indica, y el cobre y el spread se comparan con el promedio del mismo mes de un año antes. Las reglas vienen de "
+        "otras economías: la "
         "curva invertida y la regla de Sahm de Estados Unidos. Ninguna es un pronóstico.",
         "Episodes: two or more quarters in a row of falling seasonally adjusted GDP, peaking in the quarter before the "
         "first fall (the rule of Past recessions, under Activity). Warned before: the signal was on in some month of the "
@@ -611,7 +665,9 @@ def signals_section(d: Data, f: F) -> Section | None:
         "that, nothing says whether an episode followed. Unemployment is INE's published seasonally adjusted rate, to "
         "one decimal (moving quarters), and before 2011 INE's historical series seasonally adjusted by Chilómetro, also to "
         "one decimal. The "
-        "IPSA and copper are monthly averages, the latest month to date. The rules come from other economies: the "
+        "curve, the IPSA, copper and the sovereign spread are monthly averages, the latest to the day given, and copper "
+        "and the spread are compared with the same month's average a year earlier. The rules come from other economies: "
+        "the "
         "inverted curve and Sahm's rule from the United States. None of them is a forecast.")
     grid = Grid(t("Señales y su historial", "Signals and their record"), head, rows, note, wide=True)
     names_es = listing([lower_first(s.es.split(":")[0]) for s in on_now], "es")

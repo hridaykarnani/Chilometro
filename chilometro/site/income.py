@@ -77,14 +77,16 @@ def income_section(d: Data, f: F) -> Section | None:
     row = frame.iloc[-1]
     quarter = f.period(when, "QUARTERLY")
     year_before = f.period(when - pd.DateOffset(years=1), "QUARTERLY")
+    grow = ('creció', 'cayó', 'no varió'), ('grew', 'fell', 'was unchanged')
     reading = t(
-        f"En el {quarter}, el ingreso nacional bruto disponible real varió {f.pct(row['income'], signed=True)} frente al "
-        f"{year_before} y el PIB {f.pct(row['gdp'], signed=True)}.",
-        f"In {quarter}, real gross national disposable income changed {f.pct(row['income'], signed=True)} from "
-        f"{year_before} and GDP {f.pct(row['gdp'], signed=True)}.")
+        f"En el {quarter}, el ingreso nacional bruto disponible real {f.moved(row['income'], *grow)} frente al "
+        f"{year_before} y el PIB {f.moved(row['gdp'], *grow)}.",
+        f"In {quarter}, real gross national disposable income {f.moved(row['income'], *grow)} from "
+        f"{year_before} and GDP {f.moved(row['gdp'], *grow)}.")
     if _ok(row["terms"]):
-        reading += t(f" Los términos de intercambio variaron {f.pct(row['terms'], signed=True)} en el mismo período.",
-                     f" The terms of trade changed {f.pct(row['terms'], signed=True)} over the same period.")
+        rise = ('subieron', 'bajaron', 'no variaron'), ('rose', 'fell', 'were unchanged')
+        reading += t(f" Los términos de intercambio {f.moved(row['terms'], *rise)} en el mismo período.",
+                     f" The terms of trade {f.moved(row['terms'], *rise)} over the same period.")
     base_when, income_growth, gdp_growth = since_base(d)
     if base_when is not None:
         reading += t(

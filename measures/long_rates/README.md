@@ -7,8 +7,9 @@ States.
   yield) plus inflation compensation, the difference between the two. Both are the Banco Central's daily averages of
   secondary-market trades, so a day counts only when both traded.
 - **Against the United States:** the 10-year yield in pesos minus the 10-year Treasury yield (FRED `DGS10`, the
-  Federal Reserve's H.15, public domain). The gap mixes the peso's expected depreciation, the inflation difference and
-  risk premia.
+  Federal Reserve's H.15, public domain, with the days FRED does not have yet from the US Treasury's daily par yield
+  curve, `data/treasury/par_yields.csv`: the same yields, posted the same afternoon). The gap mixes the peso's expected
+  depreciation, the inflation difference and risk premia.
 - The latest values use the last day the three yields share, and each change over a year uses the last day they share
   a year earlier or before, so the parts add up exactly: the change in the peso yield is the real yield's change plus
   compensation's, and also the Treasury's change plus the gap's.

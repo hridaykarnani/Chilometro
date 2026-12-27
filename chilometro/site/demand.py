@@ -93,10 +93,11 @@ def gdp_contributions_panel(d: Data, f: F) -> Panel | None:
     if down[0] < 0:
         bits_es.append(f"lo que más restó, {down[1]} ({f.pp(down[0])})")
         bits_en.append(f"{down[2]} took away the most ({f.pp(down[0])})")
+    grow = ('creció', 'cayó', 'no varió'), ('grew', 'fell', 'was unchanged')
     reading = t(
-        f"El PIB varió {f.pct(now['total'], 1, True)} en el {quarter} frente al mismo trimestre de un año antes"
+        f"El PIB {f.moved(now['total'], *grow)} en el {quarter} frente al mismo trimestre de un año antes"
         + (": " + " y ".join(bits_es) if bits_es else "") + ".",
-        f"GDP changed {f.pct(now['total'], 1, True)} in {quarter} against the same quarter a year earlier"
+        f"GDP {f.moved(now['total'], *grow)} in {quarter} against the same quarter a year earlier"
         + (": " + " and ".join(bits_en) if bits_en else "") + ".")
     lines = [(t(es, en), parts[key], slot, "stack") for key, slot, es, en, _, _ in GDP_PARTS]
     lines.append((t("PIB", "GDP"), parts["total"], 0, "total"))
@@ -135,14 +136,15 @@ def demand_section(d: Data, f: F) -> Section | None:
     _, gdp_y = values["gdp_sa"]
     _, c_y = values["consumption_private_sa"]
     _, i_y = values["investment_sa"]
+    grow = ('creció', 'cayó', 'no varió'), ('grew', 'fell', 'was unchanged')
     reading = t(
-        f"En el {quarter}, la demanda interna varió {f.pct(dd_y, 1, True)} frente al mismo trimestre del año anterior y el "
-        f"PIB {f.pct(gdp_y, 1, True)}. El consumo privado varió {f.pct(c_y, 1, True)} y la inversión {f.pct(i_y, 1, True)}. "
-        f"Desestacionalizada, la demanda interna varió {f.pct(dd_q, 1, True)} a tasa anualizada respecto del trimestre "
+        f"En el {quarter}, la demanda interna {f.moved(dd_y, *grow)} frente al mismo trimestre del año anterior y el "
+        f"PIB {f.moved(gdp_y, *grow)}. El consumo privado {f.moved(c_y, *grow)} y la inversión {f.moved(i_y, *grow)}. "
+        f"Desestacionalizada, la demanda interna {f.moved(dd_q, *grow)} a tasa anualizada respecto del trimestre "
         f"anterior.",
-        f"In {quarter}, domestic demand changed {f.pct(dd_y, 1, True)} against the same quarter a year earlier and GDP "
-        f"{f.pct(gdp_y, 1, True)}. Private consumption changed {f.pct(c_y, 1, True)} and investment {f.pct(i_y, 1, True)}. "
-        f"Seasonally adjusted, domestic demand changed {f.pct(dd_q, 1, True)} at an annualized rate from the previous "
+        f"In {quarter}, domestic demand {f.moved(dd_y, *grow)} against the same quarter a year earlier and GDP "
+        f"{f.moved(gdp_y, *grow)}. Private consumption {f.moved(c_y, *grow)} and investment {f.moved(i_y, *grow)}. "
+        f"Seasonally adjusted, domestic demand {f.moved(dd_q, *grow)} at an annualized rate from the previous "
         f"quarter.")
     lines = []
     for i, key in enumerate(["gdp_q", "demand_domestic", "consumption_private", "investment"]):

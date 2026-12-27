@@ -3,7 +3,8 @@
 - Parts: the 10-year yield in pesos (BCP/BTP, `bcp_10y`) is the 10-year yield in UF (BCU/BTU, `bcu_10y`, a real
   yield) plus inflation compensation, the difference between the two. Both are the Banco Central's daily averages of
   secondary-market trades, so a day counts only when both traded.
-- Against the United States: the 10-year yield in pesos minus the 10-year Treasury yield (FRED DGS10, public domain).
+- Against the United States: the 10-year yield in pesos minus the 10-year Treasury yield (FRED DGS10, public domain,
+  with the days FRED does not have yet from Treasury's daily par yield curve, as Mercados' curve and Internacional).
   The gap mixes expected depreciation of the peso, inflation differences and risk premia: it is a comparison, not a
   measure of risk.
 - The latest reading and its change over a year use the last day all three yields share and the last such day a year
@@ -54,7 +55,7 @@ def joint(*series: pd.Series | None) -> pd.DataFrame | None:
 
 
 def long_rates(d: Data) -> LongRates | None:
-    nominal, real, us = d("bcp_10y"), d("bcu_10y"), d.fred("dgs10")
+    nominal, real, us = d("bcp_10y"), d("bcu_10y"), d.us_yield("dgs10")
     all_three = joint(nominal, real, us)
     chile = joint(nominal, real)
     if all_three is None or chile is None:
@@ -160,7 +161,7 @@ def long_rates_section(d: Data, f: F) -> Section | None:
     from_us = r.change["us"]
     levels = chart(f, "chart-10y-us", t("Tasas a 10 años, %", "10-year yields, %"),
                    [(t("Chile, en pesos", "Chile, in pesos"), d("bcp_10y"), 1),
-                    (t("Estados Unidos, Tesoro", "United States, Treasury"), d.fred("dgs10"), 2)],
+                    (t("Estados Unidos, Tesoro", "United States, Treasury"), d.us_yield("dgs10"), 2)],
                    since=f"{since}-01-01", start="2005-01-01", xfmt="day", frequency="DAILY", decimals=2)
     spread = chart(f, "chart-10y-us-gap", t("Tasa chilena menos la de Estados Unidos, promedio mensual, pb",
                                             "Chilean yield minus the US yield, monthly average, bp"),
@@ -221,10 +222,12 @@ def long_rates_section(d: Data, f: F) -> Section | None:
           f"{f.num(abs(r.change['nominal']), 0)} bp {'rise' if up else 'fall'} over the year, the US yield accounted "
           f"for {f.bp(from_us)} and the gap for {f.bp(r.change['spread'])}.") + t(corr_es, corr_en),
         [Switch(views, labels, 0)],
-        t("Tesoro: rendimiento a 10 años de la Reserva Federal (H.15), por medio de FRED. La diferencia mezcla la "
+        t("Tesoro: rendimiento a 10 años de la Reserva Federal (H.15), por medio de FRED, y los días que FRED aún no "
+          "publica, de la curva diaria del Tesoro de Estados Unidos. La diferencia mezcla la "
           "depreciación esperada del peso, la diferencia de inflación y premios por riesgo: es una comparación, no una "
           "medida de riesgo." + note_es,
-          "Treasury: the Federal Reserve's 10-year yield (H.15), through FRED. The gap mixes the peso's expected "
+          "Treasury: the Federal Reserve's 10-year yield (H.15), through FRED, and the days FRED does not have yet from "
+          "the US Treasury's daily par yield curve. The gap mixes the peso's expected "
           "depreciation, the inflation difference and risk premia: it is a comparison, not a measure of risk."
           + note_en))
     return Section("tasas-largas", t("Tasas largas", "Long rates"), t(

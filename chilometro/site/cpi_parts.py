@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from chilometro.site.data import Data
+from chilometro.site.fmt import _ok, add_up, shown
 
 if TYPE_CHECKING:
     from chilometro.site.fmt import F
@@ -137,13 +138,13 @@ def cpi_parts_panel(d: Data, f: F) -> Panel | None:
         return None
     when = parts.index[-1]
     month = f.period(when, "MONTHLY")
-    now = parts.loc[when]
+    headline, now = printed(parts, when, published(d, when))
     bits_es = [f"{es_in} ({f.pp(now[key])})" for key, _, _, _, es_in, _ in COMPONENTS]
     bits_en = [f"{en_in} ({f.pp(now[key])})" for key, _, _, _, _, en_in in COMPONENTS]
     reading = t(
-        f"De los {f.pct(now['headline'])} de inflación en los 12 meses a {month}, aportaron {', '.join(bits_es[:-1])} y "
+        f"De los {f.pct(headline)} de inflación en los 12 meses a {month}, aportaron {', '.join(bits_es[:-1])} y "
         f"{bits_es[-1]}.",
-        f"Of the {f.pct(now['headline'])} of inflation in the 12 months to {month}, the contributions were: "
+        f"Of the {f.pct(headline)} of inflation in the 12 months to {month}, the contributions were: "
         f"{', '.join(bits_en[:-1])} and {bits_en[-1]}.")
     return Panel(
         t("Aportes a la inflación", "Contributions to inflation"), reading,
@@ -176,15 +177,33 @@ def contribution_chart(f: F, parts: pd.DataFrame, cid: str):
 VOLATILE = ["cpi_food_volatile_index", "cpi_energy_volatile_index", "cpi_rest_volatile_index"]
 
 
-def volatile_sentence(f: F, parts: pd.DataFrame | None, when) -> str:
-    """How much of the month's 12-month inflation the volatile prices carried, energy apart, for the front page."""
+def published(d: Data, when) -> float | None:
+    """INE's published 12-month change for the month (``cpi_yoy``), the figure the tiles and tables give."""
+    s = d("cpi_yoy")
+    when = pd.Timestamp(when)
+    return float(s[when]) if s is not None and when in s.index and _ok(s[when]) else None
+
+
+def printed(parts: pd.DataFrame, when, total: float | None = None) -> tuple[float, dict[str, float]]:
+    """The month's inflation as the site prints it, INE's published 12-month change when given (``total``), else the
+    splice's, and the five contributions to one decimal, rounded so that they add up to it (``add_up``): the Inflación
+    page lists them and the front page sums the volatile ones, so both give the same figures."""
+    now = parts.loc[pd.Timestamp(when)]
+    keys = [key for key, *_ in COMPONENTS]
+    headline = shown(total if _ok(total) else now["headline"], 1)
+    return headline, dict(zip(keys, add_up(headline, [float(now[k]) for k in keys], 1)))
+
+
+def volatile_sentence(f: F, parts: pd.DataFrame | None, when, total: float | None = None) -> str:
+    """How much of the month's 12-month inflation the volatile prices carried, energy apart, for the front page: the
+    sum of the printed contributions the Inflación page lists, so 4.8 = 2.1 + 2.7 there and here."""
     if parts is None or when is None or pd.Timestamp(when) not in parts.index:
         return ""
-    now = parts.loc[pd.Timestamp(when)]
-    volatile, energy = float(now[VOLATILE].sum()), float(now["cpi_energy_volatile_index"])
-    return f.t(f" De los {f.num(now['headline'], 1)} puntos porcentuales de inflación, los precios volátiles aportaron "
+    headline, now = printed(parts, when, total)
+    volatile, energy = shown(sum(now[k] for k in VOLATILE), 1), now["cpi_energy_volatile_index"]
+    return f.t(f" De los {f.num(headline, 1)} puntos porcentuales de inflación, los precios volátiles aportaron "
                f"{f.num(volatile, 1)} (la energía, {f.num(energy, 1)}).",
-               f" Of the {f.num(now['headline'], 1)} percentage points of inflation, volatile prices contributed "
+               f" Of the {f.num(headline, 1)} percentage points of inflation, volatile prices contributed "
                f"{f.num(volatile, 1)} (energy, {f.num(energy, 1)}).")
 
 

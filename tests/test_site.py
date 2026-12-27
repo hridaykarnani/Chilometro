@@ -420,8 +420,12 @@ class ReaderText:
                 self.strings(v)
 
 
+SIGNED_VERB = re.compile(r"\b(vari(?:ó|o|aron|ado)|changed)\s+[+−-]\d")
+
+
 def test_no_semicolons_in_what_readers_see(tmp_path):
-    """Semicolons read as machine-written: every sentence on the site is written without them, in both languages."""
+    """Semicolons read as machine-written: every sentence on the site is written without them, in both languages. And a verb follows the sign of the change
+    it reports ("cayó 1,1%", not "varió −1,1%"), as the same figure reads on every page (December 27, 2026)."""
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
@@ -431,7 +435,7 @@ def test_no_semicolons_in_what_readers_see(tmp_path):
     calendar = root / "registry" / "calendar.csv"
     out = tmp_path / "out"
     site.build(series, out, now=NOW, calendar_path=calendar if calendar.exists() else None)
-    found, named = [], {}
+    found, named, signed = [], {}, []
     for page in sorted(out.rglob("*.html")):
         where = page.relative_to(out).as_posix()
         for text in ReaderText(page.read_text()).texts:
@@ -439,7 +443,10 @@ def test_no_semicolons_in_what_readers_see(tmp_path):
                 found.append(f"{where}: {text.strip()[:120]}")
             if "credited site" in text.lower():
                 named[where] = named.get(where, 0) + text.lower().count("credited site")
+            for m in SIGNED_VERB.finditer(text):
+                signed.append(f"{where}: {text[max(0, m.start() - 60):m.end() + 20]}")
     assert not found, "\n".join(found[:20])
+    assert not signed, "\n".join(signed[:20])
     allowed = {"metodos/index.html": 2, "acerca/index.html": 2}  # once per language on each
     assert all(n <= allowed.get(where, 0) for where, n in named.items()), named
 

@@ -11,7 +11,7 @@ Activity (11 series): non-mining IMACEC (12-month change, and seasonally adjuste
 before, annualized), real retail
 sales (IVDCM, 28 days against the same 28 days 52 weeks earlier, deflated by CPI goods), business confidence excluding
 mining (IMCE), consumer confidence (IPEC), internet job ads (12-month change), the unemployment rate's 12-month change
-(inverted), employment, power generation and IMACON construction (12-month changes), and capital goods imports (3 months
+(inverted, the difference of INE's published rates, to one decimal), employment, power generation and IMACON construction (12-month changes), and capital goods imports (3 months
 against a year earlier, in current dollars: the BDE has no monthly volume of them).
 
 Checked on December 27, 2026, input by input: every

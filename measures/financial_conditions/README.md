@@ -12,7 +12,7 @@ Twelve indicators in four channels, each signed so that a higher value means tig
 | | Mortgage rate (UF) less the 10-year BCU | `rate_housing_rm`, `bcu_10y` |
 | Local markets | EMBIG Chile spread (log) | Banco Central de Reserva del Perú (JP Morgan's EMBIG), `data/bcrp/embig.csv` |
 | | 5-year peso bond less the 5-year US Treasury (the IMF's local-currency sovereign spread), from September 2002 | `bcp_5y`, FRED `DGS5` (`data/fred/dgs5.csv`) with the Treasury par curve's 5-year yield after FRED's last day (`data/treasury/par_yields.csv`) |
-| | IPSA, real change over 12 months (a fall is tighter) | `ipsa` (the Banco Central's monthly average), then the CMF index fund scaled to it (`data/cmf/ipsa_fund.csv`), deflated by the CPI (`cpi_var_hist`) |
+| | IPSA, real change over 12 months (a fall is tighter) | `ipsa` (the Banco Central's monthly average), then the month to date from the Santiago exchange's closes when the build has them (`data/licensed/ipsa_daily.csv`, not committed), else the CMF index fund scaled to it (`data/cmf/ipsa_fund.csv`), deflated by the CPI (`cpi_var_hist`) |
 | | Peso volatility (log), realized within each month, from the float in September 1999 | `usd_observed` |
 | | Multilateral exchange rate, change over 12 months | `tcm` |
 | External | US excess bond premium | Federal Reserve Board (`data/global/ebp.csv`) |

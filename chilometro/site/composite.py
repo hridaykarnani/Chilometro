@@ -15,6 +15,7 @@ from typing import Callable
 import pandas as pd
 
 from chilometro.site.data import Data
+from chilometro.site.fmt import shown_series
 
 BASE_START = pd.Timestamp("2013-01-01")  # the history each series is scored against (or since it starts)
 CAP = 4.0
@@ -113,6 +114,7 @@ class Component:
     build: Callable[[Data], pd.Series | None]
     es_in: str = ""  # the name inside a sentence
     en_in: str = ""
+    moving_quarters: bool = False  # an ENE series: three-month averages dated by their last month ("ago–oct 2026")
 
 
 def _retail(d: Data) -> pd.Series | None:
@@ -142,12 +144,13 @@ ACTIVITY = [
     Component("job_ads_yoy", "Avisos laborales de internet, variación en 12 meses", "Internet job ads, 12-month change",
               "%", 1, lambda d: yoy(d("iali")),
               es_in="los avisos laborales", en_in="job ads"),
+    # The difference of INE's published rates, as Empleo gives it (rule 17: +1.6 pp in Aug–Oct 2026, not 1.53).
     Component("unemployment_change", "Tasa de desocupación, cambio en 12 meses", "Unemployment rate, 12-month change",
-              "pp", -1, lambda d: change12(d("unemployment")),
-              es_in="el cambio de la desocupación", en_in="the change in unemployment"),
+              "pp", -1, lambda d: change12(shown_series(d("unemployment"), 1)),
+              es_in="el cambio de la desocupación", en_in="the change in unemployment", moving_quarters=True),
     Component("employment_yoy", "Ocupados, variación en 12 meses", "Employment, 12-month change", "%", 1,
               lambda d: yoy(d("employed_sa")),
-              es_in="el empleo", en_in="employment"),
+              es_in="el empleo", en_in="employment", moving_quarters=True),
     Component("power_yoy", "Generación eléctrica, variación en 12 meses", "Power generation, 12-month change", "%", 1,
               lambda d: yoy(d("power_generation")),
               es_in="la generación eléctrica", en_in="power generation"),
@@ -321,8 +324,8 @@ def components_grid(f, comp: Composite):
         if r.empty:
             continue
         z = comp.scores[c.key].get(last, float("nan"))
-        rows.append([t(c.es, c.en), _reading_text(f, c, float(r.iloc[-1])), f.period(r.index[-1], "MONTHLY"),
-                     f.num(float(z), 1, signed=True)])
+        period = f.rolling_quarter(r.index[-1]) if c.moving_quarters else f.period(r.index[-1], "MONTHLY")
+        rows.append([t(c.es, c.en), _reading_text(f, c, float(r.iloc[-1])), period, f.num(float(z), 1, signed=True)])
     month = f.period(last, "MONTHLY")
     return Grid(t(f"Series del indicador en {month}", f"The indicator's series in {month}"),
                 [t("Serie", "Series"), t("Dato", "Reading"), t("Período", "Period"), t("Puntaje", "Score")], rows,

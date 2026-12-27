@@ -176,20 +176,15 @@ def cpi_index(x: Inputs) -> pd.Series | None:
 
 
 def ipsa_monthly(x: Inputs) -> pd.Series | None:
-    """The IPSA's monthly average: the Banco Central's (BDE), and after its last month the average of the CMF
-    index-fund estimate (chilometro.cmf, scaled to the Banco Central's months) up to the market day."""
+    """The IPSA's monthly average: the Banco Central's (BDE), and after its last month the average of the site's daily
+    IPSA up to the market day (``Data.ipsa_daily``: the exchange's official closes when the build has them, else the
+    CMF index-fund estimate scaled to the Banco Central's months), the same daily figures as the tile and Mercados."""
     official = x.d("ipsa")
     if official is None:
         return None
     official = official.dropna()
     official.index = official.index.to_period("M").to_timestamp()
-    from chilometro.cmf import scale_to_monthly
-    from chilometro.markets import read_closes
-
-    fund = read_closes(x.d.root.parent / "cmf" / "ipsa_fund.csv", column="value")
-    if fund is None:
-        return official
-    estimate = monthly_mean(x.daily(scale_to_monthly(fund, official)[0]))
+    estimate = monthly_mean(x.daily(x.d.ipsa_daily()))
     if estimate is None:
         return official
     later = estimate[estimate.index > official.index[-1]]
@@ -266,18 +261,18 @@ def _flip(s: pd.Series) -> pd.Series:
 
 
 INDICATORS = (
-    Indicator("policy_gap", "stance", "TPM frente a la esperada en 23 meses", "Policy rate against the expected one",
-              "pp", "monthly", lambda x: spread(monthly_mean(x("tpm")), monthly_last(x("eee_tpm_23m"))), _same),
+    Indicator("policy_gap", "stance", "TPM frente a la esperada en 23 meses",
+              "Policy rate against the one expected in 23 months", "spread", "monthly", lambda x: spread(monthly_mean(x("tpm")), monthly_last(x("eee_tpm_23m"))), _same),
     Indicator("real_slope", "stance", "TPM real menos tasa real larga", "Real policy rate less long real rate",
-              "pp", "monthly", lambda x: spread(real_policy_rate(x), long_real_rate(x)), _same),
+              "spread", "monthly", lambda x: spread(real_policy_rate(x), long_real_rate(x)), _same),
     Indicator("lending_standards", "credit", "Estándares de crédito (encuesta)", "Lending standards (survey)",
               "net", "quarterly", lending_standards, _same),
     Indicator("mortgage_spread", "credit", "Tasa hipotecaria menos BCU 10 años", "Mortgage rate less 10-year BCU",
-              "pp", "monthly", lambda x: spread(monthly_mean(x("rate_housing_rm")), monthly_mean(x("bcu_10y"))), _same),
+              "spread", "monthly", lambda x: spread(monthly_mean(x("rate_housing_rm")), monthly_mean(x("bcu_10y"))), _same),
     Indicator("embig", "local", "EMBIG Chile", "EMBIG Chile", "bp", "monthly", lambda x: monthly_mean(x.embig("chile")),
               _log),
     Indicator("sov_spread", "local", "Bono en pesos 5 años menos Tesoro EE.UU.", "5-year peso bond less US Treasury",
-              "pp", "monthly",
+              "spread", "monthly",
               lambda x: spread(monthly_mean(x("bcp_5y")), monthly_mean(x.us_yield("dgs5"))), _same),
     Indicator("ipsa", "local", "IPSA real, 12 meses", "IPSA in real terms, 12 months", "pct", "monthly",
               lambda x: (lambda p, c: None if p is None or c is None else change12(p / c.reindex(p.index)))(
@@ -444,7 +439,12 @@ def natural_text(f: F, ind: Indicator, value: float) -> str:
     if ind.unit == "pct":
         return f.pct(value, 1, signed=signed)
     if ind.unit == "net":
-        return f.pct(value, 0, signed=signed)
+        # Stored as tightening less easing (up is tighter), printed in the survey's own convention, as Mercados and
+        # the risk monitor print it.
+        return f.net_easier(-value)
+    if ind.unit == "spread":
+        # A gap between two rates, stored in percentage points, printed in basis points as the site's other spreads.
+        return f.num(value * 100, 0, signed=signed) + f.t(" pb", " bp")
     if ind.unit == "pp":
         return f.num(value, 2, signed=signed) + " pp"
     return f.num(value, 2, signed=signed)
@@ -453,7 +453,8 @@ def natural_text(f: F, ind: Indicator, value: float) -> str:
 def phrase(f: F, ind: Indicator, then: float, now: float) -> str:
     """'el EMBIG Chile pasó de 92 a 117 pb' / 'the EMBIG Chile spread went from 92 to 117 bp'."""
     name_es, name_en = PHRASES[ind.key]
-    return f.t(f"{name_es} pasó de {natural_text(f, ind, then)} a {natural_text(f, ind, now)}",
+    verb = "pasaron" if name_es.startswith(("los ", "las ")) else "pasó"
+    return f.t(f"{name_es} {verb} de {natural_text(f, ind, then)} a {natural_text(f, ind, now)}",
                f"{name_en} went from {natural_text(f, ind, then)} to {natural_text(f, ind, now)}")
 
 
@@ -686,13 +687,15 @@ def fci_section(d: Data, f: F) -> Section | None:
     channels_panel = Panel(
         t("Qué lo mueve", "What moves it"), channels_reading(f, c), [stack],
         t("Fuentes: Banco Central de Chile (TPM, Encuesta de Expectativas Económicas, tasas, encuesta de crédito "
-          "bancario, IPSA, IPC y tipos de cambio), CMF (fondo que replica el IPSA, para sus meses más recientes), Banco "
+          "bancario, IPSA, IPC y tipos de cambio), Bolsa de Santiago (cierres diarios del IPSA, para sus meses más "
+          "recientes, y sin ellos el fondo que replica el IPSA, de la CMF), Banco "
           "Central de Reserva del Perú (EMBIG de JP Morgan), Reserva Federal (prima de riesgo de bonos, dólar global y "
           "tasa del Tesoro a 5 años, estos dos por medio de FRED), Departamento del Tesoro de Estados Unidos (la tasa "
           "a 5 años de los días que FRED aún no publica), Office of Financial Research de Estados Unidos (índice de "
           "estrés financiero) y Fondo Monetario Internacional (su índice para Chile, en la vista Frente al FMI).",
           "Sources: Banco Central de Chile (policy rate, Economic Expectations Survey, yields, bank lending survey, IPSA, "
-          "CPI and exchange rates), CMF (the fund that tracks the IPSA, for its latest months), Banco Central de Reserva "
+          "CPI and exchange rates), Santiago exchange (the IPSA's daily closes, for its latest months, and without them "
+          "the fund that tracks the IPSA, from the CMF), Banco Central de Reserva "
           "del Perú (JP Morgan's EMBIG), the Federal Reserve (excess bond premium, broad dollar and 5-year Treasury "
           "yield, the latter two through FRED), the US Treasury (the 5-year yield on days FRED does not have yet), the "
           "US Office of Financial Research (financial stress index) and the International Monetary Fund (its index for "
