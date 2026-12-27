@@ -149,6 +149,23 @@ jobs:
           echo "$answer"
           echo "::notice title=Reader API::Deployed. The API answers: $answer"
 
+      # The site's pages call the API from the site's own origin (SITE in chilometro/site/fmt.py): the function URL's
+      # CORS settings (the stack's SiteOrigins) must list it, or the sign-up form fails in readers' browsers.
+      - name: The site's origin may call the API
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          API: ${{ steps.cfg.outputs.api }}
+          ORIGIN: ${{ steps.cfg.outputs.origin }}
+        run: |
+          allowed="$(curl -sS -o /dev/null -D - -X OPTIONS "${API}subscribe" -H "Origin: $ORIGIN" \
+            -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type" \
+            | tr -d '\r' | awk -F': ' 'tolower($1) == "access-control-allow-origin" { print $2 }')"
+          if [ "$allowed" = "$ORIGIN" ] || [ "$allowed" = "*" ]; then
+            echo "::notice title=CORS::The API accepts calls from $ORIGIN"
+          else
+            echo "::warning title=CORS::The API does not accept calls from $ORIGIN (it answered '$allowed'). Add it to the stack's SiteOrigins."
+          fi
+
       # The stack was deployed from a terminal that printed "Chilómetro" as "Chil?metro": the sender the function
       # holds must be registry/mail.json's, accent included. SES's limits say whether the account left the sandbox.
       - name: The sender and SES's limits

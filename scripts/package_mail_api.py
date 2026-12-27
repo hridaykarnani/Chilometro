@@ -1,7 +1,7 @@
 """Package the reader API (chilometro/mail/readers.py) for its Lambda function, aws/chilometro-mail.yaml.
 
 Usage:  python scripts/package_mail_api.py --out readers.zip
-        python scripts/package_mail_api.py --settings     (for the workflow: ready, role, region, function, api)
+        python scripts/package_mail_api.py --settings     (for the workflow: ready, role, region, function, api and the site's origin)
 
 The zip holds readers.py, registry/mail_lists.csv as mail_lists.csv, site.txt (the site's address, SITE in
 chilometro/site/fmt.py, read without importing that module, so the workflow needs no dependencies) and an index.py that
@@ -18,6 +18,7 @@ import ast
 import sys
 import zipfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -70,6 +71,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"region={s.region}")
         print(f"function={s.function}")
         print(f"api={s.api}")
+        site = urlsplit(site_address())
+        print(f"origin={site.scheme}://{site.netloc}")
         return 0
     names = build(Path(args.out))
     print(f"Wrote {args.out}: {', '.join(names)}")
