@@ -512,7 +512,8 @@ def driver_sentence(f: F, c: Conditions, months: int = 3) -> str:
     moves = (c.channels.loc[now] - c.channels.loc[then]).dropna()
     if moves.empty:
         return ""
-    total = c.value(now) - c.value(then)
+    # The change of the printed levels, so it reads as their difference (-0.24 against -0.70 is +0.46).
+    total = float(f"{c.value(now):.2f}") - float(f"{c.value(then):.2f}")
     if abs(total) < 0.1:
         return f.t(f" Desde {f.period(then, 'MONTHLY')} casi no cambió.",
                    f" It has barely moved since {f.period(then, 'MONTHLY')}.")

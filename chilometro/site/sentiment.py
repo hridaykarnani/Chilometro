@@ -1,4 +1,4 @@
-"""Confidence surveys: firms (IMCE, ICARE and Universidad Adolfo Ibáñez) and consumers (IPEC, GfK Adimark),
+"""Confidence surveys: firms (IMCE, ICARE and Universidad Adolfo Ibáñez) and consumers (IPEC, NielsenIQ, formerly GfK Adimark),
 both republished in the BDE. Diffusion indices from 0 to 100: above 50, optimistic answers outnumber
 pessimistic ones. Also the IMCE's question on the inflation firms expect over the next 12 months.
 """
@@ -66,14 +66,18 @@ def confidence_section(d: Data, f: F) -> Section | None:
         when, value = last(ipec)
         panels.append(Panel(
             t("Percepción de los consumidores", "Consumer perceptions"),
-            t(f"El Índice de Percepción de la Economía (IPEC) de GfK Adimark marcó {f.num(value)} puntos en "
+            t(f"El Índice de Percepción de la Economía (IPEC) de NielsenIQ marcó {f.num(value)} puntos en "
               f"{f.period(when, 'MONTHLY')}, {f.updown(year_change(ipec, when))} respecto de un año antes.",
-              f"GfK Adimark's consumer perceptions index (IPEC) stood at {f.num(value)} points in {f.period(when, 'MONTHLY')}, "
+              f"NielsenIQ's consumer perceptions index (IPEC) stood at {f.num(value)} points in {f.period(when, 'MONTHLY')}, "
               f"{f.updown(year_change(ipec, when))} from a year earlier."),
             [chart(f, "chart-ipec", t("IPEC, puntos (50 = neutral)", "IPEC, points (50 = neutral)"), [("IPEC", ipec, 1)],
                    since="2018-01-01", unit="", refs=neutral)],
-            t("Publicado por GfK Adimark. La BDE del Banco Central lo reproduce.",
-              "Published by GfK Adimark. The Banco Central's BDE republishes it."),
+            t("Publicado por NielsenIQ (antes GfK Adimark), que desde marzo de 2022 levanta la encuesta por internet en "
+              "vez de por teléfono (un estudio en paralelo en noviembre y diciembre de 2021 no encontró diferencias "
+              "significativas). La BDE del Banco Central lo reproduce.",
+              "Published by NielsenIQ (formerly GfK Adimark), which since March 2022 has run the survey online instead of by "
+              "telephone (a parallel run in November and December 2021 found no significant differences). The Banco "
+              "Central's BDE republishes it."),
         ))
     if not panels:
         return None

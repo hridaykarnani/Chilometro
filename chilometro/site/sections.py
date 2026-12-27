@@ -1438,6 +1438,8 @@ def stress_and_uncertainty(d: Data, f: F) -> Section | None:
     if uncertain is not None:
         stress.panels.append(uncertain)
         stress.title = f.t("Estrés e incertidumbre", "Stress and uncertainty")
+        stress.intro = f.t("La tensión en los mercados locales, día a día, y la incertidumbre económica.",
+                           "Strain in local markets, day by day, and economic uncertainty.")
     return stress
 
 

@@ -769,7 +769,7 @@ def activity_rows(d: Data, f: F) -> list[Row]:
         _row_growth(d, f, "gdp_q", t("PIB real, variación en 12 meses", "Real GDP, 12-month change"), sa_mom_key="gdp_nonmining_sa",
                     sa_label=("no minero, ", "non-mining, ")),
         _row_level(d, f, "ipec", t("Percepción de la economía (IPEC)", "Consumer perceptions (IPEC)"), 1, unit="",
-                   change="points", note="GfK Adimark"),
+                   change="points", note="NielsenIQ"),
         _row_level(d, f, "imce", t("Confianza empresarial (IMCE)", "Business confidence (IMCE)"), 1, unit="",
                    change="points", note="ICARE-UAI"),
         _row_growth(d, f, "ipv", t("Precios de vivienda (IPV), variación en 12 meses", "House prices (IPV), 12-month change"),

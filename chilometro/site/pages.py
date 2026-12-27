@@ -636,8 +636,8 @@ GLOSSARY = [  # (Spanish, English), alphabetical in Spanish
     ("INE: Instituto Nacional de Estadísticas.", "INE: Chile's National Statistics Institute."),
     ("IPC: índice de precios al consumidor. Sin volátiles: sin los precios más volátiles (subyacente).",
      "IPC (CPI): consumer price index. Sin volátiles: excluding the most volatile prices (core)."),
-    ("IPEC: índice de percepción de la economía de GfK Adimark (consumidores).",
-     "IPEC: GfK Adimark's index of consumers' perception of the economy."),
+    ("IPEC: índice de percepción de la economía de NielsenIQ, antes GfK Adimark (consumidores).",
+     "IPEC: NielsenIQ's (formerly GfK Adimark's) index of consumers' perception of the economy."),
     ("IPP: índice de precios de productor.", "IPP (PPI): producer price index."),
     ("IPSA: índice de las principales acciones de la Bolsa de Santiago.", "IPSA: the Santiago stock exchange's blue-chip index."),
     ("IPV: índice de precios de vivienda del Banco Central.", "IPV: the Banco Central's house price index."),
@@ -905,10 +905,10 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "Central's TCR index against its average of the last 20 years. Financial stress: the Banco Central's local stress "
               "index, the sum of its exchange-rate and sovereign-rate components. The percentile compares the latest day with "
               "every day since 2007."),
-            t("Confianza: el IMCE (ICARE y Universidad Adolfo Ibáñez) y el IPEC (GfK Adimark) son índices de difusión entre 0 "
+            t("Confianza: el IMCE (ICARE y Universidad Adolfo Ibáñez) y el IPEC (NielsenIQ, antes GfK Adimark) son índices de difusión entre 0 "
               "y 100. Sobre 50 predominan las respuestas optimistas. Materias primas: precios en dólares del cobre (Bolsa de "
               f"Metales de Londres), el litio y el petróleo WTI, como índices (promedio de {BASE_YEAR} = 100).",
-              "Confidence: the IMCE (ICARE and Universidad Adolfo Ibáñez) and the IPEC (GfK Adimark) are diffusion indices "
+              "Confidence: the IMCE (ICARE and Universidad Adolfo Ibáñez) and the IPEC (NielsenIQ, formerly GfK Adimark) are diffusion indices "
               "from 0 to 100. Above 50, optimistic answers dominate. Commodities: dollar prices of copper (London Metal "
               f"Exchange), lithium and WTI oil, as indices ({BASE_YEAR} average = 100)."),
             t("Monedas: el Banco Central publica cada moneda en unidades por dólar (para el peso chileno, el dólar "
@@ -966,7 +966,8 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "alto sea siempre más riesgo: más deuda, morosidad, estrés, spread, incertidumbre o intereses, una curva más "
               "plana, una caída mayor del IPSA, estándares de crédito más restrictivos, una cuenta corriente, una posición de "
               "inversión o un balance fiscal más bajos. El punto es el mismo indicador un año antes, frente a la misma "
-              "historia. El percentil usa toda la historia de cada serie, también la posterior a cada fecha. El promedio en el "
+              "historia. El percentil usa toda la historia de cada serie, también la posterior a cada fecha. Los indicadores "
+              "diarios (estrés, spread, curva e IPSA) entran como promedios del mes, el último hasta la fecha. El promedio en el "
               "tiempo toma los indicadores con al menos diez años de historia, promedia cada área y luego las áreas, y un dato "
               "trimestral se mantiene hasta seis meses después de su trimestre, a la espera del siguiente.",
               "Risk monitor (Risks): each indicator is placed in its own history by its percentile, the share of months or "
@@ -974,7 +975,8 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "more risk: more debt, delinquency, stress, spread, uncertainty or interest, a flatter curve, a deeper fall in "
               "the IPSA, tighter lending standards, a lower current account, investment position or fiscal balance. The dot is "
               "the same indicator a year earlier, against the same history. The percentile uses each series' whole history, "
-              "including what came after each date. The average over time takes the indicators with at least ten years of "
+              "including what came after each date. The daily indicators (stress, spread, curve and IPSA) enter as monthly "
+              "averages, the latest month to date. The average over time takes the indicators with at least ten years of "
               "history, averages each area and then the areas, and a quarterly figure stands for up to six months after its "
               "quarter, waiting for the next."),
             t("Señales de recesión (Riesgos): siete reglas, cada una con su historial frente a los episodios de dos o más "
@@ -985,7 +987,13 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "100 pb sobre el de un año antes. Una señal avisó si estuvo encendida algún mes de los cuatro trimestres previos "
               "al máximo o del trimestre del máximo. Llegó tarde si se encendió en los cuatro trimestres siguientes. Cada "
               "encendido sin un máximo cuatro trimestres antes o después es una falsa alarma, salvo los del último año, que aún "
-              "no se juzgan.",
+              "no se juzgan. Solo se juzgan los encendidos con PIB en los cuatro trimestres a cada lado: los anteriores a 1997 "
+              "no cuentan como falsas alarmas, porque nada dice si vino un episodio, y el tiempo encendida se mide desde 1996 o "
+              "desde el primer dato de la señal. La desocupación es la tasa desestacionalizada que publica el INE, a un decimal, "
+              "desde 2011, y antes la serie histórica del INE desestacionalizada por Chilómetro, también a un decimal. El IPSA "
+              "real es el promedio mensual del Banco Central y, para los meses que aún no publica, la estimación con el fondo "
+              "indexado que informa la CMF, sobre el IPC. El cobre es el promedio mensual del precio contado de la Bolsa de "
+              "Metales de Londres, del Banco Central y, después de su último mes, de Cochilco.",
               "Recession signals (Risks): seven rules, each with its record against the episodes of two or more quarters in a "
               "row of falling seasonally adjusted GDP since 1996 (the rule of Past recessions): the inverted curve (10 minus 2 "
               "years below zero, monthly average), seasonally adjusted unemployment 0.5 points above its low of the previous 12 "
@@ -993,7 +1001,14 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "below 50, the IPEC 10 points below a year earlier and Chile's EMBIG spread 100 bp above a year earlier. A signal "
               "warned if it was on in some month of the four quarters before the peak or of the peak's quarter. It came late if "
               "it turned on in the four quarters after. Each turn with no peak within four quarters either side is a false "
-              "alarm, except those of the last year, which are not judged yet."),
+              "alarm, except those of the last year, which are not judged yet. Only turns with GDP for the four quarters either "
+              "side are judged: those before 1997 do not count as false alarms, since nothing says whether an episode followed, "
+              "and the time on is measured from 1996 or from the signal's first reading. Unemployment is INE's published "
+              "seasonally adjusted rate, to one decimal, from 2011, and before that INE's historical series seasonally adjusted "
+              "by Chilómetro, also to one decimal. The real IPSA is the Banco Central's monthly average and, for the months it "
+              "has not yet published, the estimate from the index fund the CMF reports, over the CPI. Copper is the monthly "
+              "average of the London Metal Exchange's cash price, from the Banco Central and, after its last month, from "
+              "Cochilco."),
             t(""
               ""
               ""

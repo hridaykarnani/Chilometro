@@ -109,6 +109,51 @@ def year_ago(s: pd.Series) -> tuple[pd.Timestamp | None, float]:
     return before.index[-1], float(before.iloc[-1])
 
 
+def real_ipsa(d: Data) -> pd.Series | None:
+    """The IPSA's monthly average in real terms, as the financial conditions index reads it: the Banco Central's
+    monthly averages, then the CMF index-fund estimate for the months it has not published (to the market day), over
+    the CPI, carried two months past its last."""
+    from chilometro.site.fci import Inputs, cpi_index, ipsa_monthly, market_day
+
+    day = market_day(d)
+    x = Inputs(d, day if day is not None else pd.Timestamp.max)
+    nominal, prices = ipsa_monthly(x), cpi_index(x)
+    if nominal is None or prices is None:
+        return None
+    both = pd.concat([nominal, prices], axis=1, join="inner", sort=True).dropna()
+    return both.iloc[:, 0] / both.iloc[:, 1] if len(both) else None
+
+
+def copper_by_month(d: Data) -> pd.Series | None:
+    """Copper's monthly average in US$ a pound: the Banco Central's (copper_lme_monthly, the LME's cash price, equal
+    to Cochilco's monthly averages to the fourth decimal), then Cochilco's own average for the months after, the
+    latest one to date."""
+    monthly = by_month(d("copper_lme_monthly"))
+    daily = by_month(d.copper())
+    if monthly is None:
+        return daily
+    if daily is None:
+        return monthly
+    return pd.concat([monthly, daily[daily.index > monthly.index[-1]]]).sort_index()
+
+
+def unemployment_rise(d: Data) -> pd.Series | None:
+    """The seasonally adjusted unemployment rate's rise from its low of the previous 12 months, in points: INE's
+    published rate, to one decimal, from its start in 2010 (as Empleo shows it, the first rise in March 2011), and
+    before it the BDE's historical rate since 1986 adjusted by the site (``recessions.unemployment_sa``), also taken to
+    one decimal so the rule reads the same figures on both sides of the join. Moving quarters dated by their last
+    month."""
+    from chilometro.site.labor_panels import published_rise, rise_from_low
+    from chilometro.site.recessions import unemployment_sa
+
+    _, published = published_rise(d)
+    adjusted = unemployment_sa(d)
+    house = rise_from_low(adjusted.round(1) if adjusted is not None else None).round(1)
+    if published.empty:
+        return house if not house.empty else None
+    return pd.concat([house[house.index < published.index[0]], published]).sort_index()
+
+
 # ---------------------------------------------------------------- the indicators
 
 LABELS = {  # key: ((short label es, en), (what the value is, es, en))
@@ -123,7 +168,8 @@ LABELS = {  # key: ((short label es, en), (what the value is, es, en))
     "stress": (("Estrés financiero local", "Local financial stress"), ("", "")),
     "embig": (("Spread soberano (EMBIG)", "Sovereign spread (EMBIG)"), ("", "")),
     "curve": (("Curva, 10 menos 2 años", "Curve, 10 minus 2 years"), ("", "")),
-    "ipsa_drawdown": (("IPSA real frente a su máximo", "Real IPSA against its high"), ("en 12 meses", "in 12 months")),
+    "ipsa_drawdown": (("IPSA real frente a su máximo", "Real IPSA against its high"),
+                      ("desde su máximo de 12 meses", "from its 12-month high")),
     "current_account": (("Cuenta corriente", "Current account"), ("del PIB", "of GDP")),
     "external_debt": (("Deuda externa bruta", "Gross external debt"), ("del PIB", "of GDP")),
     "niip": (("Posición de inversión neta", "Net investment position"), ("del PIB", "of GDP")),
@@ -136,7 +182,6 @@ LABELS = {  # key: ((short label es, en), (what the value is, es, en))
 def indicators(d: Data) -> list[Indicator]:
     from chilometro.site.fiscal import bank_delinquency, gdp_four_quarters, interest_burden, share_of_gdp
     from chilometro.site.fiscal_parts import flow
-    from chilometro.site.recessions import real
     from chilometro.site.trade import rolling12
     from chilometro.site.tracker_panels import homes_to_wages
 
@@ -192,9 +237,8 @@ def indicators(d: Data) -> list[Indicator]:
         both = pd.concat([b10, b2], axis=1, join="inner", sort=True).dropna()
         add("curve", "mercados", "Pendiente de la curva, 10 menos 2 años, pp", "Yield curve, 10 minus 2 years, pp", -1,
             by_month(both.iloc[:, 0] - both.iloc[:, 1]), "MONTHLY", " pp", 2)
-    ipsa = real(d, "ipsa")
+    ipsa = real_ipsa(d)
     if ipsa is not None:
-        ipsa = by_month(ipsa)
         drawdown = (ipsa / ipsa.rolling(12, min_periods=12).max() - 1) * 100
         add("ipsa_drawdown", "mercados", "IPSA real, distancia a su máximo de 12 meses",
             "Real IPSA, distance from its 12-month high", -1, drawdown, "MONTHLY")
@@ -284,39 +328,37 @@ class Signal:
     value: pd.Series  # the reading the rule is applied to
     unit: str
     decimals: int
+    moving_quarters: bool = False  # INE's moving quarters, dated by their last month
 
 
 def signals(d: Data) -> list[Signal]:
-    from chilometro.site.labor_panels import SAHM_THRESHOLD, rise_from_low
-    from chilometro.site.recessions import real, unemployment_sa
+    from chilometro.site.labor_panels import SAHM_THRESHOLD
 
     out: list[Signal] = []
 
-    def add(key, es, en, value, rule, unit, decimals):
+    def add(key, es, en, value, rule, unit, decimals, moving_quarters=False):
         if value is None:
             return
         value = value.dropna()
         if len(value) >= 24:
-            out.append(Signal(key, es, en, rule(value), value, unit, decimals))
+            out.append(Signal(key, es, en, rule(value), value, unit, decimals, moving_quarters))
 
     b10, b2 = d("bcp_10y"), d("bcp_2y")
     if b10 is not None and b2 is not None:
         both = pd.concat([b10, b2], axis=1, join="inner", sort=True).dropna()
         add("curve", "Curva invertida: 10 años bajo 2 años", "Inverted curve: 10 years below 2 years",
             by_month(both.iloc[:, 0] - both.iloc[:, 1]), lambda v: v < 0, " pp", 2)
-    rate = unemployment_sa(d)
-    if rate is not None:
+    rise = unemployment_rise(d)
+    if rise is not None:
         add("unemployment", "Desocupación 0,5 puntos sobre su mínimo de 12 meses",
-            "Unemployment 0.5 points above its 12-month low", rise_from_low(rate),
-            lambda v: v >= SAHM_THRESHOLD, " pp", 1)
-    ipsa = real(d, "ipsa")
+            "Unemployment 0.5 points above its 12-month low", rise, lambda v: v >= SAHM_THRESHOLD, " pp", 1,
+            moving_quarters=True)
+    ipsa = real_ipsa(d)
     if ipsa is not None:
-        ipsa = by_month(ipsa)
         add("ipsa", "IPSA real 20% bajo su máximo de 12 meses", "Real IPSA 20% below its 12-month high",
             (ipsa / ipsa.rolling(12, min_periods=12).max() - 1) * 100, lambda v: v <= -20, "%", 1)
-    copper = d("copper_lme_monthly")
+    copper = copper_by_month(d)
     if copper is not None:
-        copper = by_month(copper)
         add("copper", "Cobre 20% más barato que hace un año", "Copper 20% cheaper than a year earlier",
             (copper / copper.shift(12) - 1) * 100, lambda v: v <= -20, "%", 1)
     imce = d("imce")
@@ -350,13 +392,21 @@ class Record:
     warned: int
     late: int
     false_alarms: int
-    share_on: float  # % of quarters on
-    first: pd.Timestamp
+    share_on: float  # % of quarters on, from `first`
+    first: pd.Timestamp  # the record's first quarter: the later of the signal's and the GDP series'
 
 
-def record(signal: Signal, peaks: list[pd.Timestamp], last_quarter: pd.Timestamp) -> Record:
+def record(signal: Signal, peaks: list[pd.Timestamp], last_quarter: pd.Timestamp,
+           first_quarter: pd.Timestamp | None = None) -> Record:
+    """The signal's record against the GDP episodes. Episodes are known only while there is quarterly GDP (from
+    `first_quarter`, 1996 with the Banco Central's series), so a turn on counts as a false alarm only when the four
+    quarters either side of it lie within the GDP series: before December 27, 2026 copper's turns on from 1966 to 1996
+    and unemployment's from 1987 counted as false alarms, though nothing could say whether a recession followed. A
+    turn on is a quarter on after one off, so a signal already on in its first quarter has no turn there. The share of
+    time on is counted over the same years."""
     q = quarterly_on(signal.on)
     lead = pd.DateOffset(months=3 * LEAD)
+    start = q.index[0] if first_quarter is None else max(q.index[0], first_quarter)
     judged = warned = late = 0
     for p in peaks:
         if q.index[0] > p - lead or q.index[-1] < p + lead:
@@ -368,14 +418,16 @@ def record(signal: Signal, peaks: list[pd.Timestamp], last_quarter: pd.Timestamp
             warned += 1
         elif after.any():
             late += 1
-    onsets = q[q & ~q.shift(1, fill_value=False)].index
+    onsets = q[q & ~q.shift(1, fill_value=True).astype(bool)].index
     false_alarms = 0
     for when in onsets:
         if when > last_quarter - lead:
             continue  # too recent to judge
+        if first_quarter is not None and when < first_quarter + lead:
+            continue  # no GDP for the year before it
         if not any(p - lead <= when <= p + lead for p in peaks):
             false_alarms += 1
-    return Record(judged, warned, late, false_alarms, float(q.mean() * 100), q.index[0])
+    return Record(judged, warned, late, false_alarms, float(q[q.index >= start].mean() * 100), start)
 
 
 def since_on(on: pd.Series) -> pd.Timestamp | None:
@@ -481,18 +533,22 @@ def monitor_section(d: Data, f: F) -> Section | None:
         "morosidad, estrés, incertidumbre, spread, intereses o precio de la vivienda frente a salarios, y una curva más "
         "plana, una caída mayor del IPSA, estándares de crédito más restrictivos, una cuenta corriente, una posición de "
         "inversión o un balance fiscal más bajos. El percentil usa toda la historia de cada serie, también la posterior "
-        "a cada fecha. El promedio toma los indicadores con al menos diez años de historia, promedia cada área y luego "
+        "a cada fecha. Los indicadores diarios (estrés, spread, curva e IPSA) entran como promedios del mes, el último "
+        "hasta la fecha. El promedio toma los indicadores con al menos diez años de historia, promedia cada área y luego "
         "las áreas. Fuentes: Banco Central de Chile (cuentas financieras, estrés, curva, balanza de pagos, encuesta de "
-        "crédito, IPSA, incertidumbre), CMF (morosidad), JP Morgan vía el Banco Central de Reserva del Perú (EMBIG), "
-        "Dipres (fiscal).",
+        "crédito, precios de vivienda, IPSA, incertidumbre), INE (salarios, IPC), CMF (morosidad, y el fondo indexado al "
+        "IPSA para los meses que el Banco Central aún no publica), JP Morgan vía el Banco Central de Reserva del Perú "
+        "(EMBIG), Dipres (fiscal).",
         "Percentile: the share of the months or quarters in each indicator's history with a value as risky as the latest "
         "or less, so 100 is the riskiest on record. Riskier means more debt, delinquency, stress, uncertainty, spread, "
         "interest or house prices against wages, and a flatter curve, a deeper fall in the IPSA, tighter lending "
         "standards, or a lower current account, investment position or fiscal balance. The percentile uses each series' "
-        "whole history, including what came after each date. The average takes the indicators with at least ten years "
+        "whole history, including what came after each date. The daily indicators (stress, spread, curve and IPSA) enter "
+        "as monthly averages, the latest month to date. The average takes the indicators with at least ten years "
         "of history, averages each area and then the areas. Sources: Banco Central de Chile (financial accounts, stress, "
-        "curve, balance of payments, lending survey, IPSA, uncertainty), CMF (delinquency), JP Morgan through Peru's "
-        "central bank (EMBIG), Dipres (fiscal).")
+        "curve, balance of payments, lending survey, house prices, IPSA, uncertainty), INE (wages, CPI), CMF "
+        "(delinquency, and the IPSA index fund for the months the Banco Central has not yet published), JP Morgan "
+        "through Peru's central bank (EMBIG), Dipres (fiscal).")
     return Section("monitor", t("Monitor de riesgos", "Risk monitor"), t(
         "Hogares, empresas, bancos, mercados, sector externo y fisco: dónde está cada indicador frente a su propia "
         "historia.",
@@ -511,19 +567,24 @@ def signals_section(d: Data, f: F) -> Section | None:
     if gdp is None or len(found) < 3:
         return None
     peaks = [e.peak for e in falls(gdp)]
-    last_quarter = gdp.dropna().index[-1]
+    gdp = gdp.dropna()
+    first_quarter, last_quarter = gdp.index[0], gdp.index[-1]
     rows, on_now = [], []
     for s in found:
-        r = record(s, peaks, last_quarter)
+        r = record(s, peaks, last_quarter, first_quarter)
         start = since_on(s.on)
         latest = float(s.value.iloc[-1])
         shown = (f.pct(latest, s.decimals, signed=True) if s.unit == "%" else
                  f"{f.num(latest, s.decimals, signed=True)}{s.unit}" if s.unit else f.num(latest, s.decimals))
-        state = (t(f"Encendida desde {f.period(start, 'MONTHLY')}", f"On since {f.period(start, 'MONTHLY')}")
+
+        def month(when, s=s):
+            return f.rolling_quarter(when) if s.moving_quarters else f.period(when, "MONTHLY")
+
+        state = (t(f"Encendida desde {month(start)}", f"On since {month(start)}")
                  if start is not None else t("Apagada", "Off"))
         if start is not None:
             on_now.append(s)
-        rows.append([t(s.es, s.en), f"{state} ({shown}, {f.period(s.value.index[-1], 'MONTHLY')})",
+        rows.append([t(s.es, s.en), f"{state} ({shown}, {month(s.value.index[-1])})",
                      t(f"{r.warned} de {r.judged}", f"{r.warned} of {r.judged}"), f.num(r.late, 0),
                      f.num(r.false_alarms, 0), f.pct(r.share_on, 0), str(r.first.year)])
     head = [t("Señal", "Signal"), t("Hoy", "Today"), t("Avisó antes", "Warned before"), t("Tarde", "Late"),
@@ -534,14 +595,24 @@ def signals_section(d: Data, f: F) -> Section | None:
         "anterior a la primera caída (la regla de Recesiones anteriores, en Actividad). Avisó antes: la señal estuvo "
         "encendida algún mes de los cuatro trimestres previos al máximo o del trimestre del máximo, entre los episodios "
         "que su historia cubre. Tarde: se encendió en los cuatro trimestres siguientes. Falsa alarma: se encendió sin un "
-        "máximo cuatro trimestres antes o después (no se juzgan los encendidos del último año). Las reglas vienen de otras "
-        "economías: la curva invertida y la regla de Sahm de Estados Unidos. Ninguna es un pronóstico.",
+        "máximo cuatro trimestres antes o después (no se juzgan los encendidos del último año). El historial se cuenta "
+        f"desde {first_quarter.year}, cuando parte el PIB trimestral, o desde el primer dato de la señal si es posterior "
+        "(Desde): antes no se sabe si vino un episodio. La desocupación es la tasa desestacionalizada que publica el INE, "
+        "a un decimal (trimestres móviles), y antes de 2011 la serie histórica del INE desestacionalizada por Chilómetro, "
+        "también a un decimal. "
+        "El IPSA y el cobre son promedios del mes, el último hasta la fecha. Las reglas vienen de otras economías: la "
+        "curva invertida y la regla de Sahm de Estados Unidos. Ninguna es un pronóstico.",
         "Episodes: two or more quarters in a row of falling seasonally adjusted GDP, peaking in the quarter before the "
         "first fall (the rule of Past recessions, under Activity). Warned before: the signal was on in some month of the "
         "four quarters before the peak or of the peak's quarter, among the episodes its history covers. Late: it turned "
         "on in the four quarters after. False alarm: it turned on with no peak within four quarters either side (turns in "
-        "the last year are not judged). The rules come from other economies: the inverted curve and Sahm's rule from the "
-        "United States. None of them is a forecast.")
+        "the last year are not judged). The record counts from "
+        f"{first_quarter.year}, when quarterly GDP starts, or from the signal's first reading if later (Since): before "
+        "that, nothing says whether an episode followed. Unemployment is INE's published seasonally adjusted rate, to "
+        "one decimal (moving quarters), and before 2011 INE's historical series seasonally adjusted by Chilómetro, also to "
+        "one decimal. The "
+        "IPSA and copper are monthly averages, the latest month to date. The rules come from other economies: the "
+        "inverted curve and Sahm's rule from the United States. None of them is a forecast.")
     grid = Grid(t("Señales y su historial", "Signals and their record"), head, rows, note, wide=True)
     names_es = listing([lower_first(s.es.split(":")[0]) for s in on_now], "es")
     names_en = listing([lower_first(s.en.split(":")[0]) for s in on_now], "en")
@@ -550,11 +621,11 @@ def signals_section(d: Data, f: F) -> Section | None:
     reading = t(
         f"Hoy {'está encendida' if len(on_now) == 1 else 'están encendidas'} {len(on_now)} de las {len(found)} señales"
         + (f": {names_es}." if on_now else ".")
-        + f" Desde 1996, el PIB cayó dos trimestres seguidos en episodios que partieron en {years}. La tabla dice "
+        + f" Desde {first_quarter.year}, el PIB cayó dos trimestres seguidos en episodios que partieron en {years}. La tabla dice "
         "cuántos de esos episodios anticipó cada señal y cuántas veces se encendió sin que viniera uno.",
         f"Today {len(on_now)} of the {len(found)} signals {'is' if len(on_now) == 1 else 'are'} on"
         + (f": {names_en}." if on_now else ".")
-        + f" Since 1996, GDP fell two quarters in a row in episodes that began in {years_en}. The table shows how many "
+        + f" Since {first_quarter.year}, GDP fell two quarters in a row in episodes that began in {years_en}. The table shows how many "
         "of them each signal anticipated and how many times it turned on with none following.")
     return Section("senales", t("Señales de recesión", "Recession signals"), reading, grids=[grid])
 

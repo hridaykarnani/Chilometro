@@ -15,7 +15,14 @@ debt and the fiscal balance, which need more steps than a single file and are no
 The signals are rules checked against the falls in GDP since 1996 (two quarters in a row): the inverted curve, unemployment
 0.5 points above its 12-month low, the real IPSA 20% below its 12-month high, copper 20% cheaper than a year earlier, the
 IMCE below 50, the IPEC 10 points below a year earlier and the EMBIG 100 bp wider than a year earlier. `build.py`
-rebuilds the readings of five of them.
+rebuilds the readings of five of them. Copper is the monthly average of the LME's cash price: the Banco Central's
+(`copper_lme_monthly`), then Cochilco's for the months after its last, the latest to date (since December 27, 2026: the
+signal had stopped at November while the tile showed December). The two agree to the fourth decimal where they overlap.
 
-Sources: Banco Central de Chile (BDE), CMF (`data/cmf/delinquency.csv`), JP Morgan's EMBIG through Peru's central bank
-(`data/bcrp/embig.csv`).
+The record (on the site, not rebuilt here) counts only where GDP is known: a turn on counts as a false alarm only when
+the GDP series covers the four quarters either side of it, and the share of time on is measured over the same years.
+Until December 27, 2026 copper's turns on from 1966 to 1996 and unemployment's from 1987 counted as false alarms (16 and
+15, now 3 and 10).
+
+Sources: Banco Central de Chile (BDE), Cochilco (`data/cochilco/copper.csv`), CMF (`data/cmf/delinquency.csv`), JP
+Morgan's EMBIG through Peru's central bank (`data/bcrp/embig.csv`).

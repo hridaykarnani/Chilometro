@@ -7,7 +7,8 @@ ratio fell with inflation; this rebuild now checks it). Higher is riskier for de
 riskier for the yield curve (10 minus 2 years), lending standards (net % of banks easing), the current account and the
 net international investment position. Rebuilt here: the indicators read straight from a source file (the BDE series,
 the CMF's delinquency workbook, JP Morgan's EMBIG through Peru's central bank). Signals: the monthly 10-minus-2 spread,
-copper's 12-month change, the IMCE, the IPEC's change over 12 months and the EMBIG's change over 12 months."""
+copper's 12-month change (the Banco Central's monthly averages, then Cochilco's for the months after, the latest to
+date), the IMCE, the IPEC's change over 12 months and the EMBIG's change over 12 months."""
 
 from __future__ import annotations
 
@@ -105,6 +106,11 @@ def build(root: Path) -> dict:
             out[f"risk_pct_{key}"] = value
     out["signal_curve"] = latest(spread_10_2(root))
     copper = months(series(root, "copper_lme_monthly"))
+    # After the Banco Central's last month, Cochilco's monthly average of the LME cash price (cents a pound), the
+    # latest month to date: the two agree to the fourth decimal where they overlap.
+    cochilco = months(table(root, "cochilco/copper.csv", "cash_clb", "date")) / 100
+    if not copper.empty and not cochilco.empty:
+        copper = pd.concat([copper, cochilco[cochilco.index > copper.index[-1]]]).sort_index()
     out["signal_copper"] = latest((copper / copper.shift(12) - 1) * 100)
     out["signal_imce"] = latest(months(series(root, "imce")))
     ipec = months(series(root, "ipec"))
