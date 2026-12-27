@@ -5,7 +5,7 @@ from __future__ import annotations
 import pandas as pd
 
 from chilometro import metrics
-from chilometro.site.charts import chart
+from chilometro.site.charts import MIN_VIEW_YEARS, chart
 from chilometro.site.data import Data
 from chilometro.site.fmt import F
 from chilometro.site.home import Panel
@@ -166,8 +166,9 @@ def demand_section(d: Data, f: F) -> Section | None:
             t("Demanda interna", "Domestic demand"), reading,
             [chart(f, "chart-demand", t("Variación frente al mismo trimestre del año anterior, %",
                                         "Change against the same quarter a year earlier, %"),
-                   lines, since="2019-01-01", xfmt="quarter", frequency="QUARTERLY", rows=12,
-                   fmt=lambda x: f.pct(x, 1, True), refs=[{"name": "", "value": 0}])],
+                   lines, since="2022-01-01", xfmt="quarter", frequency="QUARTERLY", rows=12,
+                   fmt=lambda x: f.pct(x, 1, True), refs=[{"name": "", "value": 0}],
+                   view_years=MIN_VIEW_YEARS["stack"])],  # the same window as the contributions chart beside it
             t("La demanda interna suma el consumo de hogares y gobierno, la inversión y la variación de existencias. El PIB "
               "le agrega las exportaciones y le resta las importaciones.",
               "Domestic demand adds household and government consumption, investment and the change in inventories. GDP "

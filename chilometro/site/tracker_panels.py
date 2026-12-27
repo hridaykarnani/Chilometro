@@ -98,31 +98,53 @@ def gdp_tracker_panel(d: Data, f: F) -> Panel | None:
             f"{f.pct(track['qoq_annualized'], 1, signed=True)} anualizado frente al anterior.",
             f"GDP for {quarter} is already out. On the seasonally adjusted IMACEC, that quarter grew "
             f"{f.pct(track['qoq_annualized'], 1, signed=True)} at an annual rate from the previous one.")
-    else:
-        held = t("suponiendo que los meses que faltan quedan en el nivel de " + last_month,
-                 "holding the missing months at the " + last_month + " level")
+    elif months >= 3:
         reading = t(
-            f"Con {months} de los 3 meses del {quarter} publicados ({held}), el Imacec desestacionalizado implica un PIB que "
-            f"varía {f.pct(track['qoq_annualized'], 1, signed=True)} anualizado frente al trimestre anterior y "
+            f"Con los 3 meses del {quarter} publicados, el Imacec implica un PIB que varía "
+            f"{f.pct(track['qoq_annualized'], 1, signed=True)} anualizado frente al trimestre anterior y "
             f"{f.pct(track['yoy'], 1, signed=True)} en 12 meses.",
-            f"With {months} of the 3 months of {quarter} out ({held}), the seasonally adjusted IMACEC implies GDP changing "
+            f"With the 3 months of {quarter} out, the IMACEC implies GDP changing "
             f"{f.pct(track['qoq_annualized'], 1, signed=True)} at an annual rate from the previous quarter and "
             f"{f.pct(track['yoy'], 1, signed=True)} over 12 months.")
+    else:
+        # Each number carries the missing months its own way (the 12-month change since December 27, 2026).
+        reading = t(
+            f"Con {months} de los 3 meses del {quarter} publicados, el Imacec implica un PIB que varía "
+            f"{f.pct(track['qoq_annualized'], 1, signed=True)} anualizado frente al trimestre anterior, si los meses que "
+            f"faltan quedan en el nivel desestacionalizado de {last_month}, y {f.pct(track['yoy'], 1, signed=True)} en 12 "
+            f"meses, si crecen frente a un año antes lo mismo que {last_month}.",
+            f"With {months} of the 3 months of {quarter} out, the IMACEC implies GDP changing "
+            f"{f.pct(track['qoq_annualized'], 1, signed=True)} at an annual rate from the previous quarter, if the missing "
+            f"months stay at the seasonally adjusted level of {last_month}, and {f.pct(track['yoy'], 1, signed=True)} over "
+            f"12 months, if they grow as much against a year earlier as {last_month} did.")
     gap = track.get("mean_abs_gap", float("nan"))
-    note = t("Promedio trimestral del Imacec desestacionalizado del Banco Central. Los meses aún no publicados se mantienen "
-             "en el último nivel conocido (un arrastre, no un pronóstico). "
-             + (f"En los últimos 12 trimestres, la diferencia promedio con el PIB oficial fue de {f.num(gap, 1)} puntos "
-                "anualizados." if _ok(gap) else ""),
-             "Quarterly average of the Banco Central's seasonally adjusted IMACEC. Months not yet published are held at the "
-             "latest level (a carry-over, not a forecast). "
-             + (f"Over the last 12 quarters, the average gap with official GDP was {f.num(gap, 1)} annualized points."
-                if _ok(gap) else ""))
-    return Panel(
-        t(f"PIB del {quarter}", f"GDP in {quarter}"), reading,
-        [chart(f, "chart-gdp-tracker", t("PIB desestacionalizado, variación trimestral anualizada, %",
-                                         "Seasonally adjusted GDP, quarterly change at an annual rate, %"),
-               lines, since="2022-01-01", xfmt="quarter", frequency="QUARTERLY", fmt=lambda v: f.pct(v, signed=True))],
-        note)
+    note = t("Variación trimestral anualizada: el promedio trimestral del Imacec desestacionalizado del Banco Central, con "
+             "los meses aún no publicados en el último nivel conocido. Variación en 12 meses: el promedio trimestral del "
+             "Imacec original, con los meses que faltan creciendo lo mismo que el último mes publicado frente a un año "
+             "antes. Son arrastres, no pronósticos. En 12 meses, el Imacec de los trimestres ya publicados coincide con el "
+             "PIB, porque el Banco Central lo cuadra con las cuentas trimestrales. "
+             + (f"En los últimos 12 trimestres, la diferencia promedio entre el seguimiento anualizado y el PIB oficial fue "
+                f"de {f.num(gap, 1)} puntos." if _ok(gap) else ""),
+             "Quarterly change at an annual rate: the quarterly average of the Banco Central's seasonally adjusted IMACEC, "
+             "with months not yet published held at the latest level. 12-month change: the quarterly average of the original "
+             "IMACEC, with the missing months growing as much as the latest month did against a year earlier. Both are "
+             "carry-overs, not forecasts. Over 12 months, the IMACEC of quarters already published matches GDP, because the "
+             "Banco Central reconciles it with the quarterly accounts. "
+             + (f"Over the last 12 quarters, the average gap between the annualized tracker and official GDP was "
+                f"{f.num(gap, 1)} points." if _ok(gap) else ""))
+    charts = [chart(f, "chart-gdp-tracker", t("PIB desestacionalizado, variación trimestral anualizada, %",
+                                              "Seasonally adjusted GDP, quarterly change at an annual rate, %"),
+                    lines, since="2022-01-01", xfmt="quarter", frequency="QUARTERLY", fmt=lambda v: f.pct(v, signed=True))]
+    yearly = []
+    if track.get("official_yoy") is not None:
+        yearly.append((t("PIB oficial", "Official GDP"), track["official_yoy"], 1, "bars"))
+    if track.get("imacec_yoy") is not None:
+        yearly.append((t("Seguimiento con el Imacec", "IMACEC tracker"), track["imacec_yoy"], 2, "dots"))
+    if yearly:  # beside it, the same quarters over 12 months
+        charts.append(chart(f, "chart-gdp-tracker-yoy", t("PIB, variación en 12 meses, %", "GDP, 12-month change, %"),
+                            yearly, since="2022-01-01", xfmt="quarter", frequency="QUARTERLY",
+                            fmt=lambda v: f.pct(v, signed=True)))
+    return Panel(t(f"PIB del {quarter}", f"GDP in {quarter}"), reading, charts, note)
 
 
 def tightness_panel(d: Data, f: F) -> Panel | None:

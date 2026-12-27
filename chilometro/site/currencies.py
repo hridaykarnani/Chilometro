@@ -4,6 +4,7 @@ currency); the site turns that into dollars per unit, so a rise means the curren
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from chilometro.site.charts import chart
@@ -25,6 +26,34 @@ REGION = ["usd_observed", "fx_pen", "fx_cop", "fx_mxn", "fx_brl"]  # ranked in t
 CHARTED = ["usd_observed", "fx_pen", "fx_cop", "fx_mxn"]  # the Pacific Alliance, as on the page's other charts
 
 
+def drop_spikes(quotes: pd.Series, jump: float = 0.1, back: float = 0.02, max_run: int = 5,
+                scale: float = 10.0) -> tuple[pd.Series, list[pd.Timestamp]]:
+    """A quote series without the runs the database records with an evident error, and the dates left out. A run is up
+    to ``max_run`` quotes that jump away and back by more than ``jump`` in logs each way, more than ``scale`` times the
+    usual daily move around them, ending within ``back`` of where they started: the Colombian peso at 22.12 per dollar
+    on September 15, 2000, between 2,207.51 on either side. A devaluation that stays, or a crisis's swings (the Mexican
+    peso in early 1995), are kept."""
+    s = quotes.dropna().sort_index()
+    s = s[s > 0]
+    logs = np.log(s.to_numpy(dtype=float))
+    diffs = np.diff(logs)
+    drop = np.zeros(len(s), dtype=bool)
+    for i in np.flatnonzero(np.abs(diffs) > jump):
+        start = i + 1  # the run's first quote
+        if drop[start]:
+            continue
+        for end in range(start + 1, min(start + max_run, len(s) - 1) + 1):  # the first quote after the run
+            out = logs[end] - logs[end - 1]
+            if abs(out) <= jump or np.sign(out) == np.sign(diffs[i]):
+                continue
+            around = np.abs(np.concatenate([diffs[max(0, i - 30):i], diffs[end:end + 30]]))
+            usual = float(np.median(around)) if len(around) else 0.0
+            if abs(logs[end] - logs[i]) < back and min(abs(diffs[i]), abs(out)) > scale * usual:
+                drop[start:end] = True
+            break
+    return s[~drop], list(s.index[drop])
+
+
 def change_12m(per_dollar: pd.Series, when: pd.Timestamp) -> float:
     """Change in a currency's value in dollars over the 12 months to ``when``, %, from its quote per dollar: the last
     quote on or before ``when`` against the last one on or before the same day a year earlier. Positive: it gained."""
@@ -41,6 +70,11 @@ def currencies_section(d: Data, f: F) -> Section | None:
     quotes = {k: s.dropna() for k, s in quotes.items() if s is not None and len(s.dropna()) > 300}
     if not all(k in quotes for k in REGION):
         return None
+    dropped = {}
+    for k in list(quotes):
+        quotes[k], days = drop_spikes(quotes[k])
+        if days:
+            dropped[k] = days
     when = min(s.index[-1] for s in quotes.values())
     names = {key: (es, en) for key, es, en in CURRENCIES}
     changes = {k: change_12m(s, when) for k, s in quotes.items()}
@@ -65,15 +99,29 @@ def currencies_section(d: Data, f: F) -> Section | None:
         reading_es += f" El euro {moved_es(changes['fx_eur'])}."
         reading_en += f" The euro {moved_en(changes['fx_eur'])}."
 
-    # Value in dollars, indexed to 100 on the first day all the region's currencies share in the last two years.
-    start = when - pd.DateOffset(years=2)
-    values = pd.concat({k: 1 / quotes[k].loc[start:when] for k in CHARTED}, axis=1).dropna()
-    if values.empty:
+    # Value in dollars, indexed to 100 on the first day all the region's currencies share in the last two years. The
+    # chart opens there, and its range bar reaches back to the first day the four share, against the same base day (the
+    # user asked for the earlier years, December 27, 2026).
+    history = pd.concat({k: 1 / quotes[k].loc[:when] for k in CHARTED}, axis=1).dropna()
+    recent = history.loc[when - pd.DateOffset(years=2):]
+    if recent.empty:
         return None
-    base = values.index[0]
-    index = values / values.iloc[0] * 100
+    base = recent.index[0]
+    index = history / history.loc[base] * 100
     lines = [(t(names[k][0][0].upper() + names[k][0][1:], names[k][1][0].upper() + names[k][1][1:]), index[k], i + 1)
              for i, k in enumerate(CHARTED)]
+    # Quotes with an evident error in the database, left out of the chart, are named in the note.
+    shown = [(k, days) for k, days in dropped.items() if k in CHARTED]
+    omitted_es = omitted_en = ""
+    if shown:
+        def listing(days):
+            dates = [f.day(day) for day in days]
+            return dates[0] if len(dates) == 1 else ", ".join(dates[:-1]) + t(" y ", " and ") + dates[-1]
+
+        es_parts = [f"{names[k][0]}, {listing(days)}" for k, days in shown]
+        en_parts = [f"{names[k][1]}, {listing(days)}" for k, days in shown]
+        omitted_es = " Se omiten cotizaciones aisladas con errores evidentes en la base de datos (" + ". ".join(es_parts) + ")."
+        omitted_en = " Isolated quotes with evident errors in the database are left out (" + ". ".join(en_parts) + ")."
     items = [(t(names[k][0][0].upper() + names[k][0][1:], names[k][1][0].upper() + names[k][1][1:]), changes[k], day,
               k == "usd_observed") for k, *_ in CURRENCIES if k in quotes]
     panel = Panel(
@@ -81,14 +129,16 @@ def currencies_section(d: Data, f: F) -> Section | None:
         t(reading_es, reading_en),
         [chart(f, "chart-currencies", t(f"Valor en dólares, índice ({f.day(base)} = 100)",
                                         f"Value in dollars, index ({f.day(base)} = 100)"),
-               lines, since=f"{base:%Y-%m-%d}", xfmt="day", frequency="DAILY", refs=[{"name": "", "value": 100}],
-               decimals=1, unit="", rows=12)],
+               lines, since=f"{base:%Y-%m-%d}", start=f"{index.index[0]:%Y-%m-%d}", xfmt="day", frequency="DAILY",
+               refs=[{"name": "", "value": 100}], decimals=1, unit="", rows=12, view_years=2)],
         t("Banco Central de Chile: tipo de cambio de cada moneda por dólar. El peso chileno es el dólar observado. El valor "
           "en dólares es el inverso de esa cotización, así que un alza es una moneda más fuerte. Las cotizaciones de cada "
-          "moneda pueden corresponder a horas distintas del día.",
+          "moneda pueden corresponder a horas distintas del día. La barra bajo el gráfico muestra los años anteriores, "
+          "medidos frente al mismo día base." + omitted_es,
           "Banco Central de Chile: each currency's rate per dollar. The Chilean peso is the observed dollar. The value in "
           "dollars is the inverse of that quote, so a rise is a stronger currency. Each currency's quote may be taken at a "
-          "different time of day."),
+          "different time of day. The bar under the chart shows earlier years, measured against the same base day."
+          + omitted_en),
     )
     from chilometro.site.peso_drivers import peso_panel  # imports the home page's Panel too
 

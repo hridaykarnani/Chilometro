@@ -401,6 +401,16 @@
     var stepY = ticksY.length > 1 ? ticksY[1] - ticksY[0] : 1;
     if (ticksY.length > 3 && y0 < 0 && minV > -0.25 * stepY) y0 = minV - 0.1 * stepY;
     if (ticksY.length > 3 && y1 > 0 && maxV < 0.25 * stepY) y1 = maxV + 0.1 * stepY;
+    // A dot's value goes under it: when the lowest dot sits at the bottom of the plot, the plot reaches a little lower,
+    // with no extra gridline, so its value clears the dates (the 12-month GDP tracker, December 27, 2026).
+    var dotValues = [];
+    series.forEach(function (s) {
+      if (s.kind === "dots") s.pts.forEach(function (p) { if (p.v !== null && !isNaN(p.v)) dotValues.push(p.v); });
+    });
+    if (dotValues.length && plotH > 40 && y1 > y0) {
+      var reach = y1 - (y1 - Math.min.apply(null, dotValues)) * plotH / (plotH - 16);
+      if (reach < y0) y0 = reach;
+    }
     ticksY = ticksY.filter(function (v) { return v >= y0 - 1e-9 && v <= y1 + 1e-9; });
     function X(t) { return M.left + (t - x0) / (x1 - x0 || 1) * plotW; }
     function Y(v) { return M.top + (y1 - v) / (y1 - y0 || 1) * plotH; }
@@ -495,7 +505,8 @@
           el("path", { d: barPath(X(p.t), w, Y(0), Y(p.v)), "class": "bar-mark fill-" + s.slot }, svg);
         });
         var lastBar = s.pts[s.pts.length - 1];
-        ends.push({ x: X(lastBar.t) + w / 2, y: Y(lastBar.v), v: lastBar.v, slot: s.slot, force: true, bar: true });
+        ends.push({ x: X(lastBar.t) + w / 2, cx: X(lastBar.t), y: Y(lastBar.v), v: lastBar.v, slot: s.slot, force: true,
+                    bar: true });
         return;
       }
       if (s.kind === "line" || s.kind === "total") {
@@ -552,11 +563,15 @@
           // value is left to the tooltip and the table.
           var x = X(p.t), spots = [Y(p.v) + 18, Y(p.v) - 10];
           for (var k = 0; k < spots.length; k++) {
-            var free = dotLabels.every(function (b) { return Math.abs(b.x - x) > 34 || Math.abs(b.y - spots[k]) > 13; });
+            // A label under a dot at the bottom of the plot would sit on the dates, and one over a dot at the top would
+            // be cut off: those spots are taken too.
+            var inside = spots[k] <= M.top + plotH + 3 && spots[k] >= 12;
+            var free = inside && dotLabels.every(function (b) { return Math.abs(b.x - x) > 34 || Math.abs(b.y - spots[k]) > 13; });
             if (free) {
-              dotLabels.push({ x: x, y: spots[k] });
+              var text = fmtVal(p.v, y, lang);
+              dotLabels.push({ x: x, y: spots[k], text: text });
               var dl = el("text", { x: x, y: spots[k], "text-anchor": "middle", "class": "end-label" }, svg);
-              dl.textContent = fmtVal(p.v, y, lang);
+              dl.textContent = text;
               break;
             }
           }
@@ -582,9 +597,16 @@
     ends.forEach(function (e) {
       if (!e.force && e.x < M.left + plotW - 2) return; // ends before the right edge: the tooltip carries it
       for (var i = 0; i < placed.length; i++) if (Math.abs(placed[i] - e.y) < 13) return;
+      var lx = e.x + (e.bar ? 4 : 8);
+      // The last bar's value yields to a dot's value it would cover, and is not repeated when the dot on the same bar
+      // already shows it: the tooltip and the table still have it.
+      if (e.bar && !e.total && dotLabels.some(function (b) {
+        return (lx < b.x + 18 && lx + 34 > b.x - 18 && Math.abs(b.y - (e.y + 4)) < 12) ||
+          (Math.abs(b.x - e.cx) < 0.5 && b.text === fmtVal(e.v, y, lang));
+      })) return;
       placed.push(e.y);
       if (!e.bar) el("circle", { cx: e.x, cy: e.y, r: 4, "class": "dot-mark fill-" + e.slot }, svg);
-      var tl = el("text", { x: e.x + (e.bar ? 4 : 8), y: e.y + 4, "class": "end-label" + (e.total ? " total-label" : "") }, svg);
+      var tl = el("text", { x: lx, y: e.y + 4, "class": "end-label" + (e.total ? " total-label" : "") }, svg);
       tl.textContent = fmtVal(e.v, y, lang);
     });
 

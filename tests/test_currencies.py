@@ -62,3 +62,39 @@ def test_chart_refuses_a_fifth_color():
     lines = [(str(i), pd.Series([1.0, 2.0], index=pd.to_datetime(["2026-01-01", "2026-02-01"])), i) for i in range(1, 6)]
     with pytest.raises(ValueError, match="color slot 5"):
         chart(F(ES), "chart-test", "Prueba", lines, since="2026-01-01")
+
+
+def test_chart_opens_on_two_years_and_keeps_the_earlier_ones(tmp_path):
+    write_all(tmp_path / "series", MOVES)
+    section = currencies_section(Data(tmp_path / "series"), F(ES))
+    spec = section.panels[0].charts[0].spec
+    first = (pd.Timestamp("1970-01-01") + pd.Timedelta(days=spec["series"][0]["t"][0])).strftime("%Y-%m-%d")
+    assert first == "2024-06-03"  # the range bar reaches back to the first day the four currencies share
+    assert spec["view"] == "2024-12-22" and spec["range"] is True  # the view opens two years back, on the base day's eve
+    base = section.panels[0].charts[0].title
+    assert "23 dic 2024 = 100" in base
+
+
+def test_drop_spikes_leaves_out_evident_errors_and_keeps_real_moves():
+    from chilometro.site.currencies import drop_spikes
+
+    days = pd.bdate_range("2000-08-01", periods=60)
+    s = pd.Series([2200.0 + i for i in range(60)], index=days)  # synthetic: a calm, crawling currency
+    s.iloc[30] = 22.1  # a misplaced decimal, as the database has for the Colombian peso on September 15, 2000
+    s.iloc[40] = s.iloc[39] * 1.13  # one day 13% away and back, far beyond the usual daily move
+    clean, dropped = drop_spikes(s)
+    assert dropped == [days[30], days[40]] and len(clean) == 58
+    devalued = pd.Series([3.4] * 30 + [5.0] * 30, index=days)  # synthetic: a devaluation that stays
+    assert drop_spikes(devalued)[1] == []
+    swings = pd.Series([5.0, 5.3, 4.9, 5.5, 5.0, 5.7, 5.2, 6.0, 5.4, 5.9] * 6, index=days)  # synthetic: a crisis's swings
+    assert drop_spikes(swings)[1] == []
+
+
+def test_the_note_names_the_quotes_left_out(tmp_path):
+    days = pd.bdate_range("2024-06-03", "2026-12-22")
+    write_all(tmp_path / "series", MOVES)
+    cop = quotes(*MOVES["fx_cop"], days)
+    cop[days[100]] = cop[days[100]] / 100  # synthetic: a misplaced decimal
+    write_series("fx_cop", cop, tmp_path / "series")
+    note = currencies_section(Data(tmp_path / "series"), F(ES)).panels[0].footnote
+    assert "Se omiten cotizaciones aisladas" in note and f"peso colombiano, {F(ES).day(days[100])}" in note

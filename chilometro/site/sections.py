@@ -263,8 +263,15 @@ def activity_page(d: Data, f: F) -> Page:
           f"In {f.period(q_when, 'QUARTERLY')}, seasonally adjusted GDP changed {f.pct(q_v, signed=True)} at an annualized rate "
           f"(non-mining: {f.pct(nm_v, signed=True)}) and {f.pct(y_v, signed=True)} over 12 months."),
         [gdp_chart],
-        t("Barras: variación trimestral desestacionalizada, anualizada. Línea: serie original frente al mismo trimestre del año anterior.",
-          "Bars: seasonally adjusted quarterly change, annualized. Line: original series against the same quarter a year earlier."),
+
+        t("Barras: variación trimestral anualizada. Compara el trimestre con el anterior, sin efectos estacionales, "
+          "llevada a ritmo de un año (0,5% en un trimestre es cerca de 2% anualizado). Muestra la velocidad actual, pero "
+          "salta más. Línea: variación en 12 meses. Compara el trimestre con el mismo de un año antes: resume el último año, "
+          "es más estable y tarda más en mostrar un cambio de rumbo.",
+          "Bars: quarterly change at an annual rate. It compares the quarter with the one before, without seasonal swings, "
+          "scaled to a full year (0.5% in a quarter is about 2% annualized). It shows the current speed, but jumps more. "
+          "Line: 12-month change. It compares the quarter with the same one a year earlier: it sums up the past year, is "
+          "steadier and takes longer to show a turn."),
     )]))
 
     # Consumption and retail

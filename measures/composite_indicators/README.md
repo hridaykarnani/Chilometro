@@ -11,7 +11,12 @@ Activity (11 series): non-mining IMACEC (12-month change, and seasonally adjuste
 sales (IVDCM, 28 days against the same 28 days 52 weeks earlier, deflated by CPI goods), business confidence excluding
 mining (IMCE), consumer confidence (IPEC), internet job ads (12-month change), the unemployment rate's 12-month change
 (inverted), employment, power generation and IMACON construction (12-month changes), and capital goods imports (3 months
-against a year earlier).
+against a year earlier, in current dollars: the BDE has no monthly volume of them).
+
+Checked on December 27, 2026, input by input: every
+level series is a level and every 12-month change is one, retail sales are deflated once (the Banco Central's IVDCM is
+nominal), wages enter the inflation side in nominal terms on purpose, and only capital goods imports stay in dollars.
+Real retail sales start in 2019, so their scale is set mostly by 2020–2022 and their score moves less than the others.
 
 Inflation (9 series): CPI, CPI excluding volatile items and its services and goods (12-month changes), the CPI
 excluding volatile items' seasonally adjusted 3-month annualized pace (STL, as in `../cpi_momentum`), expected

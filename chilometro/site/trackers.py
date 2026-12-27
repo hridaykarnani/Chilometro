@@ -37,6 +37,37 @@ def annualized(level: pd.Series) -> pd.Series:
     return ((level / level.shift(1)) ** 4 - 1) * 100
 
 
+def imacec_yoy(d: Data) -> pd.Series | None:
+    """Each quarter's 12-month change from the original IMACEC's quarterly average, the basis of the Banco Central's
+    12-month GDP figures: published quarters match official GDP exactly, since the IMACEC is reconciled with the quarterly
+    accounts. In the last quarter, a month not yet published is the same month a year earlier grown at the latest month's
+    12-month change, a carry-over of the change as the annualized tracker carries the seasonally adjusted level."""
+    m = d("imacec")
+    if m is None or len(m.dropna()) < 27:
+        return None
+    m = m.dropna().copy()
+    m.index = m.index.to_period("M").to_timestamp()
+    m = m[~m.index.duplicated(keep="last")].sort_index()
+    last_month = m.index[-1]
+    year_ago = m.get(last_month - pd.DateOffset(years=1))
+    if year_ago is None or not year_ago > 0:
+        return None
+    growth = float(m.iloc[-1]) / float(year_ago)
+    q0 = quarter_start(last_month)
+    month = last_month + pd.DateOffset(months=1)
+    while month < q0 + pd.DateOffset(months=3):
+        before = m.get(month - pd.DateOffset(years=1))
+        if before is None:
+            return None
+        m[month] = float(before) * growth
+        month += pd.DateOffset(months=1)
+    m = m.sort_index()
+    groups = m.index.map(quarter_start)
+    sizes = m.groupby(groups).size()
+    quarters = m.groupby(groups).mean()[sizes == 3].asfreq("QS-JAN")
+    return ((quarters / quarters.shift(4) - 1) * 100).dropna()
+
+
 def gdp_tracker(d: Data) -> dict | None:
     """The tracker for the quarter the latest IMACEC belongs to, and the record for past quarters."""
     quarters, facts = imacec_quarters(d)
@@ -49,6 +80,16 @@ def gdp_tracker(d: Data) -> dict | None:
     out = dict(facts)
     out["qoq_annualized"] = float(qoq.get(q0, float("nan")))
     out["yoy"] = float(yoy.get(q0, float("nan")))
+    original = imacec_yoy(d)
+    if original is not None and q0 in original.index:
+        out["imacec_yoy"] = original
+        out["yoy"] = float(original[q0])  # the 12-month change on the original series, as the Banco Central reports it
+    gdp_q = d("gdp_q")
+    if gdp_q is not None and len(gdp_q.dropna()) > 4:
+        g = gdp_q.dropna().copy()
+        g.index = g.index.map(quarter_start)
+        g = g[~g.index.duplicated(keep="last")].sort_index().asfreq("QS-JAN")
+        out["official_yoy"] = ((g / g.shift(4) - 1) * 100).dropna()
     if gdp is not None:
         g = gdp.copy()
         g.index = g.index.map(quarter_start)

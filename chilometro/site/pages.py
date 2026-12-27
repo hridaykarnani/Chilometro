@@ -307,8 +307,8 @@ def strings(f: F, as_of: datetime | None, now: datetime) -> dict:
                              "Monetary Fund, Cboe, FRED and Coinbase. The transformations are Chilómetro's."),
         "footer_more": f.t("Para más información, revisar", "For more information, see"),
         "methods": f.t("Métodos", "Methods"),
-        "footer_claude": f.t("Claude, el modelo de IA de Anthropic, construye y mantiene este sitio con poca supervisión humana.",
-                             "Claude, Anthropic's AI model, builds and maintains this site with little human supervision."),
+        "footer_claude": f.t("Modelos de IA construyen y mantienen este sitio con poca supervisión humana.",
+                             "AI models build and maintain this site with little human supervision."),
         "code": f.t("Código", "Code"),
         "footer_mail": f.t("Recibe Datos de la semana por correo los sábados:", "Get This week's data by email on Saturdays:"),
         "footer_mail_link": f.t("suscríbete", "subscribe"),
@@ -1301,13 +1301,19 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "months, the Banco Central's target."),
         ]),
         Topic("seguimiento", t("Seguimiento del PIB", "GDP tracker"), [
-            t("El Imacec desestacionalizado del Banco Central es la mejor guía mensual del PIB. Su promedio trimestral, con los "
-              "meses aún no publicados fijados en el último nivel conocido (un arrastre, no un pronóstico), da la variación del "
-              "trimestre anualizada y en 12 meses. La página compara esa cifra con el PIB oficial de los trimestres ya "
-              "publicados.",
-              "The Banco Central's seasonally adjusted IMACEC is the best monthly guide to GDP. Its quarterly average, with "
-              "the months not yet published held at the latest level (a carry-over, not a forecast), gives the quarter's change "
-              "at an annual rate and over 12 months. The page compares that number with official GDP for quarters already out."),
+            t("El Imacec del Banco Central es la mejor guía mensual del PIB. La variación anualizada usa el Imacec "
+              "desestacionalizado: su promedio del trimestre, con los meses aún no publicados fijados en el último nivel "
+              "conocido (un arrastre, no un pronóstico), frente al del trimestre anterior, llevado a ritmo de un año. La "
+              "variación en 12 meses usa el Imacec original, como las cifras del Banco Central: los meses aún no publicados "
+              "repiten la variación en 12 meses del último mes conocido, y el promedio del trimestre se compara con el del "
+              "mismo trimestre un año antes. En los trimestres ya publicados esa variación coincide con la del PIB oficial. La "
+              "página compara ambas cifras con el PIB oficial.",
+              "The Banco Central's IMACEC is the best monthly guide to GDP. The annualized change uses the seasonally adjusted "
+              "IMACEC: its average for the quarter, with the months not yet published held at the latest level (a carry-over, "
+              "not a forecast), against the previous quarter's, taken to a yearly pace. The 12-month change uses the original "
+              "IMACEC, as the Banco Central's figures do: the months not yet published repeat the latest month's 12-month "
+              "change, and the quarter's average is compared with the same quarter a year earlier. For quarters already out "
+              "that change matches official GDP's. The page compares both numbers with official GDP."),
             t("Por sector: las contribuciones al crecimiento en 12 meses del Imacec que publica el Banco Central (minería, "
               "industria, resto de bienes, comercio, servicios e impuestos), que suman la variación total.",
               "By sector: the Banco Central's contributions to the IMACEC's 12-month growth (mining, manufacturing, other goods, "
@@ -1740,10 +1746,10 @@ def about_page(f: F) -> MethodsPage:
         Topic("quien", t("Quién lo hace", "Who makes it"), [
             t(Markup("Es un proyecto de {}, estudiante de doctorado en Economía en {}.").format(author, harvard),
               Markup("It is a project by {}, a PhD student in Economics at {}.").format(author, harvard)),
-            t("Claude, el modelo de IA de Anthropic, escribe el código, revisa los datos y redacta los textos con poca "
-              "supervisión humana. Los errores pueden ocurrir: ante cualquier duda, se debe consultar la fuente oficial.",
-              "Claude, Anthropic's AI model, writes the code, checks the data and drafts the text with little human "
-              "supervision. Mistakes can happen: when in doubt, check the official source."),
+            t("Modelos de IA escriben el código, revisan los datos y redactan los textos con poca supervisión humana. Los "
+              "errores pueden ocurrir: ante cualquier duda, se debe consultar la fuente oficial.",
+              "AI models write the code, check the data and draft the text with little human supervision. Mistakes can "
+              "happen: when in doubt, check the official source."),
         ]),
         Topic("codigo", t("Código y datos", "Code and data"), [
             t(Markup("El código es abierto: {}. Todas las series que usa el sitio, salvo los cierres del IPSA y otros datos "

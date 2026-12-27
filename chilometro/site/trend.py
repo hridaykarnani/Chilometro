@@ -76,6 +76,20 @@ def real_wage_index(d: Data) -> pd.Series | None:
     return (both.iloc[:, 0] / both.iloc[:, 1] * 100).rolling(12).mean().dropna()
 
 
+def real_wage_growth(d: Data) -> tuple[pd.Timestamp | None, float]:
+    """The latest 12-month change of INE's wage index over the CPI, unsmoothed, %."""
+    wages, cpi = d("wages_ir"), d("cpi_index")
+    if wages is None or cpi is None:
+        return None, float("nan")
+    both = pd.concat([wages, cpi], axis=1, join="inner", sort=True).dropna()
+    real = both.iloc[:, 0] / both.iloc[:, 1]
+    when = real.index[-1]
+    before = real.get(when - pd.DateOffset(years=1))
+    if before is None or not before > 0:
+        return None, float("nan")
+    return when, (float(real.iloc[-1]) / float(before) - 1) * 100
+
+
 def per_hour(d: Data) -> pd.Series | None:
     from chilometro.site.productivity import productivity
 
@@ -172,6 +186,24 @@ def trend_section(d: Data, f: F) -> Section | None:
         join_es = ", ".join(bits_es[:-1]) + " y " + bits_es[-1] if len(bits_es) > 1 else bits_es[0]
         join_en = ", ".join(bits_en[:-1]) + " and " + bits_en[-1] if len(bits_en) > 1 else bits_en[0]
         reading += t(" " + join_es[0].upper() + join_es[1:] + ".", " " + join_en[0].upper() + join_en[1:] + ".")
+    wages = by.get("real_wages")
+    w_when, w_growth = real_wage_growth(d)
+    if wages is not None and wages.gap < 0 and w_when is not None and w_growth > wages.growth:
+
+        # can be below trend after growing so much, December 27, 2026).
+        path = (wages.actual / wages.trend.reindex(wages.actual.index) - 1).dropna() * 100
+        path = path[path.index > END["MONTHLY"]]
+        if len(path) and path.min() < wages.gap - 0.5:
+            low_when, low = path.idxmin(), float(path.min())
+            after_es, after_en = (", tras la inflación de 2022", ", after the inflation of 2022") \
+                if low_when.year in (2022, 2023) else ("", "")
+            reading += t(f" Las remuneraciones reales crecieron {f.pct(w_growth)} en los 12 meses a "
+                         f"{f.period(w_when, 'MONTHLY')}, más que su tendencia ({f.pct(wages.growth)} al año), así que "
+                         f"recuperan terreno: la distancia llegó a {f.pct(abs(low))} en {f.period(low_when, 'MONTHLY')}"
+                         f"{after_es}.",
+                         f" Real wages grew {f.pct(w_growth)} in the 12 months to {f.period(w_when, 'MONTHLY')}, faster "
+                         f"than their trend ({f.pct(wages.growth)} a year), so they are making up ground: the gap reached "
+                         f"{f.pct(abs(low))} in {f.period(low_when, 'MONTHLY')}{after_en}.")
     if "cpi_index" in by:
         g = by["cpi_index"]
         es, en = where(g, own=True)

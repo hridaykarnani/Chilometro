@@ -151,8 +151,10 @@ ACTIVITY = [
     Component("construction_yoy", "Actividad de la construcción (Imacon), variación en 12 meses",
               "Construction activity (IMACON), 12-month change", "%", 1, lambda d: yoy(d("imacon")),
               es_in="la construcción", en_in="construction"),
-    Component("capital_imports", "Importaciones de bienes de capital, 3 meses frente a un año antes",
-              "Capital goods imports, 3 months against a year earlier", "%", 1, lambda d: sum3_yoy(d("imports_capital")),
+    # In current dollars: the BDE has no monthly volume of capital goods imports, only their CIF value.
+    Component("capital_imports", "Importaciones de bienes de capital en dólares, 3 meses frente a un año antes",
+              "Capital goods imports in dollars, 3 months against a year earlier", "%", 1,
+              lambda d: sum3_yoy(d("imports_capital")),
               es_in="las importaciones de bienes de capital", en_in="capital goods imports"),
 ]
 
