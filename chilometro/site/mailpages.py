@@ -116,10 +116,10 @@ def issues(f: F, emails_root: Path, kind: str = "semana") -> list[Issue]:
 def privacy(f: F) -> list[str]:
     t = f.t
     return [
-        t("Guardamos tu dirección, el idioma, los correos que elegiste y las fechas en que te suscribiste y confirmaste. "
-          "Los datos están en Amazon Web Services, en Estados Unidos, y solo se usan para enviarte estos correos.",
-          "We keep your address, your language, the emails you chose and the dates you subscribed and confirmed. The "
-          "data are stored with Amazon Web Services, in the United States, and used only to send you these emails."),
+        t("Guardamos tu dirección, el idioma seleccionado, los eventos que elegiste y las fechas en que te suscribiste y "
+          "confirmaste. Los datos están protegidos en AWS, y solo se usan para enviarte estos correos.",
+          "We keep your address, your chosen language, the emails you chose and the dates you subscribed and confirmed. "
+          "The data are protected on AWS and used only to send you these emails."),
         t("No los compartimos ni los vendemos, y no medimos si abres los correos o haces clic en sus enlaces.",
           "We do not share or sell them, and we do not track whether you open the emails or click their links."),
         t("Cada correo trae enlaces para darte de baja con un clic, cambiar tus preferencias o borrar tus datos. También "
@@ -180,7 +180,7 @@ def subscribe_page(f: F, settings: Settings, lists: dict, emails_root: Path, gro
         "error": t("No pudimos registrar la suscripción. Inténtalo de nuevo en unos minutos.",
                    "We could not record the subscription. Please try again in a few minutes."),
     }
-    return MailPage("subscribe", t("Correo", "Email"), intro, settings.api, live, choices(f, lists), labels, messages,
+    return MailPage("subscribe", t("Suscríbete", "Subscribe"), intro, settings.api, live, choices(f, lists), labels, messages,
                     issues(f, emails_root), privacy(f), entries=entries(f, lists, groups or {}))
 
 
@@ -262,7 +262,7 @@ def mail_pages(settings: Settings | None = None, lists: dict | None = None, grou
     groups = groups if groups is not None else load_groups()
     from chilometro.mail.archive import EMAILS
 
-    pages = [("correo", lambda f: subscribe_page(f, settings, lists, EMAILS, groups), "Correo | Chilómetro",
+    pages = [("correo", lambda f: subscribe_page(f, settings, lists, EMAILS, groups), "Suscríbete | Chilómetro",
               "Los correos de Chilómetro: suscripción y números anteriores de Datos de la semana.",
               not (settings.api and settings.signup))]
     if settings.api:
