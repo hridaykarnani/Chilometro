@@ -12,10 +12,12 @@ from chilometro.mail.weekly import (
     GREEN,
     MANAGE,
     RED,
+    SPECS,
     UNSUBSCRIBE_ALL,
     UNSUBSCRIBE_LIST,
     Market,
     _move,
+    _with_year,
     build_weekly,
     chart_url,
     latest_issue,
@@ -24,7 +26,7 @@ from chilometro.mail.weekly import (
     week_bounds,
 )
 from chilometro.site.data import Data
-from chilometro.site.fmt import EN, ES, F
+from chilometro.site.fmt import DASH, EN, ES, F
 from chilometro.tidy import write_meta, write_series
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,7 +114,8 @@ def test_the_weekly_holds_the_weeks_release_with_the_figure_before(tmp_path):
     assert ppi.meta == "INE, jueves 24 dic, 9:00"
     # November: 120 against 122 a year earlier (−1,6%), after October's 133 against 121 (+9,9%).
     assert ppi.value[0] == "−1,6% a/a" and ppi.before[0] == "+9,9% a/a"
-    assert ppi.survey == "Sin encuesta" and not ppi.has_survey
+    assert ppi.survey == DASH and not ppi.has_survey and not w.any_survey
+    assert ppi.before_period == "octubre"
     assert ppi.url.endswith("inflacion/#es-chart-ppi")
     assert w.subject == "Datos de la semana: precios de productor"
     assert [c.title for c in w.coming] == ["Empleo Nacional, período septiembre – noviembre 2026"]
@@ -153,7 +156,22 @@ def test_a_policy_meeting_shows_the_rate_it_set(tmp_path):
     w = build_weekly(d, "es", "2026-12-19")
     rpm = w.releases[0]
     assert rpm.value == ["TPM 4,75%", "+25 pb"] and rpm.before == ["TPM 4,50%"]
-    assert rpm.survey == "EOF del 10 dic: 4,50%" and rpm.has_survey
+    assert rpm.survey == "EOF del 10 dic: 4,50%" and rpm.has_survey and w.any_survey
+    assert rpm.before_period == "desde el 1 dic 2025"  # the rate before took effect on the series' first day
+    assert ">Encuesta</th>" in render(w).html
+
+
+def test_the_figure_before_names_its_period_with_the_year_when_it_changes():
+    es, en = F(ES), F(EN)
+    dec, jan = pd.Timestamp("2025-12-01"), pd.Timestamp("2026-01-01")
+    assert _with_year(es, "diciembre", dec, jan) == "diciembre de 2025"
+    assert _with_year(es, "24 al 31 dic", dec, jan) == "24 al 31 dic 2025"
+    assert _with_year(es, "cuarto trimestre", dec, jan) == "cuarto trimestre de 2025"
+    assert _with_year(en, "December", dec, jan) == "December 2025"
+    assert _with_year(en, "Dec 24 to 31", dec, jan) == "Dec 24 to 31, 2025"
+    assert _with_year(en, "fourth quarter", dec, jan) == "fourth quarter of 2025"
+    assert _with_year(es, "noviembre", pd.Timestamp("2026-11-01"), pd.Timestamp("2026-12-01")) == "noviembre"
+    assert len(SPECS) == len({s.pattern for s in SPECS})
 
 
 def test_the_guard_refuses_what_the_site_refuses():
@@ -178,6 +196,11 @@ def test_the_email_keeps_the_readers_links_and_the_web_copy_does_not(tmp_path):
     assert guard.problems(visible_text(mail.html), w.strings()) == []
     assert guard.problems(mail.text, w.strings()) == []
     assert "<style>" not in visible_text(mail.html) and "Datos de la semana" in visible_text(mail.html)
+    # Links are not underlined, the survey column shows only when a release has a survey (none here), and a line
+    # says the titles and figures open their charts.
+    assert "dotted" not in mail.html and ">Encuesta</th>" not in mail.html
+    assert "Cada título y cada cifra abren su gráfico en Chilómetro." in w.releases_note
+    assert "Antes (octubre): " in mail.text
 
 
 def test_an_issue_is_kept_and_its_web_copy_published(tmp_path):

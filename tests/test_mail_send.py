@@ -101,7 +101,10 @@ def test_test_mode_sends_to_testers_with_each_readers_links_and_headers(tmp_path
     assert "/correo/preferencias/?lang=en#t=" in english.get_body(("plain",)).get_content()
     assert ses.sent[0]["ConfigurationSetName"] == "chilometro"
     assert {"Name": "issue", "Value": ISSUE} in ses.sent[0]["EmailTags"]
-    assert store.get(f"{1:016d}")["sent_semana"] == ISSUE and "sent_semana" not in store.get(f"{3:016d}")
+    # A test is a preview: it marks no one, so it can be sent again after a rebuild and the real send still counts.
+    assert "sent_semana" not in store.get(f"{1:016d}") and "sent_semana" not in store.get(f"{3:016d}")
+    again, _ = go(folder, "test", store, ses)
+    assert again.sent == 2 and again.skipped == 0
 
 
 def test_test_mode_needs_a_tester(tmp_path):

@@ -1,10 +1,11 @@
 """The weekly email, "Datos de la semana", sent on Saturday mornings.
 
 It holds the week's releases that update the site (from the release calendar, Saturday to Friday), each with its
-figure, the figure before (the previous observation of the same series as the data show it today) and the Banco
-Central's survey median where a survey asks about it; up to two of the site's charts, picked by how much the week's
-figures surprised (against the survey, or against the series' own history of changes); the week in markets for Chile
-and the world, each row with its change over the calendar week and over the year; and next week's releases.
+figure, the figure before (the previous period's observation of the same series as the data show it today, with that
+period named) and the Banco Central's survey median where a survey asks about it; up to two of the site's charts,
+picked by how much the week's figures surprised (against the survey, or against the series' own history of changes);
+the week in markets for Chile and the world, each row with its change over the calendar week and over the year; one
+or two studies on Chile (chilometro.mail.research, approved by hand); and next week's releases.
 
 Every number is computed here from the site's data and formatted through F, so the Spanish and English emails carry
 the same figures. The text describes what the numbers did and never forecasts the Banco Central's decisions
@@ -20,6 +21,7 @@ import pandas as pd
 
 from chilometro import metrics
 from chilometro.calendar import _fold
+from chilometro.mail import research as studies
 from chilometro.dollar import market_days
 from chilometro.releases import updates_site
 from chilometro.site.brand import NAME as SITE_NAME
@@ -50,7 +52,7 @@ class Release:
     meta: str  # "INE, jueves 24 dic, 9:00"
     value: list[str]  # the figure: a headline line and detail lines
     before: list[str]  # the same lines for the previous observation
-    survey: str  # the survey median, or "Sin encuesta"
+    survey: str  # the survey median, or a dash
     url: str  # the figure's chart on the site
     has_survey: bool = False
     score: float = 0.0  # how unusual the figure was (surprise or change in standard deviations)
@@ -60,6 +62,7 @@ class Release:
     page: str = ""
     reading: str = ""  # a sentence on the figure for the chart picks
     short: str = ""  # the short name for the subject line
+    before_period: str = ""  # the period the figure before is for: "octubre", "1 al 7 dic", "desde el 17 jun"
 
 
 @dataclass
@@ -128,13 +131,23 @@ class Weekly:
     site_url: str
     labels: dict[str, str] = field(default_factory=dict)
     footer: list[str] = field(default_factory=list)
+    research: list[studies.Research] = field(default_factory=list)
+    research_note: str = ""
+
+    @property
+    def any_survey(self) -> bool:
+        """Whether any of the week's releases has a survey median: the email shows the survey column only then."""
+        return any(r.has_survey for r in self.releases)
 
     def strings(self) -> list[str]:
-        """Every text the email can show, for the guard's number check."""
+        """Every text the email can show that the code wrote from the data, for the guard's number check. The
+        research picks give their kicker and their declared figures, not their headlines and summaries, whose numbers
+        must be declared (chilometro.mail.research)."""
         out = [self.subject, self.preheader, self.kicker, self.dateline, self.also, self.releases_note,
-               self.markets_note, self.coming_note, *self.lede, *self.labels.values(), *self.footer]
+               self.markets_note, self.coming_note, self.research_note, *self.lede, *self.labels.values(),
+               *self.footer]
         for r in self.releases:
-            out += [r.title, r.meta, r.survey, r.reading, *r.value, *r.before]
+            out += [r.title, r.meta, r.survey, r.reading, r.before_period, *r.value, *r.before]
         for p in self.picks:
             out += [p.title, p.reading, p.alt]
         for g in self.chile + self.world:
@@ -143,6 +156,8 @@ class Weekly:
                 out += [row.label, row.dated, row.value, row.week.text, row.year.text]
         for c in self.coming:
             out += [c.day, c.time, c.title, c.source, c.before, c.survey]
+        for p in self.research:
+            out += p.strings()
         return [s for s in out if s]
 
 
@@ -618,6 +633,27 @@ def _period_text(spec: Spec, f: F, when, d: Data) -> str:
     return spec.period(f, when)
 
 
+def _with_year(f: F, text: str, when, ref) -> str:
+    """``text`` with ``when``'s year when it is not ``ref``'s: 'diciembre de 2025', '24 al 31 dic 2025',
+    'December 2025', 'Dec 24 to 31, 2025', 'fourth quarter of 2025'."""
+    when, ref = pd.Timestamp(when), pd.Timestamp(ref)
+    if when.year == ref.year or str(when.year) in text or not text:
+        return text
+    last = text.split()[-1]
+    if f.es:
+        return f"{text} {when.year}" if last in f.lang.months else f"{text} de {when.year}"
+    if last[-1:].isdigit():
+        return f"{text}, {when.year}"
+    return f"{text} of {when.year}" if last == "quarter" else f"{text} {when.year}"
+
+
+def _before_period(spec: Spec, f: F, prev, now, d: Data) -> str:
+    """The period of the figure before, which the email names under it: 'octubre', 'julio a septiembre',
+    'segundo trimestre', '1 al 7 dic'."""
+    text = quarter_words(f, prev) if spec.key == "gdp_r13" else _period_text(spec, f, prev, d)
+    return _with_year(f, text, prev, now)
+
+
 def _released(d: Data, spec: Spec, when) -> pd.Timestamp | None:
     day, _how = d.releases.lookup(spec.key, pd.Timestamp(when), d.freq(spec.key) or "MONTHLY")
     return pd.Timestamp(day) if day is not None else None
@@ -641,9 +677,11 @@ def _rpm_row(d: Data, f: F, entry, spec: Spec) -> Release | None:
         return None
     level = float(after.iloc[0])
     moved = (level - before) * 100
+    upto = tpm[tpm.index <= day]
+    since = upto[upto.diff().fillna(1) != 0].index[-1]  # the day the rate before took effect
     eof = _s(d("eof_tpm"))
     rounds = eof[(eof.index <= day) & (eof.index >= day - pd.Timedelta(days=21))] if eof is not None else None
-    survey, score, has_survey = f.t("Sin encuesta", "No survey"), 0.0, False
+    survey, score, has_survey = DASH, 0.0, False
     if rounds is not None and not rounds.empty:
         has_survey = True
         expected = float(rounds.iloc[-1])
@@ -653,8 +691,8 @@ def _rpm_row(d: Data, f: F, entry, spec: Spec) -> Release | None:
     return Release(title=f"{f.t(*spec.name)}, {short(f, day)}", meta=_meta(f, entry),
                    value=[f"TPM {f.pct(level, 2)}", f.bp(moved)], before=[f"TPM {f.pct(before, 2)}"], survey=survey,
                    url=chart_url(f, spec.page, spec.chart), score=score, has_survey=has_survey,
-                   order=SPECS.index(spec), chart=spec.chart,
-                   page=spec.page, short=f.t(*spec.short))
+                   order=SPECS.index(spec), chart=spec.chart, page=spec.page, short=f.t(*spec.short),
+                   before_period=f.t(f"desde el {f.short_day(since)}", f"since {f.short_day(since)}"))
 
 
 def release_rows(d: Data, f: F, start: pd.Timestamp, end: pd.Timestamp) -> tuple[list[Release], list[str]]:
@@ -698,6 +736,7 @@ def release_rows(d: Data, f: F, start: pd.Timestamp, end: pd.Timestamp) -> tuple
             before = _regional_before(d, f, prev, when) if prev is not None else []
         else:
             before = [x for x in spec.lines(d, f, prev) if x and x not in lines] if prev is not None else []
+        before_period = _before_period(spec, f, prev, when, d) if prev is not None and before else ""
         survey = spec.survey(d, f, when) if spec.survey else ""
         score = None
         if spec.surprises is not None:
@@ -707,9 +746,9 @@ def release_rows(d: Data, f: F, start: pd.Timestamp, end: pd.Timestamp) -> tuple
         meta = _meta(f, entry)
         rows.append(Release(
             title=f"{f.t(*spec.name)}, {_period_text(spec, f, when, d)}", meta=meta, value=lines, before=before,
-            survey=survey or f.t("Sin encuesta", "No survey"), url=chart_url(f, spec.page, spec.chart), score=score,
-            has_survey=bool(survey), order=SPECS.index(spec), main=spec.main and spec.picture, chart=spec.chart,
-            page=spec.page, short=f.t(*spec.short)))
+            survey=survey or DASH, url=chart_url(f, spec.page, spec.chart), score=score, has_survey=bool(survey),
+            order=SPECS.index(spec), main=spec.main and spec.picture, chart=spec.chart, page=spec.page,
+            short=f.t(*spec.short), before_period=before_period))
     rows.sort(key=lambda r: r.order)
     return rows, missing
 
@@ -861,7 +900,7 @@ def market_groups(d: Data, f: F, groups, end: pd.Timestamp, week_ref: pd.Timesta
 
 def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Timestamp) -> str:
     t = f.t
-    parts = []
+    parts = [t("Cada fila abre su gráfico en Chilómetro.", "Each row opens its chart on Chilómetro.")]
     if last_day is not None:
         parts.append(t(f"Último dato al cierre del {f.long_day(last_day, year=False)}, salvo la fecha entre paréntesis, "
                        f"que es la del mercado.",
@@ -1020,8 +1059,9 @@ def _subject(f: F, releases: list[Release]) -> str:
     return f"{f.t(*NAME)}: {joined}"
 
 
-def build_weekly(d: Data, lang: str, issue) -> Weekly:
-    """The weekly email for the Saturday ``issue``, in ``lang`` ("es" or "en")."""
+def build_weekly(d: Data, lang: str, issue, research_path=None) -> Weekly:
+    """The weekly email for the Saturday ``issue``, in ``lang`` ("es" or "en"), with the research picks approved for it
+    in ``research_path`` (registry/research_picks.csv by default)."""
     from chilometro.site import front
 
     b = week_bounds(issue)
@@ -1041,11 +1081,16 @@ def build_weekly(d: Data, lang: str, issue) -> Weekly:
         listed = sorted(set(missing), key=missing.index)
         also = t("También se publicó: ", "Also released: ") + ", ".join(listed) + "."
     regional = any(r.chart == "chart-gdp-regions" for r in releases)
-    releases_note = t("Antes: el dato anterior de la misma serie, como se publica hoy.",
-                      "Before: the previous figure of the same series, as published today.")
+    releases_note = t("Antes: la cifra de la misma serie en el período anterior, que se indica junto a ella, con las "
+                      "revisiones que tenga a la fecha.",
+                      "Before: the same series' figure for the previous period, named next to it, with any revisions to "
+                      "date.")
     if regional:
-        releases_note += t(" Para el PIB regional real, el trimestre anterior de las mismas regiones.",
-                           " For real regional GDP, the previous quarter of the same regions.")
+        releases_note += t(" Para el PIB regional real, las mismas regiones en el trimestre anterior.",
+                           " For real regional GDP, the same regions in the previous quarter.")
+    releases_note += t(" Cada título y cada cifra abren su gráfico en Chilómetro.",
+                       " Each title and figure opens its chart on Chilómetro.")
+    research = studies.for_issue(f, b["issue"], chart_url, research_path or studies.PICKS)
     coming = coming_rows(d, f, b["next_start"], b["next_end"])
     web = WEB + b["issue"].strftime("%Y-%m-%d") + ("/" if f.es else "/en/")
     dateline = f.long_day(b["issue"])
@@ -1063,6 +1108,8 @@ def build_weekly(d: Data, lang: str, issue) -> Weekly:
         "markets": t("Mercados en la semana", "Markets this week"), "chile": "Chile", "world": t("Mundo", "World"),
         "col_last": t("Último", "Last"), "col_week": t("Semana", "Week"), "col_year": t("En el año", "Year"),
         "coming": t("Próxima semana", "Next week"),
+        "research": t("Investigación sobre Chile", "Research on Chile"),
+        "dash": DASH,
         "none_coming": t("No hay publicaciones que actualicen Chilómetro la próxima semana.",
                          "No releases update Chilómetro next week."),
         "none_released": t("Esta semana no hubo publicaciones que actualicen Chilómetro.",
@@ -1099,7 +1146,12 @@ def build_weekly(d: Data, lang: str, issue) -> Weekly:
                                 "pregunta por la cifra.",
                                 "Santiago time. Survey: the median of the Banco Central's latest survey that asks "
                                 "about the figure."),
-                  web_url=web, site_url=SITE + ("?lang=en" if not f.es else ""), labels=labels, footer=footer)
+                  web_url=web, site_url=SITE + ("?lang=en" if not f.es else ""), labels=labels, footer=footer,
+                  research=research,
+                  research_note=t("Elegida y resumida con IA a partir del documento. El resumen cuenta lo que "
+                                  "encontraron los autores, no es una opinión de Chilómetro.",
+                                  "Chosen and summarized with AI from the document. The summary reports what the "
+                                  "authors found and is not Chilómetro's view.") if research else "")
 
 
 def latest_issue(today) -> pd.Timestamp:

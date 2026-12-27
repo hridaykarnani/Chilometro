@@ -6,12 +6,14 @@ builds the message with the List-Unsubscribe headers of RFC 2369 and RFC 8058, a
 the account allows. Modes:
 
 - ``dry`` sends nothing and counts who would get it;
-- ``test`` sends only to readers marked as testers;
+- ``test`` sends only to readers marked as testers,
+  every time it runs, and marks nothing: it is a preview, so a rebuilt issue can be tested again and the real send
+  still reaches the testers;
 - ``all`` sends to every confirmed reader of the list, only when registry/mail.json says ``sending``, the issue's
   checks passed, it is not older than ``MAX_AGE_DAYS`` and it has not gone out before.
 
-A reader who already got the issue (``sent_<list>`` in the table) is skipped, so a run that stops halfway can start
-again. Addresses never reach the logs: GitHub's public log shows counts only.
+In the other modes a reader who already got the issue (``sent_<list>`` in the table) is skipped, so a run that stops
+halfway can start again. Addresses never reach the logs: GitHub's public log shows counts only.
 """
 
 from __future__ import annotations
@@ -154,7 +156,8 @@ def send_issue(folder: Path, mode: str, store, ses, settings: Settings, *, today
         if not readers:
             raise SendRefused("No tester on the list: subscribe with the test address and confirm it first.")
     result = Result(mode, list_key, issue, readers=len(readers))
-    todo = [r for r in readers if force or str(r.get(f"sent_{list_key}") or "") != issue]
+    preview = mode == "test"  # a test goes out every time and marks no one
+    todo = readers if preview else [r for r in readers if force or str(r.get(f"sent_{list_key}") or "") != issue]
     result.skipped = len(readers) - len(todo)
     if mode == "dry" or not todo:
         result.by_lang = _by_lang(todo)
@@ -173,7 +176,8 @@ def send_issue(folder: Path, mode: str, store, ses, settings: Settings, *, today
             try:
                 ses.send_email(Content={"Raw": {"Data": data}}, ConfigurationSetName=settings.configuration_set,
                                EmailTags=[{"Name": "list", "Value": list_key}, {"Name": "issue", "Value": issue}])
-                store.mark_sent(reader["id"], list_key, issue)
+                if not preview:
+                    store.mark_sent(reader["id"], list_key, issue)
                 result.sent += 1
                 result.by_lang[lang] = result.by_lang.get(lang, 0) + 1
                 break

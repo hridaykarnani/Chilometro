@@ -20,7 +20,7 @@
 {{ r.meta }}
 {{ w.labels.col_value }}: {{ r.value | join(", ") }}
 {% if r.before %}
-{{ w.labels.col_before }}: {{ r.before | join(", ") }}
+{{ w.labels.col_before }}{% if r.before_period %} ({{ r.before_period }}){% endif %}: {{ r.before | join(", ") }}
 {% endif %}
 {% if r.has_survey %}
 {{ w.labels.col_survey }}: {{ r.survey }}
@@ -64,6 +64,23 @@
 {% endfor %}
 
 {{ w.markets_note }}
+{% endif %}
+{% if w.research %}
+
+{{ w.labels.research }}
+{{ "=" * (w.labels.research | length) }}
+{% for p in w.research %}
+
+{{ p.kicker }}
+{{ p.title }}
+{{ p.summary }}
+{{ p.link }}: {{ p.url }}
+{% if p.site_url %}
+{{ p.site_label }}: {{ p.site_url }}
+{% endif %}
+{% endfor %}
+
+{{ w.research_note }}
 {% endif %}
 
 {{ w.labels.coming }}
