@@ -73,7 +73,8 @@ To update the stack after the template changes, run `git -C Chilometro pull` in 
 ## After the stack exists
 
 1. `registry/mail.json` gets the `ForClaude` values (`region`, `api`, `role`, `domain`, `from`, `reply_to`). The
-   `mail-api` workflow then deploys the reader API's code and checks that `<api>health` answers.
+   `mail-api` workflow then deploys the reader API's code, checks that `<api>health` answers and that the function
+   sends as `from` says, and gives SES's limits in a notice (sandbox or production access).
 2. The site builds `correo/confirmar/`, `correo/preferencias/` and `correo/baja/`, and the sign-up form on `correo/`
    (hidden until `signup` is true, reachable with `?prueba=1`).
 3. While SES is in its sandbox, only verified addresses get email: the test address can sign up, confirm and receive

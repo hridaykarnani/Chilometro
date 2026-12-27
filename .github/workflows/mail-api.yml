@@ -3,7 +3,8 @@ name: mail-api
 # Deploys the reader API's code (chilometro/mail/readers.py with registry/mail_lists.csv and the site's address from
 # chilometro/site/fmt.py, packaged by scripts/package_mail_api.py) to the Lambda function the AWS template made
 # (aws/chilometro-mail.yaml), with the role in registry/mail.json assumed through GitHub's OIDC token: no AWS keys are
-# stored. Then checks that the API answers. Runs when that code or the site's address changes on main, and by hand.
+# stored. Then checks that the API answers and sends as registry/mail.json's "from" says, and prints SES's limits
+# (sandbox or production access). Runs when that code or the site's address changes on main, and by hand.
 # Until registry/mail.json names the role, it only says so.
 
 on:
@@ -76,3 +77,30 @@ jobs:
           answer="$(curl -fsS "${API}health")"
           echo "$answer"
           echo "::notice title=Reader API::Deployed. The API answers: $answer"
+
+      # The stack was deployed from a terminal that printed "Chilómetro" as "Chil?metro": the sender the function
+      # holds must be registry/mail.json's, accent included. SES's limits say whether the account left the sandbox.
+      - name: The sender and SES's limits
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          FUNCTION: ${{ steps.cfg.outputs.function }}
+        run: |
+          aws lambda get-function-configuration --function-name "$FUNCTION" \
+            --query "Environment.Variables.FROM_ADDRESS" --output json > from.json
+          aws sesv2 get-account --output json > account.json || echo "{}" > account.json
+          python - <<'EOF'
+          import json, sys
+          stored = json.load(open("from.json", encoding="utf-8"))
+          wanted = json.load(open("registry/mail.json", encoding="utf-8"))["from"]
+          account = json.load(open("account.json", encoding="utf-8"))
+          if account:
+              quota = account.get("SendQuota", {})
+              mode = "production access" if account.get("ProductionAccessEnabled") else "sandbox"
+              state = "on" if account.get("SendingEnabled") else "off"
+              print(f"::notice title=SES::{mode}, {quota.get('Max24HourSend', 0):.0f} emails a day, "
+                    f"{quota.get('MaxSendRate', 0):g} a second, sending {state}")
+          if stored != wanted:
+              print(f"::error title=Sender::The API sends as {ascii(stored)}, registry/mail.json says {ascii(wanted)}")
+              sys.exit(1)
+          print(f"The API sends as {ascii(stored)}, as registry/mail.json says")
+          EOF
