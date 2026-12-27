@@ -24,4 +24,4 @@ expectations and 3.7% with core. The balanced rule gives 2.5% and 2.6%. The TPM 
   statsmodels' filter, and the two agree to about 1e-8.
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/policy_rules/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/mercados/
+- On the site: https://chilometro.cl/mercados/

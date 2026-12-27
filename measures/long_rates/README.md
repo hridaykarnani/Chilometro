@@ -27,4 +27,4 @@ monthly averages over the days both the peso yield and the Treasury yield have a
 - `build.py` rebuilds the latest values from the committed data with plain pandas.
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/long_rates/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/mercados/
+- On the site: https://chilometro.cl/mercados/

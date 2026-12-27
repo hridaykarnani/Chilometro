@@ -44,7 +44,7 @@ git clone --depth 1 https://github.com/hridaykarnani/Chilometro.git
 aws cloudformation deploy --region us-east-2 --stack-name chilometro-mail \
   --template-file Chilometro/aws/chilometro-mail.yaml --capabilities CAPABILITY_NAMED_IAM \
   --parameter-overrides Domain=chilometro.cl TestAddress=hridaykarnani@gmail.com \
-    "SiteOrigins=https://hridaykarnani.github.io,https://chilometro.cl,https://www.chilometro.cl"
+    "SiteOrigins=https://chilometro.cl,https://www.chilometro.cl,https://hridaykarnani.github.io"
 aws cloudformation describe-stacks --region us-east-2 --stack-name chilometro-mail \
   --query "Stacks[0].Outputs[].[OutputKey,OutputValue]" --output text
 ```

@@ -73,7 +73,7 @@ def test_once_sign_up_opens_the_page_is_public_and_the_footer_invites(tmp_path, 
     page = (out / "correo" / "index.html").read_text()
     assert "hidden data-test" not in page and "noindex" not in page
     assert "Elige qué correos de Chilómetro quieres recibir" in page and "Qué datos guardamos" in page
-    assert "https://hridaykarnani.github.io/Chilometro/correo/" in (out / "sitemap.xml").read_text()
+    assert "https://chilometro.cl/correo/" in (out / "sitemap.xml").read_text()
     home = (out / "index.html").read_text()
     assert '<a href="correo/">suscríbete</a>' in home and '<a href="correo/?lang=en">subscribe</a>' in home
     assert '<a href="../correo/">suscríbete</a>' in (out / "inflacion" / "index.html").read_text()

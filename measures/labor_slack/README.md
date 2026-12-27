@@ -11,4 +11,4 @@ Positive always means a tighter market.
 - `build.py` rebuilds the measure from the committed data with pandas and statsmodels (shared readers in `../_common.py`).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/labor_slack/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/empleo/
+- On the site: https://chilometro.cl/empleo/

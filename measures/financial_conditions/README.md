@@ -36,4 +36,4 @@ changes over their full months in common.
 - `build.py` rebuilds the index from the committed data with plain pandas and numpy.
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/financial_conditions/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/mercados/
+- On the site: https://chilometro.cl/mercados/

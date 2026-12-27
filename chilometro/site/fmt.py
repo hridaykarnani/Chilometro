@@ -9,8 +9,9 @@ import pandas as pd
 
 from chilometro import metrics
 
-# The published site (GitHub Pages). Canonical links, the sitemap and the calendar file point here.
-SITE = "https://hridaykarnani.github.io/Chilometro/"
+# The published site: GitHub Pages at its own domain since December 27, 2026 (the github.io address redirects here).
+# Canonical links, the sitemap, robots.txt, the calendar file, the emails' links and the reader API's links point here.
+SITE = "https://chilometro.cl/"
 
 DASH = "–"
 MINUS = "−"

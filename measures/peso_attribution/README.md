@@ -37,4 +37,4 @@ years before it (no look-ahead).
 - `build.py` rebuilds the latest split from the committed data with plain pandas and numpy.
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/peso_attribution/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/internacional/
+- On the site: https://chilometro.cl/internacional/

@@ -16,4 +16,4 @@ moves months within the year leaves it nearly unchanged (within 0.1 point).
 - `build.py` rebuilds the measure from the committed data (pandas, numpy and statsmodels' STL).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/cpi_momentum/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/inflacion/
+- On the site: https://chilometro.cl/inflacion/

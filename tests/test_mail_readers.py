@@ -16,7 +16,7 @@ LISTS = {"semana": {"key": "semana", "status": "active", "name_es": "Datos de la
          "cierre": {"key": "cierre", "status": "active", "name_es": "Cierre del día", "name_en": "The close",
                     "when_es": "x", "when_en": "y", "about_es": "x", "about_en": "y"}}
 CONFIG = Config(table="t", sender="Chilómetro <datos@chilometro.example.org>", reply_to="me@example.com", config_set="chilometro",
-                site="https://hridaykarnani.github.io/Chilometro/", tester="tester@example.com", daily_cap=300)
+                site="https://chilometro.cl/", tester="tester@example.com", daily_cap=300)
 
 
 class FakeMailer:
@@ -100,14 +100,14 @@ def test_sign_up_by_form_sends_a_confirmation_and_redirects_back():
     r = call(store, mailer, event("/subscribe", {"email": "Ana@Example.com", "lang": "es", "lists": ["semana"],
                                                  "sitio": ""}, form=True))
     assert r["statusCode"] == 303
-    assert r["headers"]["location"] == "https://hridaykarnani.github.io/Chilometro/correo/?estado=revisa"
+    assert r["headers"]["location"] == "https://chilometro.cl/correo/?estado=revisa"
     (reader,) = store.items.values()
     assert reader["email"] == "ana@example.com" and reader["status"] == "pending" and reader["lists"] == ["semana"]
     assert reader["consent"] == readers.CONSENT and reader["expires"] == int(T0) + 7 * 86400
     (mail,) = mailer.sent
     assert mail["to"] == "ana@example.com" and mail["subject"] == "Confirma tu suscripción a Chilómetro"
     assert "Datos de la semana" in mail["text"] and ";" not in mail["text"]
-    assert f"https://hridaykarnani.github.io/Chilometro/correo/confirmar/#t={reader['id']}.{reader['token']}" in mail["text"]
+    assert f"https://chilometro.cl/correo/confirmar/#t={reader['id']}.{reader['token']}" in mail["text"]
     assert "Confirmar la suscripción" in mail["html"]
     # In English, the confirmation and the redirect are in English too.
     r = call(store, mailer, event("/subscribe", {"email": "bo@example.com", "lang": "en", "lists": "semana"}, form=True))
@@ -230,12 +230,12 @@ def test_bounces_and_complaints_take_addresses_off_the_lists():
 
 def test_links_put_the_token_after_the_hash():
     reader = {"id": "A" * 16, "token": "b" * 32, "lang": "en"}
-    got = links("https://hridaykarnani.github.io/Chilometro/", "https://abc.lambda-url.us-east-1.on.aws/", reader, "semana")
+    got = links("https://chilometro.cl/", "https://abc.lambda-url.us-east-1.on.aws/", reader, "semana")
     t = f"{'A' * 16}.{'b' * 32}"
     assert got == {
-        "unsubscribe_list_url": f"https://hridaykarnani.github.io/Chilometro/correo/baja/?lang=en#t={t}&l=semana",
-        "unsubscribe_all_url": f"https://hridaykarnani.github.io/Chilometro/correo/baja/?lang=en#t={t}&todo=1",
-        "manage_url": f"https://hridaykarnani.github.io/Chilometro/correo/preferencias/?lang=en#t={t}",
+        "unsubscribe_list_url": f"https://chilometro.cl/correo/baja/?lang=en#t={t}&l=semana",
+        "unsubscribe_all_url": f"https://chilometro.cl/correo/baja/?lang=en#t={t}&todo=1",
+        "manage_url": f"https://chilometro.cl/correo/preferencias/?lang=en#t={t}",
         "one_click": f"https://abc.lambda-url.us-east-1.on.aws/u/{t}?list=semana",
     }
 
@@ -266,7 +266,7 @@ def test_the_forms_emails_have_no_semicolons(kind, lang):
     from chilometro.mail.render import visible_text
 
     subject, text, page = readers.form_email(kind, lang, "https://x.example.org/#t=1", "Datos de la semana",
-                                             "https://hridaykarnani.github.io/Chilometro/")
+                                             "https://chilometro.cl/")
     assert ";" not in subject + text + visible_text(page)
 
 

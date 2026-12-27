@@ -18,4 +18,4 @@ bodies. Their 12-month changes are the ones INE's employment bulletin reports.
 - `build.py` rebuilds the measure from the committed data with plain pandas (shared readers in `../_common.py`).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/employment_dispersion/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/empleo/
+- On the site: https://chilometro.cl/empleo/

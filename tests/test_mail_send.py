@@ -42,7 +42,7 @@ def issue(tmp_path, **meta):
         (folder / f"mail-{lang}.html").write_text(HTML, encoding="utf-8")
         (folder / f"mail-{lang}.txt").write_text(TEXT, encoding="utf-8")
     base = {"kind": "semana", "issue": ISSUE, "subject": {"es": "Datos de la semana: IPC", "en": "This week's data: CPI"},
-            "web": {"es": f"https://hridaykarnani.github.io/Chilometro/correo/semana/{ISSUE}/"}, "checks": {"es": [], "en": []},
+            "web": {"es": f"https://chilometro.cl/correo/semana/{ISSUE}/"}, "checks": {"es": [], "en": []},
             "sent": False}
     (folder / "meta.json").write_text(json.dumps(base | meta), encoding="utf-8")
     return folder
@@ -94,7 +94,7 @@ def test_test_mode_sends_to_testers_with_each_readers_links_and_headers(tmp_path
     assert first["Message-ID"].endswith("@chilometro.example.org>")
     text = first.get_body(("plain",)).get_content()
     page = first.get_body(("html",)).get_content()
-    assert f"https://hridaykarnani.github.io/Chilometro/correo/baja/#t={t1}&l=semana" in text and "{{" not in text
+    assert f"https://chilometro.cl/correo/baja/#t={t1}&l=semana" in text and "{{" not in text
     assert f"correo/baja/#t={t1}&amp;l=semana" in page and "{{" not in page
     english = msgs[1]
     assert english["Subject"] == "This week's data: CPI"

@@ -28,4 +28,4 @@ higher rate than expected and 5 with a lower one.
 - `build.py` rebuilds the values with plain pandas and numpy (the weights by hand, not pandas' `ewm`).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/surprise_index/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/mercados/
+- On the site: https://chilometro.cl/mercados/

@@ -12,4 +12,4 @@
 - `build.py` rebuilds the values from the committed data with pandas and statsmodels (shared readers in `../_common.py`).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/recession_paths/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/actividad/
+- On the site: https://chilometro.cl/actividad/

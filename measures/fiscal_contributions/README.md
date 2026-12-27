@@ -12,4 +12,4 @@ operations reports (Cuadro 7, 2023/2022).
 - `build.py` rebuilds the measure from the committed data with plain pandas (shared readers in `../_common.py`).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/fiscal_contributions/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/fiscal/
+- On the site: https://chilometro.cl/fiscal/

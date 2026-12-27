@@ -23,7 +23,7 @@ The site shows a curated set: fifteen headline figures, the four questions, sect
    - Create a private repository named `chilometro-vintages`, with a README so it is not empty.
    - Create a fine-grained personal access token (Settings > Developer settings > Personal access tokens > Fine-grained tokens) with access to that repository only and Contents set to Read and write.
    - Save it in this repository as the secret `VINTAGES_TOKEN`. To use another name for the archive, set the repository variable `VINTAGES_REPO` to `owner/name`.
-3. **Pages.** Settings > Pages > Build and deployment > Source: GitHub Actions. The site appears at `https://<owner>.github.io/Chilometro/`.
+3. **Pages.** Settings > Pages > Build and deployment > Source: GitHub Actions. The site appears at `https://<owner>.github.io/Chilometro/`. Since December 27, 2026 it is served at its own domain, https://chilometro.cl/ (Settings > Pages > Custom domain, with Enforce HTTPS, and the records in `registry/dns.csv` at Cloudflare as DNS only), and the github.io address redirects there. `SITE` in `chilometro/site/fmt.py` names it for canonical links, the sitemap, robots.txt, the calendar file and the emails, and the `mail-api` workflow redeploys the reader API when that file changes.
 
 ## Running things by hand
 

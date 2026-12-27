@@ -2,7 +2,7 @@
 
 It follows activity, jobs, inflation, the Banco Central, markets, trade and capital flows, the public finances and how Chile compares with its neighbors, in Spanish and English.
 
-**Site:** https://hridaykarnani.github.io/Chilometro/
+**Site:** https://chilometro.cl/
 
 Chilómetro is a project by [Hriday Karnani](https://hridaykarnani.com), a PhD student in Economics at Harvard University.
 

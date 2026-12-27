@@ -29,4 +29,4 @@ left out: it sits at 3% nearly every month, so its median absolute deviation is 
 - `build.py` rebuilds the indicators from the committed data with plain pandas (shared readers in `../_common.py`).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/composite_indicators/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/actividad/ and /inflacion/, and the two-by-two on the front page.
+- On the site: https://chilometro.cl/actividad/ and /inflacion/, and the two-by-two on the front page.

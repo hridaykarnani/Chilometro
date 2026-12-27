@@ -49,12 +49,12 @@ Parameters:
       reader API marks it as a tester when it subscribes.
   SiteOrigins:
     Type: CommaDelimitedList
-    Default: https://hridaykarnani.github.io
+    Default: https://chilometro.cl,https://www.chilometro.cl,https://hridaykarnani.github.io
     Description: >-
-      The site's origins, separated by commas, the only ones allowed to call the reader API from a browser: the
-      github.io address and, once the site has a domain of its own, that domain with and without www (for example
-      https://hridaykarnani.github.io,https://chilometro.cl,https://www.chilometro.cl). The site's address itself comes
-      with the API's code (scripts/package_mail_api.py), so moving the site needs no change here beyond its origin.
+      The site's origins, separated by commas, the only ones allowed to call the reader API from a browser: the site's
+      domain with and without www (chilometro.cl since December 27, 2026) and the github.io address, which now
+      redirects there. The site's address itself comes with the API's code (scripts/package_mail_api.py), so moving
+      the site needs no change here beyond its origin.
   GitHubRepository:
     Type: String
     Default: hridaykarnani/Chilometro

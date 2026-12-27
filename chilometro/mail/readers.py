@@ -41,7 +41,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote
 
 LANGS = ("es", "en")
-SITE = "https://hridaykarnani.github.io/Chilometro/"  # as in chilometro/site/fmt.py (tests/test_mail_send.py checks)
+SITE = "https://chilometro.cl/"  # as in chilometro/site/fmt.py (tests/test_mail_send.py checks)
 PENDING_DAYS = 7  # an unconfirmed sign-up is forgotten after a week (the table's time to live)
 COOLDOWN = 10 * 60  # seconds between two emails the form sends the same address
 PER_ADDRESS_DAILY = 3  # emails the form may send one address in a day

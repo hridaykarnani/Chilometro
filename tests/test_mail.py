@@ -90,9 +90,9 @@ def test_releases_match_the_calendar_by_name():
 
 
 def test_links_open_the_chart_in_the_emails_language():
-    assert chart_url(F(ES), "inflacion", "chart-ppi") == "https://hridaykarnani.github.io/Chilometro/inflacion/#es-chart-ppi"
+    assert chart_url(F(ES), "inflacion", "chart-ppi") == "https://chilometro.cl/inflacion/#es-chart-ppi"
     assert chart_url(F(EN), "inflacion", "chart-ppi") == \
-        "https://hridaykarnani.github.io/Chilometro/inflacion/?lang=en#en-chart-ppi"
+        "https://chilometro.cl/inflacion/?lang=en#en-chart-ppi"
 
 
 def test_colors_follow_the_price_and_turn_around_for_rates():

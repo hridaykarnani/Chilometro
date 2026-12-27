@@ -1993,15 +1993,22 @@ def build(
     for slug, page_for, title, description, hidden in mail_pages(mail_settings):
         write(slug, "correo.html.j2", versions(slug, lambda code, f, page_for=page_for: page_for(f)), title, description,
               js=mail_js, noindex=hidden)
-    # A sitemap for search engines. A project site cannot serve robots.txt (it would have to sit at the
-    # root of hridaykarnani.github.io), so the sitemap is submitted directly when wanted.
+    # A sitemap for search engines, named by robots.txt: the site sits at its domain's root since December 27, 2026,
+    # where a robots.txt is read (a project site under hridaykarnani.github.io/Chilometro/ could not serve one).
     (out / "sitemap.xml").write_text(sitemap(written, (as_of or now).date()), encoding="utf-8")
+    (out / "robots.txt").write_text(robots(), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     # The issued emails' web copies and charts (chilometro.mail.archive): correo/<kind>/<date>/.
     from chilometro.mail.archive import EMAILS, publish
 
     publish(EMAILS, out)
     return home
+
+
+def robots() -> str:
+    """Every page may be crawled. The email pages that act on a reader's link (confirmar, preferencias, baja) say
+    noindex themselves and are out of the sitemap."""
+    return f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n"
 
 
 def sitemap(urls: list[str], lastmod) -> str:

@@ -12,4 +12,4 @@ percent. The CMF estimate equals the monthly IPSA by construction, so it has no 
 - `build.py` rebuilds the measure with plain pandas (shared readers in `../_common.py`).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/ipsa_daily/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/mercados/
+- On the site: https://chilometro.cl/mercados/

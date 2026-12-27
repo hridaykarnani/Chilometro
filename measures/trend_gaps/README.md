@@ -14,4 +14,4 @@ social unrest of October 2019 and the pandemic.
 - `build.py` rebuilds the measure from the committed data with plain pandas and numpy (shared readers in `../_common.py`).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/trend_gaps/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/actividad/
+- On the site: https://chilometro.cl/actividad/

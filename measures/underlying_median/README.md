@@ -13,4 +13,4 @@ After Econvitals' "ecumenical" underlying inflation, which takes the median of m
 - `build.py` rebuilds the measure from the committed data (pandas, numpy and statsmodels' STL).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
 - Run it alone: `python measures/underlying_median/build.py`. Run every check: `python scripts/check_measures.py`.
-- On the site: https://hridaykarnani.github.io/Chilometro/inflacion/
+- On the site: https://chilometro.cl/inflacion/
