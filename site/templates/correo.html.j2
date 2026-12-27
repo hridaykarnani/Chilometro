@@ -1,12 +1,27 @@
 {% extends "base.html.j2" %}
 {#- The email pages (chilometro/site/mailpages.py): sign up, confirm, preferences and unsubscribe. site/static/correo.js
     calls the reader API and shows the message that fits. Every message is written here, in the page's language. #}
-{% macro choice_fields(p, checked) %}
+{#- The lists readers choose (registry/mail_lists.csv): a list alone, or a group's lists under its heading (the release
+    emails). "checked" ticks the lists marked so in the file (the sign-up form). The preferences page ticks the reader's
+    own lists from the API. A list not sent yet says so ("soon"). #}
+{% macro soon_mark(p) %} <span class="mail-soon">{{ p.labels.soon }}</span>{% endmacro %}
+{% macro choice_fields(p, checked, a) %}
 <fieldset class="mail-choices">
   <legend>{{ p.labels.lists_legend }}</legend>
-  {% for c in p.choices %}
-  <label class="mail-choice"><input type="checkbox" name="lists" value="{{ c.key }}"{% if checked %} checked{% endif %}>
-    <span class="mail-choice-text"><span class="mail-choice-name">{{ c.name }}</span> <span class="mail-when">{{ c.when }}</span><span class="mail-about">{{ c.about }}</span></span></label>
+  {% for e in p.entries %}
+  {% if e.kind == "group" %}
+  <div class="mail-group" role="group" aria-labelledby="{{ a }}mg-{{ e.key }}">
+    <p class="mail-group-head" id="{{ a }}mg-{{ e.key }}"><span class="mail-choice-name">{{ e.name }}</span>{% if e.soon %}{{ soon_mark(p) }}{% endif %} <span class="mail-when">{{ e.when }}</span></p>
+    {% if e.about %}<p class="mail-about">{{ e.about }}</p>{% endif %}
+    <div class="mail-group-items">
+      {% for c in e.items %}<label class="mail-subchoice"><input type="checkbox" name="lists" value="{{ c.key }}"{% if checked and c.checked %} checked{% endif %}> <span>{{ c.label }} <span class="mail-when">{{ c.when }}</span>{% if c.soon and not e.soon %}{{ soon_mark(p) }}{% endif %}</span></label>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <label class="mail-choice"><input type="checkbox" name="lists" value="{{ e.key }}"{% if checked and e.checked %} checked{% endif %}>
+    <span class="mail-choice-text"><span class="mail-choice-name">{{ e.name }}</span>{% if e.soon %}{{ soon_mark(p) }}{% endif %} <span class="mail-when">{{ e.when }}</span><span class="mail-about">{{ e.about }}</span></span></label>
+  {% endif %}
   {% endfor %}
 </fieldset>
 {% endmacro %}
@@ -44,7 +59,7 @@
     <p class="form-trap" aria-hidden="true"><label>{{ p.labels.trap }} <input type="text" name="sitio" tabindex="-1" autocomplete="off"></label></p>
     <p class="field"><label for="{{ a }}m-email">{{ p.labels.email }}</label>
       <input id="{{ a }}m-email" name="email" type="email" autocomplete="email" maxlength="254" required></p>
-    {{ choice_fields(p, true) }}
+    {{ choice_fields(p, true, a) }}
     {{ lang_fields(p, v.lang) }}
     <p class="form-actions"><button type="submit">{{ p.labels.submit }}</button></p>
     <p class="form-note">{{ p.labels.note }}</p>
@@ -71,7 +86,7 @@
   {{ messages(p) }}
   <form class="contact-form mail-form mail-step" data-step="form" hidden>
     <p class="mail-address">{{ p.labels.address }}: <strong data-field="email"></strong></p>
-    {{ choice_fields(p, false) }}
+    {{ choice_fields(p, false, a) }}
     {{ lang_fields(p, v.lang) }}
     <p class="form-actions"><button type="submit">{{ p.labels.save }}</button> <button type="button" class="mail-secondary" data-act="leave">{{ p.labels.leave }}</button></p>
     <div class="mail-erase">

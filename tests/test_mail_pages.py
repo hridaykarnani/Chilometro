@@ -32,7 +32,7 @@ def test_before_the_api_exists_only_the_archive_page_is_built(tmp_path, monkeypa
     monkeypatch.setattr(send, "SETTINGS", tmp_path / "missing.json")
     out = build(tmp_path, monkeypatch)
     page = (out / "correo" / "index.html").read_text()
-    assert "Pronto podrás recibir Datos de la semana" in page and "Soon you will be able to get" in page
+    assert "Pronto podrás suscribirte a los correos de Chilómetro" in page and "Soon you will be able to subscribe" in page
     assert 'class="contact-form mail-form"' not in page and '<meta name="robots" content="noindex">' in page
     assert not (out / "correo" / "confirmar").exists() and not (out / "correo" / "baja").exists()
     assert "correo/" not in (out / "sitemap.xml").read_text()
@@ -45,6 +45,14 @@ def test_with_the_api_the_form_waits_for_testers_until_sign_up_opens(tmp_path, m
     page = (out / "correo" / "index.html").read_text()
     assert f'action="{API}subscribe"' in page and "hidden data-test" in page
     assert page.count('name="sitio"') == 2 and page.count('name="lists" value="semana" checked') == 2
+    # The release emails and the close are offered before their first email, unticked and marked as coming soon.
+    for key in ("ipc", "imacec", "empleo", "pib", "rpm", "cierre"):
+        assert page.count(f'name="lists" value="{key}">') == 2 and f'value="{key}" checked' not in page
+    assert 'role="group" aria-labelledby="mg-publicaciones"' in page and 'aria-labelledby="en-mg-publicaciones"' in page
+    assert ">Al publicarse<" in page and ">On release<" in page and "Cierre de mercados" in page
+    assert page.count('class="mail-soon">Pronto<') == 2 and page.count('class="mail-soon">Coming soon<') == 2
+    prefs = (out / "correo" / "preferencias" / "index.html").read_text()
+    assert 'name="lists" value="ipc">' in prefs and " checked" not in prefs.split('class="mail-choices"')[1].split("</fieldset>")[0]
     for slug in ("confirmar", "preferencias", "baja"):
         token_page = (out / "correo" / slug / "index.html").read_text()
         assert '<meta name="robots" content="noindex">' in token_page and f'data-api="{API}"' in token_page
@@ -56,6 +64,7 @@ def test_with_the_api_the_form_waits_for_testers_until_sign_up_opens(tmp_path, m
     assert "correo" not in sitemap
     unsub = (out / "correo" / "baja" / "index.html").read_text()
     assert "¿Dejar de recibir Datos de la semana?" in unsub and "Stop getting This week&#39;s data?" in unsub
+    assert "¿Dejar de recibir Cierre de mercados?" in unsub and "¿Dejar de recibir Al publicarse: IPC?" in unsub
 
 
 def test_once_sign_up_opens_the_page_is_public_and_the_footer_invites(tmp_path, monkeypatch):
@@ -63,7 +72,7 @@ def test_once_sign_up_opens_the_page_is_public_and_the_footer_invites(tmp_path, 
     out = build(tmp_path, monkeypatch)
     page = (out / "correo" / "index.html").read_text()
     assert "hidden data-test" not in page and "noindex" not in page
-    assert "Datos de la semana llega los sábados" in page and "Qué datos guardamos" in page
+    assert "Elige qué correos de Chilómetro quieres recibir" in page and "Qué datos guardamos" in page
     assert "https://hridaykarnani.github.io/Chilometro/correo/" in (out / "sitemap.xml").read_text()
     home = (out / "index.html").read_text()
     assert '<a href="correo/">suscríbete</a>' in home and '<a href="correo/?lang=en">subscribe</a>' in home

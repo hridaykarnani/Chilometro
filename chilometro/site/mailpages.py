@@ -18,17 +18,39 @@ from pathlib import Path
 
 import pandas as pd
 
-from chilometro.mail.readers import load_lists
+from chilometro.mail.readers import load_groups, load_lists
 from chilometro.mail.send import Settings, load_settings
 from chilometro.site.fmt import F
 
 
 @dataclass
 class Choice:
+    """One list a reader can choose (registry/mail_lists.csv)."""
+
+    key: str
+    name: str  # the whole name, for sentences ("Al publicarse: IPC")
+    when: str
+    about: str
+    label: str = ""  # what its box says under a group's heading ("IPC")
+    soon: bool = False  # offered before its first email
+    checked: bool = False  # ticked on the sign-up form
+    kind: str = "list"
+
+
+@dataclass
+class Group:
+    """A heading that gathers lists on the form (the release emails, Al publicarse)."""
+
     key: str
     name: str
     when: str
     about: str
+    items: list[Choice]
+    kind: str = "group"
+
+    @property
+    def soon(self) -> bool:
+        return all(c.soon for c in self.items)
 
 
 @dataclass
@@ -50,11 +72,30 @@ class MailPage:
     messages: dict  # state -> text, shown by correo.js
     issues: list[Issue] = field(default_factory=list)
     privacy: list[str] = field(default_factory=list)
+    entries: list = field(default_factory=list)  # the form's choices in order, a Group holding its lists
 
 
 def choices(f: F, lists: dict) -> list[Choice]:
     lang = f.lang.code
-    return [Choice(k, r[f"name_{lang}"], r[f"when_{lang}"], r[f"about_{lang}"]) for k, r in lists.items()]
+    return [Choice(k, r[f"name_{lang}"], r.get(f"when_{lang}") or "", r.get(f"about_{lang}") or "",
+                   label=r.get(f"label_{lang}") or r[f"name_{lang}"], soon=r.get("status") == "soon",
+                   checked=(r.get("checked") or "").strip().lower() == "yes") for k, r in lists.items()]
+
+
+def entries(f: F, lists: dict, groups: dict) -> list:
+    """The form's choices in the file's order, the lists of a group under its heading, where its first list stands."""
+    lang, out, open_groups = f.lang.code, [], {}
+    for choice in choices(f, lists):
+        key = lists[choice.key].get("group") or ""
+        if key not in groups:
+            out.append(choice)
+            continue
+        if key not in open_groups:
+            g = groups[key]
+            open_groups[key] = Group(key, g[f"name_{lang}"], g.get(f"when_{lang}") or "", g.get(f"about_{lang}") or "", [])
+            out.append(open_groups[key])
+        open_groups[key].items.append(choice)
+    return out
 
 
 def issues(f: F, emails_root: Path, kind: str = "semana") -> list[Issue]:
@@ -94,6 +135,7 @@ def _common(f: F) -> dict:
         "lang_legend": t("Idioma de los correos", "Language of the emails"),
         "spanish": "Español", "english": "English",
         "lists_legend": t("Correos", "Emails"),
+        "soon": t("Pronto", "Coming soon"),
         "manage": t("Cambiar mis correos", "Change my emails"),
         "subscribe_again": t("Suscribirme de nuevo", "Subscribe again"),
         "privacy": t("Qué datos guardamos", "What we keep"),
@@ -104,24 +146,24 @@ def _common(f: F) -> dict:
     }
 
 
-def subscribe_page(f: F, settings: Settings, lists: dict, emails_root: Path) -> MailPage:
+def subscribe_page(f: F, settings: Settings, lists: dict, emails_root: Path, groups: dict | None = None) -> MailPage:
     t = f.t
     live = bool(settings.api and settings.signup)
-    intro = (t("Datos de la semana llega los sábados con las cifras que se publicaron, los mercados y lo que viene. Es "
-               "gratis y te puedes dar de baja cuando quieras.",
-               "This week's data arrives on Saturdays with the figures that came out, the markets and what comes next. "
-               "It is free and you can unsubscribe whenever you like.") if live else
-             t("Pronto podrás recibir Datos de la semana por correo, los sábados. Mientras tanto, aquí están los números "
-               "publicados.",
-               "Soon you will be able to get This week's data by email, on Saturdays. Meanwhile, here are the issues "
-               "published so far."))
+    intro = (t("Elige qué correos de Chilómetro quieres recibir. Son gratis, en español o en inglés, y puedes darte de "
+               "baja cuando quieras.",
+               "Choose which Chilómetro emails you want. They are free, in Spanish or English, and you can unsubscribe "
+               "whenever you like.") if live else
+             t("Pronto podrás suscribirte a los correos de Chilómetro. Mientras tanto, aquí están los números publicados "
+               "de Datos de la semana.",
+               "Soon you will be able to subscribe to Chilómetro's emails. Meanwhile, here are the issues of This "
+               "week's data published so far."))
     labels = _common(f) | {
         "email": t("Correo electrónico", "Email"),
         "submit": t("Suscribirme", "Subscribe"),
         "note": t("Te enviaremos un correo para confirmar la suscripción.",
                   "We will send you an email to confirm the subscription."),
         "trap": t("No completes este campo", "Leave this field empty"),
-        "issues": t("Números anteriores", "Past issues"),
+        "issues": t("Números anteriores de Datos de la semana", "Past issues of This week's data"),
         "none": t("Todavía no se ha publicado ningún número.", "No issue has been published yet."),
         "test": t("Formulario de prueba: mientras el envío no esté abierto, solo las direcciones verificadas reciben la "
                   "confirmación.",
@@ -139,7 +181,7 @@ def subscribe_page(f: F, settings: Settings, lists: dict, emails_root: Path) -> 
                    "We could not record the subscription. Please try again in a few minutes."),
     }
     return MailPage("subscribe", t("Correo", "Email"), intro, settings.api, live, choices(f, lists), labels, messages,
-                    issues(f, emails_root), privacy(f))
+                    issues(f, emails_root), privacy(f), entries=entries(f, lists, groups or {}))
 
 
 def confirm_page(f: F, settings: Settings, lists: dict) -> MailPage:
@@ -161,7 +203,7 @@ def confirm_page(f: F, settings: Settings, lists: dict) -> MailPage:
                     settings.api, bool(settings.signup), choices(f, lists), labels, messages)
 
 
-def prefs_page(f: F, settings: Settings, lists: dict) -> MailPage:
+def prefs_page(f: F, settings: Settings, lists: dict, groups: dict | None = None) -> MailPage:
     t = f.t
     labels = _common(f) | {
         "address": t("Dirección", "Address"),
@@ -187,7 +229,8 @@ def prefs_page(f: F, settings: Settings, lists: dict) -> MailPage:
     return MailPage("prefs", t("Tus correos", "Your emails"),
                     t("Elige qué correos de Chilómetro recibes y en qué idioma.",
                       "Choose which Chilómetro emails you get and in which language."),
-                    settings.api, bool(settings.signup), choices(f, lists), labels, messages, privacy=privacy(f))
+                    settings.api, bool(settings.signup), choices(f, lists), labels, messages, privacy=privacy(f),
+                    entries=entries(f, lists, groups or {}))
 
 
 def unsub_page(f: F, settings: Settings, lists: dict) -> MailPage:
@@ -212,20 +255,21 @@ def unsub_page(f: F, settings: Settings, lists: dict) -> MailPage:
                     settings.api, bool(settings.signup), choices(f, lists), labels, messages)
 
 
-def mail_pages(settings: Settings | None = None, lists: dict | None = None):
+def mail_pages(settings: Settings | None = None, lists: dict | None = None, groups: dict | None = None):
     """The pages to write: (slug, page builder taking an F, title, description, kept out of search engines)."""
     settings = settings or load_settings()
     lists = lists if lists is not None else load_lists()
+    groups = groups if groups is not None else load_groups()
     from chilometro.mail.archive import EMAILS
 
-    pages = [("correo", lambda f: subscribe_page(f, settings, lists, EMAILS), "Correo | Chilómetro",
-              "Datos de la semana, el correo de Chilómetro: suscripción y números anteriores.",
+    pages = [("correo", lambda f: subscribe_page(f, settings, lists, EMAILS, groups), "Correo | Chilómetro",
+              "Los correos de Chilómetro: suscripción y números anteriores de Datos de la semana.",
               not (settings.api and settings.signup))]
     if settings.api:
         pages += [
             ("correo/confirmar", lambda f: confirm_page(f, settings, lists), "Confirma tu suscripción | Chilómetro",
              "Confirmación de la suscripción a los correos de Chilómetro.", True),
-            ("correo/preferencias", lambda f: prefs_page(f, settings, lists), "Tus correos | Chilómetro",
+            ("correo/preferencias", lambda f: prefs_page(f, settings, lists, groups), "Tus correos | Chilómetro",
              "Preferencias de los correos de Chilómetro.", True),
             ("correo/baja", lambda f: unsub_page(f, settings, lists), "Darse de baja | Chilómetro",
              "Darse de baja de los correos de Chilómetro.", True),

@@ -89,16 +89,36 @@ def packaged_site(folder: Path | None = None) -> str:
     return site if site.startswith("https://") else ""
 
 
-def load_lists(path: str | Path | None = None, *, everything: bool = False) -> dict[str, dict]:
-    """The emails readers can choose (registry/mail_lists.csv), the active ones unless ``everything``, in the file's
-    order, keyed by their key."""
+OFFERED = ("active", "soon")  # a list's status: sent now, or offered on the form before its first email ("soon")
+
+
+def _list_rows(path: str | Path | None = None) -> list[dict]:
     candidates = [Path(path)] if path else [HERE / "mail_lists.csv", HERE.parents[1] / "registry" / "mail_lists.csv"]
     for candidate in candidates:
         if candidate.exists():
             with candidate.open(encoding="utf-8", newline="") as fh:
-                rows = list(csv.DictReader(fh))
-            return {r["key"]: r for r in rows if everything or r.get("status") == "active"}
-    return {}
+                return list(csv.DictReader(fh))
+    return []
+
+
+def load_lists(path: str | Path | None = None, *, everything: bool = False) -> dict[str, dict]:
+    """The emails readers can choose (registry/mail_lists.csv), in the file's order, keyed by their key: the ones
+    offered on the form (status active or soon) unless ``everything``. A list in a group (the release emails, Al
+    publicarse) carries its group's names as group_es and group_en. Group rows are headings, not lists."""
+    rows = _list_rows(path)
+    groups = {r["key"]: r for r in rows if r.get("status") == "group"}
+    lists = {}
+    for row in rows:
+        if row.get("status") == "group" or not (everything or row.get("status") in OFFERED):
+            continue
+        group = groups.get(row.get("group") or "")
+        lists[row["key"]] = row | ({"group_es": group["name_es"], "group_en": group["name_en"]} if group else {})
+    return lists
+
+
+def load_groups(path: str | Path | None = None) -> dict[str, dict]:
+    """The headings that gather lists on the form (status group), keyed by their key."""
+    return {r["key"]: r for r in _list_rows(path) if r.get("status") == "group"}
 
 
 def normalize(value) -> str | None:
@@ -109,12 +129,34 @@ def normalize(value) -> str | None:
     return email if len(email) <= 254 and EMAIL.match(email) else None
 
 
-def names(lists: dict[str, dict], keys, lang: str) -> str:
-    """The lists' names joined as a sentence: "A y B", "A, B and C"."""
-    items = [lists[k][f"name_{lang}"] for k in keys if k in lists]
+def joined(items: list[str], lang: str) -> str:
+    """Items as a sentence: "A y B", "A, B e IPC" (Spanish "e" before the sound of i), "A, B and C"."""
     if len(items) < 2:
         return "".join(items)
-    return ", ".join(items[:-1]) + (" y " if lang == "es" else " and ") + items[-1]
+    last = items[-1]
+    word = last.lower()
+    i_sound = (word.startswith("i") or word.startswith("hi")) and not word.startswith(("hia", "hie", "hio", "hiu"))
+    return ", ".join(items[:-1]) + (" and " if lang == "en" else " e " if i_sound else " y ") + last
+
+
+def names(lists: dict[str, dict], keys, lang: str) -> str:
+    """The chosen lists' names as a sentence, in the file's order, a group's lists under its name: "Datos de la semana
+    y Al publicarse (IPC e Imacec)", "This week's data and On release (CPI and Imacec)"."""
+    chosen = set(keys)
+    parts: list[tuple[str, list[str] | None]] = []
+    groups: dict[str, list[str]] = {}
+    for key, row in lists.items():
+        if key not in chosen:
+            continue
+        group = row.get(f"group_{lang}")
+        if not group:
+            parts.append((row[f"name_{lang}"], None))
+            continue
+        if group not in groups:
+            groups[group] = []
+            parts.append((group, groups[group]))
+        groups[group].append(row.get(f"label_{lang}") or row[f"name_{lang}"])
+    return joined([name if labels is None else f"{name} ({joined(labels, lang)})" for name, labels in parts], lang)
 
 
 # ---------------------------------------------------------------- links

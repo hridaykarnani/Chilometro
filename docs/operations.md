@@ -116,7 +116,9 @@ site/               templates (base, macros, index, section, calendar, methods, 
 registry/           core_series.csv (what we track), bde_catalog.csv (generated lookup table), calendar.csv,
                     fiscal_targets.csv (the fiscal decrees' targets), neutral_rate.csv (the Banco Central's neutral
                     TPM by IPoM revision, for the policy rules), mail.json (where the AWS side of the emails is,
-                    and the signup and sending switches), mail_lists.csv (the emails readers can choose)
+                    and the signup and sending switches), mail_lists.csv (the emails readers can choose: active
+                    lists are sent, soon ones are offered with a "Pronto" mark before their first email, group
+                    rows are headings such as Al publicarse, and checked ticks a list on the sign-up form)
 data/series/        tidy CSV per registry key plus _meta.csv (committed by the bde workflow)
 data/ine/           CPI by product and its trend measures, the microdata price changes, the ENE tables and labor
                     flows, and the source records

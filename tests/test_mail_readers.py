@@ -62,10 +62,37 @@ def test_normalize_and_lists():
     assert normalize("  Ana.Perez+lat@Example.COM ") == "ana.perez+lat@example.com"
     for bad in ("", "ana", "ana@", "@example.com", "ana@example", "a b@example.com", "ana@exa mple.com", None, 3):
         assert normalize(bad) is None
-    lists = load_lists()  # the repository's registry/mail_lists.csv
-    assert list(lists) == ["semana"] and lists["semana"]["name_es"] == "Datos de la semana"
     assert readers.names(LISTS, ["semana", "cierre"], "es") == "Datos de la semana y Cierre del día"
-    assert readers.names(LISTS, ["semana", "cierre"], "en") == "This week's data and The close"
+    assert readers.names(LISTS, ["cierre", "semana"], "en") == "This week's data and The close"  # the file's order
+
+
+def test_the_repositorys_lists_and_their_groups():
+    lists = load_lists()  # the repository's registry/mail_lists.csv: offered lists, the group row left out
+    assert list(lists) == ["semana", "ipc", "imacec", "empleo", "pib", "rpm", "cierre"]
+    assert lists["semana"]["status"] == "active" and lists["semana"]["checked"] == "yes"
+    assert {lists[k]["status"] for k in ("ipc", "imacec", "empleo", "pib", "rpm", "cierre")} == {"soon"}
+    assert lists["ipc"]["group_es"] == "Al publicarse" and "group_es" not in lists["cierre"]
+    assert list(readers.load_groups()) == ["publicaciones"]
+    for row in readers._list_rows():  # every text in both languages, none with a semicolon
+        for field in ("name", "label", "when", "about"):
+            assert bool(row[f"{field}_es"]) == bool(row[f"{field}_en"]), (row["key"], field)
+            assert ";" not in row[f"{field}_es"] + row[f"{field}_en"]
+    assert readers.names(lists, ["ipc", "semana", "imacec"], "es") == "Datos de la semana y Al publicarse (IPC e Imacec)"
+    assert readers.names(lists, ["ipc", "semana", "imacec"], "en") == "This week's data and On release (CPI and Imacec)"
+    assert readers.names(lists, ["cierre", "imacec", "ipc"], "es") == "Al publicarse (IPC e Imacec) y Cierre de mercados"
+    assert readers.names(lists, ["rpm"], "es") == "Al publicarse (Reunión de Política Monetaria)"
+    assert readers.joined(["A", "IPC"], "es") == "A e IPC" and readers.joined(["A", "hielo"], "es") == "A y hielo"
+
+
+def test_a_list_offered_before_its_first_email_can_be_chosen_but_not_a_group():
+    store, mailer, lists = MemoryStore(), FakeMailer(), load_lists()
+    ask = lambda chosen: handler(event("/subscribe", {"email": "ana@example.com", "lang": "es", "lists": chosen}),
+                                 None, store=store, mailer=mailer, config=CONFIG, lists=lists, now=T0)
+    assert body(ask(["publicaciones"])) == {"ok": False, "state": "elige"}  # a heading, not a list
+    assert body(ask(["ipc", "cierre", "semana"]))["ok"]
+    reader = store.by_email("ana@example.com")
+    assert reader["lists"] == ["ipc", "cierre", "semana"] and len(mailer.sent) == 1
+    assert "Datos de la semana, Al publicarse (IPC) y Cierre de mercados" in mailer.sent[0]["text"]
 
 
 def test_sign_up_by_form_sends_a_confirmation_and_redirects_back():

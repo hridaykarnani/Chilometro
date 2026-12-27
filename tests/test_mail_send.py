@@ -188,7 +188,8 @@ def test_the_package_runs_without_the_rest_of_the_code(tmp_path):
     run = subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, capture_output=True, text=True,
                          check=False)
     assert run.returncode == 0, run.stderr
-    assert '"statusCode": 200' in run.stdout and "['semana']" in run.stdout and "pkg" in run.stdout
+    offered = "['semana', 'ipc', 'imacec', 'empleo', 'pib', 'rpm', 'cierre']"  # the packaged lists, groups left out
+    assert '"statusCode": 200' in run.stdout and offered in run.stdout and "pkg" in run.stdout
     assert run.stdout.strip().endswith(FMT_SITE)
     # The Lambda runtime has the standard library and boto3 only: readers.py imports nothing else.
     import ast
