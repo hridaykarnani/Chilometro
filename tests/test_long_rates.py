@@ -72,8 +72,9 @@ def test_readings_in_both_languages(tmp_path):
     es, en = long_rates_section(d, F(ES)), long_rates_section(d, F(EN))
     assert es.panels[0].reading.startswith("El 21 dic 2026, la tasa en pesos a 10 años era ")
     assert "de compensación inflacionaria. En un año subió " in es.panels[0].reading
-    assert "superaba la del Tesoro de Estados Unidos" in es.panels[1].reading
-    assert en.panels[1].reading.startswith("The Chilean 10-year yield was ")
+    assert es.panels[1].reading.startswith("El 21 dic 2026, la tasa chilena a 10 años superaba la del Tesoro de Estados "
+                                           "Unidos")  # each panel names its day
+    assert en.panels[1].reading.startswith("On Dec 21, 2026, the Chilean 10-year yield was ")
     text = " ".join(p.reading + p.footnote for p in es.panels + en.panels)
     assert ";" not in text
     stack = es.panels[0].charts[0]

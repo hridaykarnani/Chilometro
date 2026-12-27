@@ -18,6 +18,10 @@ next runs. --rescore ARCHIVE scores every meeting again from the documents in a 
 data/vintages or of a clone of the private archive repository), with no request to the Banco Central: after a change to
 the dictionary, bump FORMAT, rescore and commit, and the pulls keep what it wrote (it records this FORMAT). Exit codes:
 0 updated or unchanged, 1 nothing could be read (the files are left as they were).
+
+A meeting's row is dated by its statement, which can differ from the documentation table: the table lists the meeting
+of December 19, 2023 on the 20th, the day its rate took effect. The state keeps the table's date as each meeting's key
+and records the statement's own date beside its link ("date") when the two differ (row_key).
 """
 
 from __future__ import annotations
@@ -38,6 +42,7 @@ import requests
 
 from chilometro.rpm import (
     DOCS_START,
+    OWN_DATE_DAYS,
     PAGES_START,
     Meeting,
     by_theme,
@@ -69,6 +74,11 @@ COLUMNS = ["date", "action", "change_bp", "level", "unanimous", "dissent_bp", "h
            "minutes_tone", "minutes_url", "options"]
 TERM_COLUMNS = ["date", "source", "word", "topic", "theme", "sign", "count"]
 QUOTE_COLUMNS = ["date", "source", "sign", "phrase"]
+
+
+def row_key(state: dict, key: str) -> str:
+    """The date a meeting's row has: its statement's own date when it differs from the table's (``key``)."""
+    return state.get("statements", {}).get(key, {}).get("date", key)
 
 
 def load_state() -> dict:
@@ -207,16 +217,17 @@ def main() -> int:
         done = state["statements"].get(key, {})
         try:
             failed_before = done.get("failed") and done.get("link") == m.statement and done.get("reader") == READER
-            if (key not in rows and not failed_before) or (key in rows and m.statement and done.get("link") != m.statement):
+            have = row_key(state, key) in rows
+            if (not have and not failed_before) or (have and m.statement and done.get("link") != m.statement):
                 statement, content, link = read_statement(m, store, session, args.pause)
                 if statement is not None:
                     keep_statement(key, statement, content, link, rows, terms, state)
                     read += 1
-                elif key not in rows:
+                elif not have:
                     print(f"{key}: no statement read ({link or 'no link'})")
                     state["statements"][key] = {"link": m.statement, "failed": today.strftime("%Y-%m-%d"),
                                                 "reader": READER}
-            if key not in rows or not m.minutes or state["minutes"].get(key, {}).get("link") == m.minutes:
+            if row_key(state, key) not in rows or not m.minutes or state["minutes"].get(key, {}).get("link") == m.minutes:
                 continue
             pdf = get(m.minutes, store, session, args.pause, timeout=120)
         except Blocked as exc:
@@ -266,7 +277,7 @@ def rescore(root: Path) -> int:
     missing = []
     for key in sorted(state.get("meetings", {})):
         link = state.get("statements", {}).get(key, {}).get("link")
-        if key not in rows or not link:
+        if row_key(state, key) not in rows or not link:
             continue
         if link not in files:
             missing.append(f"{key} statement")
@@ -278,10 +289,11 @@ def rescore(root: Path) -> int:
         if statement is None:
             missing.append(f"{key} statement unreadable")
             continue
-        statement.date = when
+        if abs((statement.date - when).days) > OWN_DATE_DAYS:
+            statement.date = when  # a page whose date is not this meeting's: keep the table's
         keep_statement(key, statement, content, link, new_rows, terms, state)
-        new_rows[key].update({k: None for k in ("minutes_hawkish", "minutes_dovish", "minutes_tone", "minutes_url",
-                                                 "options")})
+        new_rows[row_key(state, key)].update({k: None for k in ("minutes_hawkish", "minutes_dovish", "minutes_tone",
+                                                                 "minutes_url", "options")})
         minutes = state.get("minutes", {}).get(key, {})
         if minutes.get("link") and not minutes.get("unusable"):
             if minutes["link"] not in files:
@@ -315,16 +327,17 @@ def keep_minutes(key: str, m: Meeting, pdf, rows: dict, terms: dict, state: dict
         return 0
     found = matches(body)
     hawkish, dovish, score = tone(body)
-    row = rows[key]
+    day = row_key(state, key)
+    row = rows[day]
     dissent = row.get("dissent_bp")
     options = minutes_options(text, int(row["change_bp"]), None if dissent is None or pd.isna(dissent) else int(dissent))
-    rows[key].update({"minutes_hawkish": hawkish, "minutes_dovish": dovish, "minutes_tone": round(score, 4),
-                      "minutes_url": m.minutes, "options": " ".join(f"{o:+d}" if o else "0" for o in options)})
-    terms[(key, "minutes")] = counted(found)
-    terms[(key, "minutes", "phrases")] = quoted(body)
+    row.update({"minutes_hawkish": hawkish, "minutes_dovish": dovish, "minutes_tone": round(score, 4),
+                "minutes_url": m.minutes, "options": " ".join(f"{o:+d}" if o else "0" for o in options)})
+    terms[(day, "minutes")] = counted(found)
+    terms[(day, "minutes", "phrases")] = quoted(body)
     state["minutes"][key] = {"link": m.minutes, "sha256": digest, "sentences": len(body)}
-    print(f"{key} minutes: tone {score:+.2f} ({hawkish} hawkish, {dovish} dovish words, {len(body)} sentences), "
-          f"options {rows[key]['options']}")
+    print(f"{day} minutes: tone {score:+.2f} ({hawkish} hawkish, {dovish} dovish words, {len(body)} sentences), "
+          f"options {row['options']}")
     return 1
 
 
@@ -346,29 +359,39 @@ def read_statement(m: Meeting, store: VintageStore, session: requests.Session, p
             statement = parse_statement_text(pdf_text(got.content), link, m.date)
         else:
             statement = parse_statement(_decode(got.content), link)
-            if statement is not None and abs((statement.date - m.date).days) > 3:
+        if statement is not None and abs((statement.date - m.date).days) > OWN_DATE_DAYS:
+            if not is_pdf(got.content):
                 statement = None  # another meeting of the same month
+            else:
+                statement.date = m.date
         if statement is not None:
-            statement.date = m.date
-            return statement, got.content, link
+            return statement, got.content, link  # dated by the statement itself (row_key)
     return None, b"", links[0] if links else ""
 
 
 def keep_statement(key: str, statement, content: bytes, link: str, rows: dict, terms: dict, state: dict) -> None:
+    """Keep a statement's row under its own date (``key`` is the documentation table's date, the state's key)."""
     found = matches(statement.paragraphs)
     hawkish, dovish, score = tone(statement.paragraphs)
     themes = by_theme(found)
-    old = rows.get(key, {})
-    rows[key] = {"date": key, "action": statement.action, "change_bp": statement.change_bp, "level": statement.level,
+    day = statement.date.strftime("%Y-%m-%d")
+    old = rows.get(day) or rows.get(key) or {}
+    if day != key and key in rows:  # a row kept under the table's date before the statement's own date was used
+        rows.pop(key)
+        for k in [k for k in terms if k[0] == key]:
+            terms[(day, *k[1:])] = terms.pop(k)  # the minutes' words move with the row, the statement's are read again
+    rows[day] = {"date": day, "action": statement.action, "change_bp": statement.change_bp, "level": statement.level,
                  "unanimous": {True: "yes", False: "no", None: ""}[statement.unanimous],
                  "dissent_bp": statement.dissent_bp, "hawkish": hawkish, "dovish": dovish, "tone": round(score, 4),
                  **{f"tone_{t}": round(v, 4) for t, v in themes.items()}, "url": link,
                  **{k: old.get(k) for k in ("minutes_hawkish", "minutes_dovish", "minutes_tone", "minutes_url", "options")}}
-    terms[(key, "statement")] = counted(found)
-    terms[(key, "statement", "phrases")] = quoted(statement.paragraphs)
-    state["statements"][key] = {"link": link, "sha256": hashlib.sha256(content).hexdigest()}
-    print(f"{key}: {statement.action} {statement.change_bp:+d} bp to {statement.level}%, unanimous "
-          f"{statement.unanimous}, tone {score:+.2f} ({hawkish} hawkish, {dovish} dovish words)")
+    terms[(day, "statement")] = counted(found)
+    terms[(day, "statement", "phrases")] = quoted(statement.paragraphs)
+    state["statements"][key] = {"link": link, "sha256": hashlib.sha256(content).hexdigest(),
+                                **({"date": day} if day != key else {})}
+    print(f"{day}: {statement.action} {statement.change_bp:+d} bp to {statement.level}%, unanimous "
+          f"{statement.unanimous}, tone {score:+.2f} ({hawkish} hawkish, {dovish} dovish words)"
+          + (f" (the table lists it on {key})" if day != key else ""))
 
 
 def write(rows: dict, terms: dict, state: dict) -> None:

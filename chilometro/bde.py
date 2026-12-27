@@ -34,6 +34,7 @@ BASE_URL = "https://si3.bcentral.cl/SieteRestWS/SieteRestWS.ashx"
 TOKEN_ENV_VARS = ("BCCHAPI_TOKEN", "BDE_TOKEN")  # bcchapi itself reads BCCHAPI_TOKEN
 FREQUENCIES = ("DAILY", "MONTHLY", "QUARTERLY", "ANNUAL")
 CATALOG_DATE_COLUMNS = ("firstObservation", "lastObservation", "updatedAt", "createdAt")
+BLANK_DATE = pd.Timestamp("1899-12-31")  # the BDE's empty date (see parse_getseries)
 
 
 class BDEError(RuntimeError):
@@ -163,6 +164,11 @@ def parse_getseries(payload: dict, code: str) -> SeriesResult:
         [_to_float(o.get("value")) for o in obs], index=index, name=series_id, dtype="float64"
     )
     status = pd.Series([o.get("statusCode") for o in obs], index=index, name="statusCode", dtype="object")
+    # The BDE answers a few daily series (the 90-day SPC swap, the onshore dollar spread) with a first observation of
+    # 0 dated 31-12-1899, its empty date: not a value. Series that truly start before 1900 are annual and start in 1810
+    # or 1860, so only that day is dropped.
+    keep = index != BLANK_DATE
+    values, status = values[keep], status[keep]
     return SeriesResult(
         code=series_id,
         title_es=series.get("descripEsp") or "",

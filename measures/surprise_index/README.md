@@ -18,7 +18,8 @@ How inflation, activity and the Consejo's decisions compared with the Banco Cent
   to June 2019).
 - **Support, on the site:** on the trading day after the 16 meetings through December 2026 that differed from the EOF,
   the 90-day swap rate (`spc_90d`) moved 23 bp on average one way or the other, against 3 bp after the other 82. The
-  correlation between the surprise and that move is 0.81.
+  correlation between the surprise and that move is 0.82. Meetings are dated by their statements (the documentation
+  table lists the meeting of December 19, 2023 on the 20th, which would measure the swap a day late).
 
 December 2026: inflation index +0.23 (November CPI), activity index −0.79 (October IMACEC). The December 15 meeting set
 4.75%, 25 bp above the EOF median of December 10. 16 of 98 meetings since January 2015 differed from the median, 11 with a

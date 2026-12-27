@@ -270,21 +270,31 @@ def credit_section(d: Data, f: F) -> Section | None:
     _, business = last(growth["business"])
     _, consumer = last(growth["consumer"])
     _, housing = last(growth["housing"])
-    rates = [(t("Consumo", "Consumer"), d("rate_consumer"), 1), (t("Comerciales en pesos", "Commercial, pesos"), d("rate_commercial"), 2),
-             (t("Vivienda en UF (real)", "Housing in UF (real)"), d("rate_housing"), 3),
-             ("TPM", d("tpm").resample("MS").mean() if d("tpm") is not None else None, 4)]
-    _, consumer_rate = last(d("rate_consumer"))
+    rate_when, consumer_rate = last(d("rate_consumer"))
+    # The policy rate's monthly average up to the lending rates' month: a month under way would end the line on a
+    # partial average (4.6% in December 2026, half at 4.50% and half at 4.75%).
+    tpm_monthly = d("tpm").resample("MS").mean() if d("tpm") is not None else None
+    if tpm_monthly is not None and rate_when is not None:
+        tpm_monthly = tpm_monthly[tpm_monthly.index <= rate_when]
+    rates = [(t("Consumo", "Consumer"), d("rate_consumer"), 1),
+             (t("Comerciales en pesos", "Commercial, pesos"), d("rate_commercial"), 2),
+             (t("Vivienda en UF (real)", "Housing in UF (real)"), d("rate_housing"), 3), ("TPM", tpm_monthly, 4)]
     _, housing_rate = last(d("rate_housing"))
+    _, commercial_rate = last(d("rate_commercial"))
     extra = [p for p in (lending_survey_panel(d, f), bank_delinquency_panel(d, f), delinquency_panel(d, f)) if p is not None]
+    shown_total = round(total, 1)  # the verb follows the sign of the figure as printed
+    moved_es = "crecieron" if shown_total > 0 else "cayeron" if shown_total < 0 else "no cambiaron"
+    moved_en = "grew" if shown_total > 0 else "fell" if shown_total < 0 else "were unchanged"
+    size = f" {f.pct(abs(total), 1)}" if shown_total else ""
     return Section("credito", t("Crédito bancario", "Bank credit"), t(
         "Colocaciones de los bancos y tasas de los créditos nuevos, según el Banco Central.",
         "Bank loans and the rates on new loans, from the Banco Central."), [
         Panel(t("Cuánto prestan los bancos", "How much banks lend"),
-              t(f"En {f.period(when, 'MONTHLY')}, las colocaciones totales variaron {f.pct(total, 1, signed=True)} en 12 meses, "
-                f"descontada la inflación: comerciales {f.pct(business, 1, signed=True)}, consumo {f.pct(consumer, 1, signed=True)} "
-                f"y vivienda {f.pct(housing, 1, signed=True)}.",
-                f"In {f.period(when, 'MONTHLY')}, total loans changed {f.pct(total, 1, signed=True)} over 12 months after inflation: "
-                f"commercial {f.pct(business, 1, signed=True)}, consumer {f.pct(consumer, 1, signed=True)} and housing "
+              t(f"En {f.period(when, 'MONTHLY')}, las colocaciones totales {moved_es}{size} en 12 meses, descontada la "
+                f"inflación: comerciales {f.pct(business, 1, signed=True)}, consumo {f.pct(consumer, 1, signed=True)} y "
+                f"vivienda {f.pct(housing, 1, signed=True)}.",
+                f"In {f.period(when, 'MONTHLY')}, total loans {moved_en}{size} over 12 months after inflation: commercial "
+                f"{f.pct(business, 1, signed=True)}, consumer {f.pct(consumer, 1, signed=True)} and housing "
                 f"{f.pct(housing, 1, signed=True)}."),
               [chart(f, "chart-loans", t("Colocaciones, variación real en 12 meses, %", "Loans, real 12-month change, %"),
                      [(t("Total", "Total"), growth["total"], 1), (t("Comerciales", "Commercial"), growth["business"], 2),
@@ -293,9 +303,11 @@ def credit_section(d: Data, f: F) -> Section | None:
               t("Saldos de colocaciones de los bancos (balances individuales) deflactados por el IPC.",
                 "Banks' loan stocks (individual balance sheets) deflated by the CPI.")),
         Panel(t("Tasas de los créditos nuevos", "Rates on new loans"),
-              t(f"La tasa promedio de los créditos de consumo nuevos fue {f.pct(consumer_rate)} anual y la de vivienda, en UF, "
-                f"{f.pct(housing_rate, 2)} real.",
-                f"The average rate on new consumer loans was {f.pct(consumer_rate)} a year, and on housing loans, in UF, "
+              t(f"En {f.period(rate_when, 'MONTHLY')}, la tasa promedio de los créditos de consumo nuevos fue "
+                f"{f.pct(consumer_rate)} anual, la de los comerciales en pesos {f.pct(commercial_rate)} y la de vivienda, en "
+                f"UF, {f.pct(housing_rate, 2)} real.",
+                f"In {f.period(rate_when, 'MONTHLY')}, the average rate on new consumer loans was {f.pct(consumer_rate)} a "
+                f"year, on commercial loans in pesos {f.pct(commercial_rate)}, and on housing loans, in UF, "
                 f"{f.pct(housing_rate, 2)} real."),
               [chart(f, "chart-loan-rates", t("Tasas de colocación promedio, %", "Average lending rates, %"),
                      [r for r in rates if r[1] is not None], since="2018-01-01", decimals=1)],
@@ -326,26 +338,55 @@ def lending_survey_panel(d: Data, f: F) -> Panel | None:
             return ("más flexibles" if value > 0 else "más restrictivos") if lang == "es" else ("easier" if value > 0 else "tighter")
         return ("más fuerte" if value > 0 else "más débil") if lang == "es" else ("stronger" if value > 0 else "weaker")
 
-    def part(group, es, en, lang):
-        s = standards[group].get(when, float("nan"))
-        name = es if lang == "es" else en
-        return f"{name} {word(s, 'standards', lang)} ({f.num(s, 0, signed=True)})"
+    def joined(items, lang):
+        conj = " y " if lang == "es" else " and "
+        return items[0] if len(items) == 1 else ", ".join(items[:-1]) + conj + items[-1]
 
-    std_es = ", ".join(part(g, es, en, "es") for g, es, en in SURVEY_GROUPS)
-    std_en = ", ".join(part(g, es, en, "en") for g, es, en in SURVEY_GROUPS)
+    def standards_text(lang):
+        """'más restrictivos en consumo (−9) y más flexibles en vivienda (+30) y en grandes empresas (+8)', the
+        segments grouped by direction in the survey's order, and the unchanged ones apart."""
+        by_word: dict[str, list[str]] = {}
+        still = []
+        for g, es, en in SURVEY_GROUPS:
+            s = standards[g].get(when, float("nan"))
+            name = es if lang == "es" else en
+            w = word(s, "standards", lang)
+            if w in ("sin cambios", "unchanged"):
+                still.append(name)
+            else:
+                by_word.setdefault(w, []).append(f"{'en' if lang == 'es' else 'for'} {name} ({f.num(s, 0, signed=True)})")
+        moved_text = joined([f"{w} {joined(names, lang)}" for w, names in by_word.items()], lang) if by_word else ""
+        return moved_text, still
+
+    moved_es, still_es = standards_text("es")
+    moved_en, still_en = standards_text("en")
+    quarter = f.period(when, "QUARTERLY")
+    if moved_es:
+        std_es = f"En la encuesta del {quarter}, los estándares de aprobación de créditos fueron {moved_es}."
+        std_en = f"In the {quarter} survey, approval standards were {moved_en}."
+        if still_es:
+            std_es += f" En {joined(still_es, 'es')} no cambiaron (0)."
+            std_en += f" For {joined(still_en, 'en')} they were unchanged (0)."
+    else:
+        std_es = f"En la encuesta del {quarter}, los estándares de aprobación de créditos no cambiaron en ningún segmento."
+        std_en = f"In the {quarter} survey, approval standards were unchanged in every segment."
     dem = demand.get("consumer")
     d_v = dem.get(when, float("nan")) if dem is not None else float("nan")
     m = demand.get("mortgage")
     m_v = m.get(when, float("nan")) if m is not None else float("nan")
-    quarter = f.period(when, "QUARTERLY")
+    c_es, c_en = word(d_v, "demand", "es"), word(d_v, "demand", "en")
+    h_es, h_en = word(m_v, "demand", "es"), word(m_v, "demand", "en")
+    cv, hv = f.num(d_v, 0, signed=True), f.num(m_v, 0, signed=True)
+    if c_es == h_es:
+        dem_es = f" Los bancos percibieron una demanda {c_es} de créditos de consumo ({cv}) y de vivienda ({hv})."
+        dem_en = f" Banks saw {c_en} demand for consumer loans ({cv}) and for mortgages ({hv})."
+    else:
+        dem_es = (f" Los bancos percibieron una demanda {c_es} de créditos de consumo ({cv}) y {h_es} de créditos de "
+                  f"vivienda ({hv}).")
+        dem_en = f" Banks saw {c_en} demand for consumer loans ({cv}) and {h_en} demand for mortgages ({hv})."
     return Panel(
         t("Encuesta de crédito bancario", "Bank lending survey"),
-        t(f"En la encuesta del {quarter}, los bancos reportaron estándares de aprobación de créditos así: {std_es}. Percibieron "
-          f"una demanda {word(d_v, 'demand', 'es')} por créditos de consumo ({f.num(d_v, 0, signed=True)}) y "
-          f"{word(m_v, 'demand', 'es')} por créditos de vivienda ({f.num(m_v, 0, signed=True)}).",
-          f"In the {quarter} survey, banks reported approval standards as follows: {std_en}. They saw {word(d_v, 'demand', 'en')} "
-          f"demand for consumer loans ({f.num(d_v, 0, signed=True)}) and {word(m_v, 'demand', 'en')} demand for mortgages "
-          f"({f.num(m_v, 0, signed=True)})."),
+        t(std_es + dem_es, std_en + dem_en),
         [chart(f, "chart-lending-standards", t("Estándares de aprobación, % neto de bancos (positivo: más flexibles)",
                                                "Approval standards, net % of banks (positive: easier)"),
                [(t(es.capitalize(), en.capitalize()), standards[g], i + 1) for i, (g, es, en) in enumerate(SURVEY_GROUPS)],
@@ -425,10 +466,10 @@ def delinquency_panel(d: Data, f: F) -> Panel | None:
     return Panel(
         t("Deudas impagas", "Unpaid debts"),
         t(f"En {f.period(when, 'MONTHLY')}, {f.num(value / 1000, 0)} mil personas tenían créditos impagos por 90 días o más "
-          f"({f.pct(change, 1, signed=True)} en 12 meses), por un total de {f.num(a_now / 1000, 0)} mil millones de pesos "
+          f"({f.pct(change, 1, signed=True)} en 12 meses), por un total de {trillions(f, a_now)} "
           f"({f.pct(a_change, 1, signed=True)} nominal).",
           f"In {f.period(when, 'MONTHLY')}, {f.num(value / 1000, 0)} thousand people had loans 90 days or more overdue "
-          f"({f.pct(change, 1, signed=True)} over 12 months), for a total of CLP {f.num(a_now / 1000, 0)} billion "
+          f"({f.pct(change, 1, signed=True)} over 12 months), for a total of {trillions(f, a_now)} "
           f"({f.pct(a_change, 1, signed=True)} nominal)."),
         [level_change(
             f,

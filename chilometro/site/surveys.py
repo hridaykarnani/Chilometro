@@ -1,6 +1,7 @@
-"""The economists' survey (EEE) is monthly and dated by survey month; the financial traders' survey (EOF) runs
-twice a month and is dated by the day of each round (CLAUDE.md rule 9). Each row gives the latest median, the round
-before and, where there is one, today's figure to read it against."""
+"""The economists' survey (EEE) is monthly and dated by survey month; the financial traders' survey (EOF) has a
+round before and one after each policy meeting, 16 a year (two a month until 2017), and is dated by the day of each round
+(CLAUDE.md rule 9). Each row gives the latest median, the round before and, where there is one, today's figure to read it
+against."""
 
 from __future__ import annotations
 
@@ -167,12 +168,14 @@ def surveys_section(d: Data, f: F):
          t("Hoy", "Today")],
         rows,
         t("EEE: Encuesta de Expectativas Económicas del Banco Central, mensual, a economistas. Fechada por el mes de la "
-          "encuesta. EOF: Encuesta de Operadores Financieros, dos rondas al mes. Fechada por el día de cada ronda. PIB e "
-          "inflación: variación en 12 meses. Dólar: pesos por dólar. La pregunta por la próxima reunión se refiere a la primera "
+          "encuesta. EOF: Encuesta de Operadores Financieros, una ronda antes y otra después de cada reunión de política "
+          "monetaria (16 al año). Fechada por el día de cada ronda. PIB e inflación: variación en 12 meses. Dólar: "
+          "pesos por dólar. La pregunta por la próxima reunión se refiere a la primera "
           "reunión después de la encuesta, que la fila nombra. Anterior: la ronda previa de la misma encuesta. Hoy: la "
           "TPM vigente, el dólar observado y la inflación en 12 meses del INE, para comparar.",
           "EEE: the Banco Central's monthly survey of economists, dated by survey month. EOF: the survey of financial "
-          "traders, two rounds a month, dated by the day of each round. GDP and inflation: 12-month changes. Dollar: pesos "
+          "traders, a round before and one after each policy meeting (16 a year), dated by the day of each round. GDP and "
+          "inflation: 12-month changes. Dollar: pesos "
           "per dollar. The question about the next meeting refers to the first meeting after the survey, which the row names. "
           "Previous: the same survey's round before. Today: the policy rate in force, the observed dollar and INE's 12-month "
           "inflation, for comparison."),

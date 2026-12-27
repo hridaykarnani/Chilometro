@@ -186,8 +186,10 @@ def reading(f: F, r: Rules) -> str:
         where_es = "La TPM queda dentro del rango de las cuatro versiones."
         where_en = "The TPM sits within the range of the four versions."
     gap = float(row["gap"])
+    ahead = f.ahead(r.tpm_day)  # a decision's evening: the new rate is already in the database, dated the next day
+    verb_es, verb_en, since_en = ("queda", "is", "from") if ahead else ("está", "has been", "since")
     return f.t(
-        f"La TPM está en {f.pct(r.tpm_now, 2)} desde el {f.day(r.tpm_day)}. Con la TPM neutral que estima el Banco "
+        f"La TPM {verb_es} en {f.pct(r.tpm_now, 2)} desde el {f.day(r.tpm_day)}. Con la TPM neutral que estima el Banco "
         f"Central ({f.pct(row['neutral'], 2)}, punto medio de su rango de {f.num(row['neutral_low'], 2)} a "
         f"{f.pct(row['neutral_high'], 2)}), la inflación esperada a 11 meses ({f.pct(row['expected'])}, EEE de "
         f"{month}) y una brecha de actividad estimada de {f.pct(gap, 1, signed=True)} (Imacec no minero, "
@@ -195,7 +197,7 @@ def reading(f: F, r: Rules) -> str:
         f"más la actividad, {f.pct(values['balanced_expected'], 1)}. Con el IPC sin volátiles en 12 meses "
         f"({f.pct(row['core'])}, {f.period(core_when, 'MONTHLY')}) dan {f.pct(values['taylor_core'], 1)} y "
         f"{f.pct(values['balanced_core'], 1)}. " + where_es,
-        f"The TPM has been {f.pct(r.tpm_now, 2)} since {f.day(r.tpm_day)}. With the neutral TPM the Banco Central "
+        f"The TPM {verb_en} {f.pct(r.tpm_now, 2)} {since_en} {f.day(r.tpm_day)}. With the neutral TPM the Banco Central "
         f"estimates ({f.pct(row['neutral'], 2)}, the midpoint of its {f.num(row['neutral_low'], 2)} to "
         f"{f.pct(row['neutral_high'], 2)} range), inflation expected 11 months ahead ({f.pct(row['expected'])}, "
         f"{month} EEE) and an estimated activity gap of {f.pct(gap, 1, signed=True)} (non-mining IMACEC, "
@@ -213,11 +215,11 @@ def history_sentence(f: F, r: Rules) -> str:
         return ""
     lo_when, hi_when = diff.idxmin(), diff.idxmax()
     return f.t(
-        f" Desde {f.period(full.index[0], 'MONTHLY')}, la TPM estuvo más lejos bajo esa regla en "
-        f"{f.period(lo_when, 'MONTHLY')} ({_pp(f, diff[lo_when])} puntos) y más lejos sobre ella en "
+        f" Desde {f.period(full.index[0], 'MONTHLY')}, la TPM estuvo más lejos bajo la regla de Taylor con inflación "
+        f"esperada en {f.period(lo_when, 'MONTHLY')} ({_pp(f, diff[lo_when])} puntos) y más lejos sobre ella en "
         f"{f.period(hi_when, 'MONTHLY')} ({_pp(f, diff[hi_when])} puntos).",
-        f" Since {f.period(full.index[0], 'MONTHLY')}, the TPM sat furthest below that rule in "
-        f"{f.period(lo_when, 'MONTHLY')} ({_pp(f, diff[lo_when])} points) and furthest above it in "
+        f" Since {f.period(full.index[0], 'MONTHLY')}, the TPM sat furthest below the Taylor rule with expected "
+        f"inflation in {f.period(lo_when, 'MONTHLY')} ({_pp(f, diff[lo_when])} points) and furthest above it in "
         f"{f.period(hi_when, 'MONTHLY')} ({_pp(f, diff[hi_when])} points).")
 
 

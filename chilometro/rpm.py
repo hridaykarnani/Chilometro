@@ -53,6 +53,7 @@ DOCS_FILTER = (DOCS + "?p_p_id=BcentralFiltroPorAnio_INSTANCE_LMCbpr6NoiPq&p_p_l
                "&p_p_mode=view&p_p_resource_id=filtrar&p_p_cacheability=cacheLevelPage")
 DOCS_START = 2015  # the year filter's first year
 PAGES_START = pd.Timestamp("2019-12-01")  # statement pages exist from here
+OWN_DATE_DAYS = 3  # a statement's own date within this many days of the table's is the meeting's date
 
 # Subjects: +1 when a rise argues for a higher policy rate, -1 when a rise argues for a lower one.
 TOPICS: dict[str, int] = {
@@ -346,13 +347,18 @@ def _join_lines(text: str) -> str:
 
 def parse_statement_text(text: str, url: str, date: pd.Timestamp | None = None) -> Statement | None:
     """A statement from its PDF's text: the same decision, vote and reasoning as `parse_statement` reads from a page.
-    Lines are joined, so the reasoning comes as sentences rather than paragraphs (the tone reads sentences). ``date``,
-    the meeting's date from the documentation table, takes the place of the first date in the text."""
+    Lines are joined, so the reasoning comes as sentences rather than paragraphs (the tone reads sentences). The date the
+    statement gives above its decision wins over ``date``, the meeting's date in the documentation table, when the two
+    are within OWN_DATE_DAYS: the table lists the meeting of Tuesday, December 19, 2023 on the 20th, the day its rate
+    took effect. ``date`` stands in when the text gives none."""
     text = _join_lines(text)
     found = ACTION.search(text)
     if not found:
         return None
-    date = date or _date(text[:found.start()]) or _date(text)
+    own = _date(text[:found.start()])
+    if own is not None and (date is None or abs((own - date).days) <= OWN_DATE_DAYS):
+        date = own
+    date = date or _date(text)
     if date is None:
         return None
     rest = sentences([text[found.start():]])

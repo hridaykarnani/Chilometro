@@ -24,9 +24,14 @@ def test_lending_survey_reads_positive_as_easier(tmp_path):
         write_series(f"bls_standards_{group}", quarterly([0.0, 0.0, value]), root)
         write_series(f"bls_demand_{group}", quarterly([0.0, 0.0, 9.0 if group == "consumer" else -10.0]), root)
     panel = lending_survey_panel(Data(root), F(EN))
-    assert "consumer loans tighter (−9)" in panel.reading and "mortgages easier (+30)" in panel.reading
-    assert "small and medium firms unchanged (0)" in panel.reading
-    assert "stronger demand for consumer loans (+9)" in panel.reading and "weaker demand for mortgages (−10)" in panel.reading
+    assert ("approval standards were tighter for consumer loans (−9) and easier for mortgages (+30) and for large "
+            "firms (+8)." in panel.reading)
+    assert "For small and medium firms they were unchanged (0)." in panel.reading
+    assert "stronger demand for consumer loans (+9) and weaker demand for mortgages (−10)" in panel.reading
+    es = lending_survey_panel(Data(root), F(ES)).reading  # the segments grouped by direction, in the survey's order
+    assert ("los estándares de aprobación de créditos fueron más restrictivos en consumo (−9) y más flexibles en "
+            "vivienda (+30) y en grandes empresas (+8). En pymes no cambiaron (0). Los bancos percibieron una demanda "
+            "más fuerte de créditos de consumo (+9) y más débil de créditos de vivienda (−10).") in es
 
 
 def test_stress_section_puts_the_latest_day_in_its_history(tmp_path):

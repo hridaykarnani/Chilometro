@@ -147,6 +147,19 @@ class F:
     def day(self, when) -> str:
         return self.period(when, "DAILY")
 
+    def ahead(self, when) -> bool:
+        """Whether ``when`` is after today in Santiago: the Banco Central publishes the observed dollar, the TCM and the
+        policy rate in the afternoon for the next banking day, so its database already holds a value dated tomorrow (or
+        Monday, on a weekend)."""
+        return when is not None and self.today is not None and pd.Timestamp(when).date() > self.today
+
+    def applies(self, when) -> str:
+        """A daily value's date: 'para el 28 dic 2026' ('for Dec 28, 2026') when it applies to a day after today, as
+        Chilean papers give tomorrow's observed dollar, else the day itself."""
+        if when is None:
+            return DASH
+        return self.t(f"para el {self.day(when)}", f"for {self.day(when)}") if self.ahead(when) else self.day(when)
+
     def month_name(self, when) -> str:
         """The month's full name: 'octubre', 'October'."""
         return MONTHS_FULL[self.lang.code][when.month - 1]

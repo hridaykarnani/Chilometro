@@ -219,7 +219,7 @@ def tiles(d: Data, f: F) -> list[Tile]:
     if step:
         detail = f.t(f"{f.bp(step.change * 100)}, vigente desde el {f.day(step.date)}",
                      f"{f.bp(step.change * 100)}, effective {f.day(step.date)}")
-    out.append(Tile(f.t("Tasa de política monetaria", "Policy rate (TPM)"), f.pct(value, 2), f.day(when), detail, "BCCh",
+    out.append(Tile(f.t("Tasa de política monetaria", "Policy rate (TPM)"), f.pct(value, 2), f.applies(when), detail, "BCCh",
                     sparkline(tpm.iloc[-750:] if tpm is not None else None, 750)))
 
     b10 = d("bcp_10y")
@@ -270,7 +270,7 @@ def tiles(d: Data, f: F) -> list[Tile]:
     usd = d("usd_observed")
     when, value = last(usd)
     change = (value / metrics.value_days_ago(usd, 30) - 1) * 100 if usd is not None else float("nan")
-    out.append(Tile(f.t("Dólar", "Dollar"), f"${f.num(value, 2)}" if _ok(value) else DASH, f.day(when),
+    out.append(Tile(f.t("Dólar", "Dollar"), f"${f.num(value, 2)}" if _ok(value) else DASH, f.applies(when),
                     f.t(f"dólar observado, pesos por US$ · {f.pct(change, signed=True)} en un mes",
                         f"observed rate, pesos per US$ · {f.pct(change, signed=True)} in a month"),
                     "BCCh", sparkline(usd, 250)))
@@ -384,14 +384,14 @@ def policy_chart(d: Data, f: F, cid: str = "chart-policy", since: str = "2024-01
                        "slot": 4, "kind": "dots", "points": eee_points})
     tenors = {0.25: "spc_90d", 0.5: "spc_180d", 1.0: "spc_360d", 2.0: "spc_2y"}
     swaps = {t: d(k) for t, k in tenors.items()}
-    avg_next_year = float("nan")
+    avg_next_year, swap_day = float("nan"), None
     swap_rows = []
     if all(s is not None for s in swaps.values()):
         common = pd.concat(swaps, axis=1, join="inner").dropna()
         if not common.empty:
             day = common.index[-1]
             rates = {t: float(common.loc[day, t]) for t in tenors}
-            avg_next_year = rates[1.0]
+            avg_next_year, swap_day = rates[1.0], day
             pts = []
             for start, end, rate in metrics.swap_forwards(rates):
                 pts.append([(day + pd.Timedelta(days=round(start * 365))).strftime("%Y-%m-%d"),
@@ -412,7 +412,7 @@ def policy_chart(d: Data, f: F, cid: str = "chart-policy", since: str = "2024-01
     c = Chart(f"{f.lang.code}-{cid}", f.t("TPM y trayectoria esperada, %", "Policy rate and the priced path, %"),
               spec(f, y={"unit": "%", "decimals": 2}, xfmt="day", series=series),
               [f.t("Medida", "Measure"), f.t("Tasa", "Rate")], rows)
-    return c, {"t12": t12, "v12": v12, "v24": v24, "avg_next_year": avg_next_year}
+    return c, {"t12": t12, "v12": v12, "v24": v24, "avg_next_year": avg_next_year, "swap_day": swap_day}
 
 
 def policy_reading(d: Data, f: F, facts: dict) -> str:
@@ -426,10 +426,13 @@ def policy_reading(d: Data, f: F, facts: dict) -> str:
         if not before.empty:
             expected, surprise_day = float(before.iloc[-1]), before.index[-1]
     move = ""
+    # On the evening of a decision the Banco Central's database already holds the new rate, dated the next day.
+    ahead = step is not None and f.ahead(step.date)
     if step is not None:
         size = f.num(abs(step.change) * 100, 0)
-        move = f.t(f" tras {'un alza' if step.change > 0 else 'un recorte'} de {size} pb vigente desde el {f.day(step.date)}",
-                   f" after a {size} bp {'increase' if step.change > 0 else 'cut'} effective {f.day(step.date)}")
+        move = f.t(f" desde el {f.day(step.date)}, tras {'un alza' if step.change > 0 else 'un recorte'} de {size} pb",
+                   f" {'from' if ahead else 'since'} {f.day(step.date)}, after a {size} bp "
+                   f"{'increase' if step.change > 0 else 'cut'}")
     path = f.t(f"{f.pct(v12, 2)} en 12 meses y {f.pct(v24, 2)} en 24", f"{f.pct(v12, 2)} in 12 months and {f.pct(v24, 2)} in 24")
     if expected is not None:
         matched = abs(expected - step.level) < 1e-9
@@ -443,11 +446,15 @@ def policy_reading(d: Data, f: F, facts: dict) -> str:
                          f"Traders surveyed on {f.day(surprise_day)} {what}. The latest survey ({f.day(t12)}) puts the rate at {path}.")
     else:
         survey = f.t(f"La encuesta de operadores del {f.day(t12)} prevé {path}.", f"The traders' survey of {f.day(t12)} puts the rate at {path}.")
+    swaps = ""
+    if facts.get("swap_day") is not None and _ok(facts["avg_next_year"]):
+        swaps = f.t(f" Las tasas swap del {f.day(facts['swap_day'])} incorporan un promedio de "
+                    f"{f.pct(facts['avg_next_year'], 2)} para los próximos 12 meses.",
+                    f" Swap rates on {f.day(facts['swap_day'])} priced an average of {f.pct(facts['avg_next_year'], 2)} "
+                    f"over the next 12 months.")
     return f.t(
-        f"La tasa de política monetaria es {f.pct(v_now, 2)}{move}. {survey} Las tasas swap incorporan un promedio de "
-        f"{f.pct(facts['avg_next_year'], 2)} para el próximo año.",
-        f"The policy rate is {f.pct(v_now, 2)}{move}. {survey} Swap rates price an average of "
-        f"{f.pct(facts['avg_next_year'], 2)} over the next year.",
+        f"La tasa de política monetaria {'queda en' if ahead else 'es'} {f.pct(v_now, 2)}{move}. {survey}{swaps}",
+        f"The policy rate {'is' if ahead else 'has been'} {f.pct(v_now, 2)}{move}. {survey}{swaps}",
     )
 
 
@@ -730,7 +737,8 @@ def _row_level(d, f, key, name, decimals=1, unit="%", change="year", note="", si
             delta = f"{moved} {f.since(f.short_period(s.index[-2], freq) if len(s) > 1 else DASH)}"
     else:
         delta = ""
-    period = f.rolling_quarter(when) if key.startswith("unemployment") else f.period(when, freq)
+    period = (f.rolling_quarter(when) if key.startswith("unemployment")
+              else f.applies(when) if freq == "DAILY" else f.period(when, freq))
     return Row(name, fmt(value), period, delta, note, d.released(f, key, when))
 
 

@@ -211,13 +211,13 @@ def long_rates_section(d: Data, f: F) -> Section | None:
                    f"what causes what.")
     us_panel = Panel(
         t("Frente al Tesoro de Estados Unidos", "Against the US Treasury"),
-        t(f"La tasa chilena a 10 años {'superaba' if above else 'estaba bajo'} la del Tesoro de Estados Unidos "
+        t(f"El {day}, la tasa chilena a 10 años {'superaba' if above else 'estaba bajo'} la del Tesoro de Estados Unidos "
           f"({f.pct(r.us, 2)}) {'en' if above else 'por'} {f.num(abs(r.spread), 0)} pb, frente a "
           f"{f.num(r.spread - r.change['spread'], 0)} pb un año antes. De su {'alza' if up else 'baja'} de "
           f"{f.num(abs(r.change['nominal']), 0)} pb en un año, la tasa estadounidense aportó {f.bp(from_us)} y la "
           f"diferencia {f.bp(r.change['spread'])}.",
-          f"The Chilean 10-year yield was {f.num(abs(r.spread), 0)} bp {'above' if above else 'below'} the US Treasury's "
-          f"({f.pct(r.us, 2)}), against {f.num(r.spread - r.change['spread'], 0)} bp a year earlier. Of its "
+          f"On {day}, the Chilean 10-year yield was {f.num(abs(r.spread), 0)} bp {'above' if above else 'below'} the US "
+          f"Treasury's ({f.pct(r.us, 2)}), against {f.num(r.spread - r.change['spread'], 0)} bp a year earlier. Of its "
           f"{f.num(abs(r.change['nominal']), 0)} bp {'rise' if up else 'fall'} over the year, the US yield accounted "
           f"for {f.bp(from_us)} and the gap for {f.bp(r.change['spread'])}.") + t(corr_es, corr_en),
         [Switch(views, labels, 0)],

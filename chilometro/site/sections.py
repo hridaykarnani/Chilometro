@@ -1191,12 +1191,12 @@ def markets_page(d: Data, f: F) -> Page:
         sections.append(rules)
     b2, b10, u10 = d("bcp_2y"), d("bcp_10y"), d("bcu_10y")
     when, v10 = last(b10)
-    _, v2 = last(b2)
-    _, vu = last(u10)
+    when2, v2 = last(b2)
+    when_u, vu = last(u10)
     # The slope: 10-year minus 2-year nominal yields on the days both traded, in basis points.
     both = pd.concat([b10, b2], axis=1, keys=["ten", "two"], sort=True).dropna() if b2 is not None and b10 is not None else None
     slope = (both["ten"] - both["two"]) * 100 if both is not None and len(both) else None
-    slope_es = slope_en = ""
+    slope_es = slope_en = gap_es = gap_en = ""
     slope_charts = []
     if slope is not None and len(slope) > 260:
         s_when, s_now = slope.index[-1], float(slope.iloc[-1])
@@ -1217,6 +1217,13 @@ def markets_page(d: Data, f: F) -> Page:
             slope_es += (f" En promedio mensual, la curva estuvo invertida por última vez en "
                          f"{f.period(inverted.index[-1], 'MONTHLY')}.")
             slope_en += f" On monthly averages, the curve was last inverted in {f.period(inverted.index[-1], 'MONTHLY')}."
+        hole = longest_gap(monthly[monthly.index >= pd.Timestamp("2010-01-01")])
+        if hole is not None:
+            first_es, last_es = f.period(hole[0], "MONTHLY"), f.period(hole[1], "MONTHLY")
+            gap_es = (f" Entre {first_es} y {last_es} no hubo días con transacciones de ambos bonos, de ahí el vacío del "
+                      f"gráfico de la pendiente.")
+            gap_en = (f" Between {first_es} and {last_es} no day had trades in both bonds, hence the gap in the slope "
+                      f"chart.")
         slope_charts = [chart(f, "chart-yield-slope", t("10 años menos 2 años, promedio mensual, pb",
                                                         "10 years minus 2 years, monthly average, bp"),
                               [(t("Pendiente (pesos)", "Slope (pesos)"), monthly, 1)], since="2010-01-01",
@@ -1225,18 +1232,16 @@ def markets_page(d: Data, f: F) -> Page:
         "Bonos del Banco Central y de la Tesorería en el mercado secundario. Las tasas en UF son reales.",
         "Banco Central and Treasury bonds in the secondary market. Yields in UF are real."), [Panel(
         t("Curva de rendimientos", "The yield curve"),
-        t(f"Al {f.day(when)}, la tasa nominal a 10 años era {f.pct(v10, 2)}, la de 2 años {f.pct(v2, 2)} y la real a 10 años "
-          f"(UF) {f.pct(vu, 2)}." + slope_es,
-          f"On {f.day(when)}, the 10-year nominal yield was {f.pct(v10, 2)}, the 2-year {f.pct(v2, 2)} and the 10-year real "
-          f"(UF) yield {f.pct(vu, 2)}." + slope_en),
+        yields_sentence(f, (when, v10), (when2, v2), (when_u, vu)) + t(slope_es, slope_en),
         [chart(f, "chart-yields", t("Tasas de bonos, %", "Bond yields, %"),
                [(t("10 años, pesos", "10 years, pesos"), b10, 1), (t("2 años, pesos", "2 years, pesos"), b2, 2),
                 (t("10 años, UF (real)", "10 years, UF (real)"), u10, 3)],
                since="2023-01-01", xfmt="day", frequency="DAILY", decimals=2)] + slope_charts,
         t("BCP/BTP en pesos y BCU/BTU en UF, promedio diario de transacciones. La pendiente usa solo los días en que se "
-          "transaron bonos a 2 y a 10 años. Una pendiente negativa (curva invertida) indica tasas largas bajo las cortas.",
+          "transaron bonos a 2 y a 10 años. Una pendiente negativa (curva invertida) indica tasas largas bajo las cortas."
+          + gap_es,
           "BCP/BTP in pesos and BCU/BTU in UF, daily average of trades. The slope uses only the days on which both 2- and "
-          "10-year bonds traded. A negative slope (an inverted curve) means long rates below short ones."),
+          "10-year bonds traded. A negative slope (an inverted curve) means long rates below short ones." + gap_en),
     )]))
 
     from chilometro.site.long_rates import long_rates_section  # imports this module
@@ -1255,8 +1260,7 @@ def markets_page(d: Data, f: F) -> Page:
     sections.append(Section("peso", t("Peso y cobre", "Peso and copper"), t(
         "El dólar en pesos, el precio del cobre y el tipo de cambio real.",
         "The dollar in pesos, the copper price and the real exchange rate."), [
-        Panel(t("Dólar observado", "Observed dollar"),
-              t(f"El dólar observado fue ${f.num(u_v, 2)} el {f.day(u_when)}.", f"The observed dollar was ${f.num(u_v, 2)} on {f.day(u_when)}."),
+        Panel(t("Dólar observado", "Observed dollar"), observed_dollar_sentence(f, usd),
               [level_change(
                   f,
                   chart(f, "chart-usd", t("Pesos por dólar", "Pesos per dollar"), [(t("Dólar observado", "Observed dollar"), usd, 1)],
@@ -1266,7 +1270,11 @@ def markets_page(d: Data, f: F) -> Page:
                                                  "% (positive: a weaker peso)"),
                         [(t("Dólar observado", "Observed dollar"), year_change(usd, "DAILY"), 1)], since="2023-01-01",
                         xfmt="day", frequency="DAILY", signed=True))],
-              t("Un alza es una depreciación del peso.", "A rise is a weaker peso.")),
+              t("Promedio ponderado de las operaciones al contado del día hábil bancario anterior en el mercado cambiario "
+                "formal. El Banco Central lo publica ese mismo día, para el día hábil siguiente, en que rige. Un alza es una "
+                "depreciación del peso.",
+                "The weighted average of the previous banking day's spot trades in the formal exchange market. The Banco "
+                "Central publishes it that same day, for the next banking day, when it applies. A rise is a weaker peso.")),
         Panel(t("Cobre", "Copper"),
               t(f"El precio contado del cobre en la Bolsa de Metales de Londres fue US${f.num(c_v, 2)} la libra el "
                 f"{f.day(c_when)}.",
@@ -1309,10 +1317,65 @@ def markets_page(d: Data, f: F) -> Page:
         sections.append(surprise)
     sections.append(Section("datos", t("Últimos datos", "Latest readings"), tables=[Table(t("Política monetaria y mercados", "Policy and markets"), market_rows(d, f))]))
     return Page("mercados", t("Mercados", "Markets"), t(
-        "¿Qué esperan los mercados para la TPM? La trayectoria que incorporan los precios, la curva de tasas, el peso, "
-        "el cobre, las acciones, el crédito bancario y las sorpresas frente a las encuestas.",
-        "What do markets expect for the policy rate? The path priced in, the yield curve, the peso, copper, stocks, bank "
-        "credit and surprises against the surveys."), sections)
+        "¿Qué esperan los mercados para la TPM? La trayectoria que incorporan los precios, la curva de tasas, el peso y "
+        "el cobre, las acciones, el riesgo soberano, el crédito bancario, lo que esperan las encuestas, las sorpresas "
+        "frente a ellas y la TPM frente a reglas de política.",
+        "What do markets expect for the policy rate? The path priced in, the yield curve, the peso and copper, stocks, "
+        "sovereign risk, bank credit, what the surveys expect, the surprises against them and the policy rate against "
+        "policy rules."), sections)
+
+
+def longest_gap(monthly: pd.Series, at_least: int = 6) -> tuple[pd.Timestamp, pd.Timestamp] | None:
+    """The first and last month of the longest run of months missing from a monthly series (index of month starts),
+    when it is ``at_least`` months long: the 2-year BCP/BTP hardly traded from February 2022 to June 2023."""
+    if monthly is None or len(monthly) < 2:
+        return None
+    months = monthly.index.sort_values()
+    steps = [(a, b) for a, b in zip(months, months[1:])]
+    a, b = max(steps, key=lambda ab: (ab[1].year - ab[0].year) * 12 + ab[1].month - ab[0].month)
+    missing = (b.year - a.year) * 12 + b.month - a.month - 1
+    if missing < at_least:
+        return None
+    return a + pd.DateOffset(months=1), b - pd.DateOffset(months=1)
+
+
+def observed_dollar_sentence(f: F, usd: pd.Series | None) -> str:
+    """The latest observed dollar with the day it applies to and the day of the trades it averages (the date before
+    it in the series, dollar.market_days). The Banco Central publishes it for the next banking day, so on a Sunday
+    the latest one is Monday's: 'para el 28 dic 2026', the average of Thursday 24's trades."""
+    if usd is None or len(usd.dropna()) < 2:
+        return ""
+    s = usd.dropna().sort_index()
+    when, value, traded = s.index[-1], float(s.iloc[-1]), s.index[-2]
+    ahead = f.ahead(when)
+    return f.t(f"El dólar observado {'para el' if ahead else 'del'} {f.day(when)} es ${f.num(value, 2)}, el promedio de "
+               f"las operaciones del {f.day(traded)}.",
+               f"The observed dollar {'for' if ahead else 'of'} {f.day(when)} is ${f.num(value, 2)}, the average of the "
+               f"trades on {f.day(traded)}.")
+
+
+def yields_sentence(f: F, ten, two, real) -> str:
+    """The latest 10-year, 2-year and 10-year real yields, each (day, value). A bond that did not trade on the 10-year's
+    day gets its own date: the 2-year BCP/BTP can go days without a trade (it last traded on December 16, 2026 when the
+    10-year's latest day was the 23rd)."""
+    when = ten[0]
+    # (short name after the 10-year, full name in a sentence of its own), Spanish and English, with (day, value)
+    others = [(("la de 2 años", "La tasa nominal a 2 años"), ("the 2-year", "The 2-year nominal yield"), two),
+              (("la real a 10 años (UF)", "La tasa real a 10 años (UF)"), ("the 10-year real (UF) yield",
+                                                                          "The 10-year real (UF) yield"), real)]
+    same = [(es[0], en[0], v) for es, en, (day, v) in others if day == when]
+    apart = [(es[1], en[1], day, v) for es, en, (day, v) in others if day is not None and day != when]
+    es = f"Al {f.day(when)}, la tasa nominal a 10 años era {f.pct(ten[1], 2)}"
+    en = f"On {f.day(when)}, the 10-year nominal yield was {f.pct(ten[1], 2)}"
+    for i, (name_es, name_en, v) in enumerate(same):
+        last_one = i == len(same) - 1
+        es += f"{' y ' if last_one else ', '}{name_es} {f.pct(v, 2)}"
+        en += f"{' and ' if last_one else ', '}{name_en} {f.pct(v, 2)}"
+    es, en = es + ".", en + "."
+    for name_es, name_en, day, v in apart:
+        es += f" {name_es} era {f.pct(v, 2)} el {f.day(day)}, el último día con transacciones."
+        en += f" {name_en} was {f.pct(v, 2)} on {f.day(day)}, the last day with trades."
+    return f.t(es, en)
 
 
 def policy_cycle_reading(d: Data, f: F) -> str:
@@ -1336,8 +1399,12 @@ def policy_cycle_reading(d: Data, f: F) -> str:
         span_es = (f", del {f.day(prev.start)} al {f.day(prev.end)}," if prev.moves > 1 else f" el {f.day(prev.start)},")
         span_en = (f", from {f.day(prev.start)} to {f.day(prev.end)}," if prev.moves > 1 else f" on {f.day(prev.start)},")
     if now.moves == 1:
-        text_es = f"La TPM está en {f.pct(level, 2)} desde el {f.day(now.end)}, tras {'un alza' if up else 'un recorte'} de {size} pb."
-        text_en = f"The policy rate has been {f.pct(level, 2)} since {f.day(now.end)}, after a {size} bp {'hike' if up else 'cut'}."
+        # On a decision's evening the database already holds the new rate, dated the next day.
+        ahead = f.ahead(now.end)
+        text_es = (f"La TPM {'queda' if ahead else 'está'} en {f.pct(level, 2)} desde el {f.day(now.end)}, tras "
+                   f"{'un alza' if up else 'un recorte'} de {size} pb.")
+        text_en = (f"The policy rate {'is' if ahead else 'has been'} {f.pct(level, 2)} {'from' if ahead else 'since'} "
+                   f"{f.day(now.end)}, after a {size} bp {'hike' if up else 'cut'}.")
         if prev is not None:
             text_es += (f" Fue el primer movimiento después de {p_count_es}{span_es} que la habían llevado de "
                         f"{f.pct(prev.from_level, 2)} a {f.pct(prev.to_level, 2)}.")

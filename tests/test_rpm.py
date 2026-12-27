@@ -180,7 +180,10 @@ def test_a_statement_read_from_its_pdf_text():
             "adicionales.\nLa Minuta correspondiente a esta Reunión se publicará el jueves 12 de febrero de 2031.\n")
     s = parse_statement_text(text, "u")  # synthetic text in the layout of a statement PDF
     assert (s.date, s.action, s.level, s.unanimous) == (pd.Timestamp("2031-01-27"), "hold", 4.5, True)
-    assert parse_statement_text(text, "u", pd.Timestamp("2031-01-28")).date == pd.Timestamp("2031-01-28")
+    # The statement's own date wins over the documentation table's when they are days apart (the table lists the
+    # meeting of December 19, 2023 on the 20th), and the table's stands when the text's first date is another one.
+    assert parse_statement_text(text, "u", pd.Timestamp("2031-01-28")).date == pd.Timestamp("2031-01-27")
+    assert parse_statement_text(text, "u", pd.Timestamp("2031-03-01")).date == pd.Timestamp("2031-03-01")
     assert s.paragraphs == ["La inflación ha seguido disminuyendo y la actividad muestra un menor dinamismo.",
                             "El Consejo estima que la TPM tendrá reducciones adicionales."]
     assert tone(s.paragraphs) == (0, 3, -1.0)
@@ -230,3 +233,26 @@ def test_a_garbled_font_is_decoded():
     garbled = "".join("Ä" if c == " " else chr(ord(c) - 0x21) for c in plain)
     assert degarble(garbled) == plain
     assert degarble("La inflación ha aumentado.") == "La inflación ha aumentado."
+
+
+def test_a_row_keeps_its_statements_own_date():
+    """The pull keys its state by the documentation table's date and dates each row by its statement: the table lists
+    the meeting of Tuesday, December 19, 2023 on the 20th, the day its rate took effect (synthetic values)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("pull_rpm", Path(__file__).parents[1] / "scripts" / "pull_rpm.py")
+    pull = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pull)
+    from chilometro.rpm import Statement
+
+    statement = Statement("u", pd.Timestamp("2023-12-19"), "cut", -75, 8.25, True, None,
+                          ["La inflación ha seguido disminuyendo."])
+    rows = {"2023-12-20": {"date": "2023-12-20", "minutes_tone": -0.45, "options": "-75 -50"}}
+    terms = {("2023-12-20", "statement"): [], ("2023-12-20", "minutes"): [{"word": "menor"}]}
+    state = {"statements": {}, "minutes": {}}
+    pull.keep_statement("2023-12-20", statement, b"%PDF-", "u", rows, terms, state)
+    assert list(rows) == ["2023-12-19"] and rows["2023-12-19"]["date"] == "2023-12-19"
+    assert rows["2023-12-19"]["minutes_tone"] == -0.45 and rows["2023-12-19"]["options"] == "-75 -50"
+    assert ("2023-12-19", "minutes") in terms and not any(k[0] == "2023-12-20" for k in terms)
+    assert state["statements"]["2023-12-20"]["date"] == "2023-12-19"
+    assert pull.row_key(state, "2023-12-20") == "2023-12-19" and pull.row_key(state, "2024-01-31") == "2024-01-31"

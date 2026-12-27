@@ -62,6 +62,17 @@ def test_parse_getseries_dates_values_and_status():
     assert result.data.index.name == "date"
 
 
+def test_parse_getseries_drops_the_blank_date():
+    # synthetic: the BDE's empty date (31-12-1899) with a 0 ahead of the first real observation, as it answers for the
+    # 90-day SPC swap
+    payload = {"Codigo": 0, "Series": {"seriesId": "TEST.SWAP.D", "Obs": [
+        {"indexDateString": "31-12-1899", "value": "0", "statusCode": "OK"},
+        {"indexDateString": "26-07-2005", "value": "3.85", "statusCode": "OK"}]}}
+    result = bde.parse_getseries(payload, "TEST.SWAP.D")
+    assert list(result.data.index.strftime("%Y-%m-%d")) == ["2005-07-26"]
+    assert list(result.status) == ["OK"]
+
+
 def test_parse_searchseries_parses_day_first_dates():
     frame = bde.parse_searchseries(load("searchseries_synthetic.json"))
     assert frame.loc[0, "lastObservation"] == pd.Timestamp("2026-10-01")
