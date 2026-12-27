@@ -324,9 +324,9 @@ def activity_page(d: Data, f: F) -> Page:
             "Precios, ventas y permisos: el ciclo de la vivienda, que mueve la construcción y el crédito.",
             "Prices, sales and permits: the housing cycle, which drives construction and credit."), [Panel(
             t("Precios de vivienda", "House prices"),
-            t(f"El índice de precios de vivienda del Banco Central varió {f.pct(h_v, signed=True)} en 12 meses en el "
-              f"{f.period(h_when, 'QUARTERLY')}.",
-              f"The Banco Central's house price index changed {f.pct(h_v, signed=True)} over 12 months in "
+            t(f"El índice de precios de vivienda del Banco Central, medido en UF, varió {f.pct(h_v, signed=True)} en 12 meses "
+              f"en el {f.period(h_when, 'QUARTERLY')}.",
+              f"The Banco Central's house price index, measured in UF, changed {f.pct(h_v, signed=True)} over 12 months in "
               f"{f.period(h_when, 'QUARTERLY')}."),
             [level_change(
                 f,
@@ -337,8 +337,10 @@ def activity_page(d: Data, f: F) -> Page:
                       [(t("Precios de vivienda (IPV)", "House prices (IPV)"), ipv_yoy, 1)], since="2012-01-01",
                       xfmt="quarter", frequency="QUARTERLY", rows=12, fmt=lambda x: f.pct(x, signed=True)),
                 default="change")],
-            t("Casas y departamentos, nacional. Nominal. Se publica unos cuatro meses después de cada trimestre.",
-              "Houses and apartments, nationwide. Nominal. Published about four months after each quarter."),
+            t("Casas y departamentos, nacional. El Banco Central lo calcula con precios en UF, así que sus variaciones "
+              "descuentan la inflación. Se publica unos cuatro meses después de cada trimestre.",
+              "Houses and apartments, nationwide. The Banco Central computes it from prices in UF, so its changes are net "
+              "of inflation. Published about four months after each quarter."),
         )]))
 
     from chilometro.site.demand import extra_activity_rows
@@ -432,8 +434,10 @@ def activity_page(d: Data, f: F) -> Page:
     # households, housing and regions, and the slow-moving measures last.
     sections.sort(key=lambda sec: ACTIVITY_ORDER.index(sec.id) if sec.id in ACTIVITY_ORDER else ACTIVITY_ORDER.index("datos"))
     return Page("actividad", t("Actividad", "Activity"), t(
-        "¿Cuánto crece la economía? El Imacec mes a mes, el PIB trimestral, el consumo, la vivienda y el turismo.",
-        "How fast is the economy growing? The IMACEC month by month, quarterly GDP, consumption, housing and tourism."),
+        "¿Cuánto crece la economía? El Imacec mes a mes y por sector, el PIB trimestral y la demanda, la economía frente "
+        "a su tendencia y a recesiones anteriores, el consumo, la confianza, las regiones y la vivienda.",
+        "How fast is the economy growing? The IMACEC month by month and by sector, quarterly GDP and demand, the economy "
+        "against its trend and past recessions, consumption, confidence, the regions and housing."),
         sections)
 
 
@@ -536,7 +540,7 @@ def jobs_page(d: Data, f: F) -> Page:
         )]
     sections.append(Section("desocupacion", t("Ocupación y desocupación", "Employment and unemployment"), t(
         "La Encuesta Nacional de Empleo (ENE) del INE: trimestres móviles fechados por su último mes.",
-        "INE's National Employment Survey (ENE): rolling quarters dated by their last month."), rate_panel + [Panel(
+        "INE's National Employment Survey (ENE): rolling quarters dated by their last month."), [Panel(
         t("Tasa de desocupación", "Unemployment rate"),
         t(f"La tasa de desocupación desestacionalizada fue {f.pct(u_v)} en {f.rolling_quarter(u_when)}, {f.updown(u_v - year_ago)} "
           f"respecto de un año antes. La tasa sin desestacionalizar, la que destaca el INE, fue {f.pct(nsa_v)}.",
@@ -546,7 +550,7 @@ def jobs_page(d: Data, f: F) -> Page:
                [(t("Desestacionalizada", "Seasonally adjusted"), u, 1), (t("Sin desestacionalizar", "Unadjusted"), u_nsa, 2)],
                since="2018-01-01")],
         t("Desestacionalización del INE.", "INE's own seasonal adjustment."),
-    )]))
+    )] + rate_panel))
 
     jobs = d.sp()
     if jobs is not None:
@@ -684,12 +688,12 @@ def jobs_page(d: Data, f: F) -> Page:
         at = ids.index("grupos") + 1 if "grupos" in ids else (ids.index("datos") if "datos" in ids else len(sections))
         sections.insert(at, flows)
 
-    # Participation beside its age-adjusted version, the unemployment rate beside its rise from the low, then the
-    # prime-age employment rate.
+    # Two to a row: the unemployment rate beside the employment and participation rates, its rise from the low beside the
+    # trigger for the extra payments, then the prime-age employment rate beside participation adjusted for age.
     from chilometro.site.labor_panels import extra_payments_panel, prime_age_panel
 
-    for extra, at in ((age_adjusted_panel(d, f), 1), (unemployment_rise_panel(d, f), None),
-                      (extra_payments_panel(d, f), None), (prime_age_panel(d, f), None)):
+    for extra, at in ((unemployment_rise_panel(d, f), None), (extra_payments_panel(d, f), None),
+                      (prime_age_panel(d, f), None), (age_adjusted_panel(d, f), None)):
         if extra is None:
             continue
         for sec in sections:
@@ -711,8 +715,10 @@ def jobs_page(d: Data, f: F) -> Page:
         at = ids.index("avisos") + 1 if "avisos" in ids else (ids.index("datos") if "datos" in ids else len(sections))
         sections.insert(at, slack)
     return Page("empleo", t("Empleo", "Jobs"), t(
-        "¿Cuán débil está el mercado laboral? Desocupación, empleo formal, avisos de trabajo y salarios.",
-        "How weak is the labor market? Unemployment, formal jobs, job ads and wages."), sections)
+        "¿Cómo va el mercado laboral? La desocupación y el empleo, por sexo, edad y sector, los salarios, la holgura, la "
+        "informalidad, el empleo formal y los avisos de trabajo.",
+        "How is the labor market doing? Unemployment and employment, by sex, age and sector, wages, slack, informality, "
+        "formal jobs and job ads."), sections)
 
 
 # ---------------------------------------------------------------- Inflación
@@ -1120,10 +1126,11 @@ def inflation_page(d: Data, f: F) -> Page:
         ids = [sec.id for sec in sections]
         sections.insert(ids.index("datos") if "datos" in ids else len(sections), calculator)
     return Page("inflacion", t("Inflación", "Inflation"), t(
-        "¿Vuelve la inflación al 3%? Medidas subyacentes, qué partes de la canasta la empujan, cuántos precios cambian, las "
-        "sorpresas y lo que esperan los mercados.",
-        "Is inflation returning to 3%? Core measures, which parts of the basket push it, how many prices change, surprises "
-        "and what markets expect."), sections)
+        "¿Vuelve la inflación al 3%? La inflación total y sus medidas subyacentes, qué partes de la canasta la empujan, lo "
+        "que esperan encuestas y mercados, las sorpresas, los precios de productores y de combustibles, y cuántos precios "
+        "cambian.",
+        "Is inflation returning to 3%? Headline inflation and its core measures, which parts of the basket push it, what "
+        "surveys and markets expect, surprises, producer and fuel prices, and how many prices change."), sections)
 
 
 # ---------------------------------------------------------------- Mercados
@@ -1255,18 +1262,6 @@ def markets_page(d: Data, f: F) -> Page:
     stocks = stocks_section(d, f)
     if stocks is not None:
         sections.append(stocks)
-    stress = stress_section(d, f)
-    if stress is not None:
-        uncertain = uncertainty_panel(d, f)
-        if uncertain is not None:
-            stress.panels.append(uncertain)
-            stress.title = t("Estrés e incertidumbre", "Stress and uncertainty")
-        sections.append(stress)
-    from chilometro.site.fci import fci_section
-
-    conditions = fci_section(d, f)
-    if conditions is not None:
-        sections.append(conditions)
     from chilometro.site.fiscal import credit_section
 
     credit = credit_section(d, f)
@@ -1286,9 +1281,9 @@ def markets_page(d: Data, f: F) -> Page:
     sections.append(Section("datos", t("Últimos datos", "Latest readings"), tables=[Table(t("Política monetaria y mercados", "Policy and markets"), market_rows(d, f))]))
     return Page("mercados", t("Mercados", "Markets"), t(
         "¿Qué esperan los mercados para la TPM? La trayectoria que incorporan los precios, la curva de tasas, el peso, "
-        "el cobre, las acciones, un índice de condiciones financieras y las sorpresas frente a las encuestas.",
-        "What do markets expect for the policy rate? The path priced in, the yield curve, the peso, copper, stocks, a "
-        "financial conditions index and surprises against the surveys."), sections)
+        "el cobre, las acciones, el crédito bancario y las sorpresas frente a las encuestas.",
+        "What do markets expect for the policy rate? The path priced in, the yield curve, the peso, copper, stocks, bank "
+        "credit and surprises against the surveys."), sections)
 
 
 def policy_cycle_reading(d: Data, f: F) -> str:
@@ -1335,6 +1330,19 @@ def policy_cycle_reading(d: Data, f: F) -> str:
         text_en += (f" Net of expected inflation 11 months ahead ({f.pct(e_v)}, {f.period(e_when, 'MONTHLY')} EEE), the real policy "
                     f"rate is {f.pct(level - e_v, 2)}.")
     return t(text_es, text_en)
+
+
+def stress_and_uncertainty(d: Data, f: F) -> Section | None:
+    """Riesgos, Estrés e incertidumbre: the local stress index with the uncertainty indices beside it (on Mercados until
+    December 27, 2026, when the financial conditions index and this section moved to Riesgos)."""
+    stress = stress_section(d, f)
+    if stress is None:
+        return None
+    uncertain = uncertainty_panel(d, f)
+    if uncertain is not None:
+        stress.panels.append(uncertain)
+        stress.title = f.t("Estrés e incertidumbre", "Stress and uncertainty")
+    return stress
 
 
 def stress_section(d: Data, f: F) -> Section | None:
@@ -1564,10 +1572,10 @@ def international_page(d: Data, f: F) -> Page:
     # The page opens with the world's markets, then the comparison of economies the reader picks.
     sections[:0] = [s for s in (world, compare) if s is not None]
     return Page("internacional", t("Internacional", "International"), t(
-        "Chile frente a sus vecinos y las grandes economías: crecimiento, inflación, tasas y monedas, y los mercados "
-        "globales.",
-        "Chile against its neighbors and the large economies: growth, inflation, rates and currencies, and world "
-        "markets."), sections)
+        "Chile frente a sus vecinos y las grandes economías: los mercados globales, las tasas de política, las monedas, "
+        "el crecimiento, la inflación, el desempleo y las proyecciones del FMI.",
+        "Chile against its neighbors and the large economies: world markets, policy rates, currencies, growth, "
+        "inflation, unemployment and the IMF's projections."), sections)
 
 
 def peer_rates_panel(d: Data, f: F, names: dict):
@@ -1677,13 +1685,47 @@ def policy_cycle_table(d: Data, f: F, names: dict):
     return table, sentence
 
 
+# The order of each page's sections, most important first: the headline figures and
+# what drives them, then the big picture, then narrower or slower indicators, the interactive tools, and the
+# latest-readings table last. The page builders add sections in whatever order their code finds convenient, and
+# `section_pages` sets them in this one, so this list is the only place to change it. tests/test_site.py fails when a
+# page builds a section this list does not place.
+SECTION_ORDER = {
+    "actividad": ["imacec", "sectores", "pib", "seguimiento", "demanda", "compuesto", "tendencia", "recesiones",
+                  "consumo", "confianza", "regiones", "ingreso", "hogares", "vivienda", "productividad", "turismo",
+                  "datos"],
+    "empleo": ["desocupacion", "grupos", "salarios", "sectores", "holgura", "subutilizacion", "informalidad", "formal",
+               "avisos", "flujos", "regiones", "datos"],
+    "inflacion": ["subyacente", "componentes", "expectativas", "sorpresas", "compuesto-inflacion", "productor",
+                  "combustibles", "precios", "calculadora", "datos"],
+    "mercados": ["tpm", "tasas", "tasas-largas", "peso", "acciones", "riesgo", "credito", "encuestas", "sorpresas",
+                 "reglas", "datos"],
+    "comercio": ["exportaciones", "importaciones", "balanza", "cobre", "cuenta-corriente", "semanal", "capitales",
+                 "credito-comercial", "datos"],
+    "fiscal": ["regla", "balance", "ingresos", "gastos", "deuda", "simulador", "datos"],
+    "riesgos": ["monitor", "senales", "condiciones", "estres"],
+    "internacional": ["mercados-globales", "tasas", "monedas", "crecimiento", "inflacion", "desempleo", "comparar"],
+}
+
+
+def in_order(page: Page) -> Page:
+    """The page with its sections in SECTION_ORDER. A section the list misses goes just before the latest-readings
+    table (the test catches it)."""
+    order = SECTION_ORDER.get(page.slug, [])
+    rank = {sid: i for i, sid in enumerate(order)}
+    late = rank.get("datos", len(order)) - 0.5
+    page.sections.sort(key=lambda sec: rank.get(sec.id, late))
+    return page
+
+
 def section_pages(d: Data, f: F) -> list[Page]:
     from chilometro.site.fiscal import fiscal_page
     from chilometro.site.risk import risk_page
     from chilometro.site.trade import trade_page
 
-    return [activity_page(d, f), jobs_page(d, f), inflation_page(d, f), markets_page(d, f), trade_page(d, f),
-            fiscal_page(d, f), risk_page(d, f), international_page(d, f)]
+    return [in_order(page) for page in (
+        activity_page(d, f), jobs_page(d, f), inflation_page(d, f), markets_page(d, f), trade_page(d, f),
+        fiscal_page(d, f), risk_page(d, f), international_page(d, f))]
 
 
 EMBIG_PEERS = [("chile", "Chile", "Chile", 1), ("peru", "Perú", "Peru", 2), ("colombia", "Colombia", "Colombia", 3),

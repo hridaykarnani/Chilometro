@@ -757,7 +757,8 @@ def activity_rows(d: Data, f: F) -> list[Row]:
                    change="points", note="GfK Adimark"),
         _row_level(d, f, "imce", t("Confianza empresarial (IMCE)", "Business confidence (IMCE)"), 1, unit="",
                    change="points", note="ICARE-UAI"),
-        _row_growth(d, f, "ipv", t("Precios de vivienda (IPV), variación en 12 meses", "House prices (IPV), 12-month change")),
+        _row_growth(d, f, "ipv", t("Precios de vivienda (IPV), variación en 12 meses", "House prices (IPV), 12-month change"),
+                    note=t("en UF", "in UF")),
     ]
     retail = retail_yoy(d)
     if retail is not None:

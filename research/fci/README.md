@@ -1,6 +1,6 @@
 # A financial conditions index for Chile
 
-The research behind the index on Mercados, Condiciones financieras (`chilometro/site/fci.py`, rebuilt independently
+The research behind the index on Riesgos, Condiciones financieras (`chilometro/site/fci.py`, rebuilt independently
 in `measures/financial_conditions`). Written in December 2026: the index on December 25, the review of its weights,
 of the Federal Reserve's and the IMF's variables, the comparison with the IMF's index and the TVP-FAVAR on December 26.
 

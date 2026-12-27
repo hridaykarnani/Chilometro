@@ -1,6 +1,6 @@
 # Financial conditions (Condiciones financieras)
 
-A monthly index of how tight or loose financial conditions are in Chile, since February 1997, on Mercados.
+A monthly index of how tight or loose financial conditions are in Chile, since February 1997, on Riesgos (on Mercados until December 27, 2026).
 
 Twelve indicators in four channels, each signed so that a higher value means tighter conditions:
 

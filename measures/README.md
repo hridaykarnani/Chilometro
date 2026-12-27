@@ -51,7 +51,7 @@ INE's ENE databases (about 38 MB each; `data/ine/ene_flows_source.json` records 
 | [`underlying_median`](underlying_median/) | Underlying inflation: the median of nine readings | Inflación |  |
 | [`credit`](credit/) | Real bank credit | Mercados |  |
 | [`ipsa_daily`](ipsa_daily/) | Daily IPSA | Mercados | yes |
-| [`financial_conditions`](financial_conditions/) | Financial conditions index | Mercados |  |
+| [`financial_conditions`](financial_conditions/) | Financial conditions index | Riesgos |  |
 | [`long_rates`](long_rates/) | Long rates | Mercados |  |
 | [`policy_rules`](policy_rules/) | The TPM against Taylor-type rules | Mercados |  |
 | [`surprise_index`](surprise_index/) | Surprise indices and policy surprises | Mercados |  |

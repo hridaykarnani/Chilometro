@@ -559,10 +559,16 @@ def signals_section(d: Data, f: F) -> Section | None:
 
 
 def risk_page(d: Data, f: F) -> Page:
+    """Riesgos: the risk monitor and the recession signals, then the financial conditions index and the stress and
+    uncertainty indices, which moved here from Mercados on December 27, 2026."""
+    from chilometro.site.fci import fci_section
+    from chilometro.site.sections import stress_and_uncertainty
+
     t = f.t
-    sections = [s for s in (monitor_section(d, f), signals_section(d, f)) if s is not None]
+    sections = [s for s in (monitor_section(d, f), signals_section(d, f), fci_section(d, f), stress_and_uncertainty(d, f))
+                if s is not None]
     return Page("riesgos", t("Riesgos", "Risks"), t(
-        "Vulnerabilidades financieras y macroeconómicas frente a su historia, y las señales que suelen anticipar una "
-        "recesión.",
-        "Financial and macroeconomic vulnerabilities against their history, and the signals that often come before a "
-        "recession."), sections)
+        "Vulnerabilidades financieras y macroeconómicas frente a su historia, las señales que suelen anticipar una "
+        "recesión, las condiciones financieras, y el estrés y la incertidumbre en los mercados.",
+        "Financial and macroeconomic vulnerabilities against their history, the signals that often come before a "
+        "recession, financial conditions, and stress and uncertainty in markets."), sections)

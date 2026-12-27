@@ -1,7 +1,9 @@
 """The risk monitor's percentiles and the recession signals' readings, rebuilt with plain pandas.
 
 Percentile: the share of an indicator's own history (months or quarters) with a value as risky as the latest or less,
-so 100 is the riskiest on record. Higher is riskier for debt, delinquency, uncertainty, stress and spreads. Lower is
+so 100 is the riskiest on record. House prices against wages put the Banco Central's IPV, which is in UF, into pesos
+with the UF before dividing by nominal wages (until December 27, 2026 the site divided the UF index by pesos, so the
+ratio fell with inflation; this rebuild now checks it). Higher is riskier for debt, delinquency, uncertainty, stress and spreads. Lower is
 riskier for the yield curve (10 minus 2 years), lending standards (net % of banks easing), the current account and the
 net international investment position. Rebuilt here: the indicators read straight from a source file (the BDE series,
 the CMF's delinquency workbook, JP Morgan's EMBIG through Peru's central bank). Signals: the monthly 10-minus-2 spread,
@@ -58,6 +60,23 @@ def spread_10_2(root: Path) -> pd.Series:
     return months(both.iloc[:, 0] - both.iloc[:, 1]) if not both.empty else pd.Series(dtype=float)
 
 
+def homes_to_wages(root: Path) -> pd.Series:
+    """House prices against wages: the Banco Central's IPV, estimated from prices in UF, times the quarter's average
+    UF, over the quarter's average nominal wage index (IR), 2019 = 100."""
+    def quarterly(s: pd.Series) -> pd.Series:
+        return s.groupby(s.index.to_period("Q")).mean()
+
+    parts = [series(root, key) for key in ("ipv", "uf", "wages_ir")]
+    if any(s.empty for s in parts):
+        return pd.Series(dtype=float)
+    ipv, uf, wages = (quarterly(s) for s in parts)
+    ratio = (ipv * uf / wages).dropna()
+    if ratio.empty:
+        return pd.Series(dtype=float)
+    ratio.index = ratio.index.to_timestamp()
+    return ratio / ratio[ratio.index.year == 2019].mean() * 100
+
+
 def build(root: Path) -> dict:
     out = {}
     standards = pd.concat([series(root, f"bls_standards_{g}") for g in ("consumer", "mortgage", "sme", "large")],
@@ -65,6 +84,7 @@ def build(root: Path) -> dict:
     embig = months(table(root, "bcrp/embig.csv", "chile", "date"))
     pieces = {
         "hh_debt": (quarters(series(root, "hh_debt_income")), True),
+        "homes": (homes_to_wages(root), True),
         "firm_debt": (quarters(series(root, "firm_debt_gdp")), True),
         "epu": (months(series(root, "epu_chile")), True),
         "standards": (quarters(standards), False),

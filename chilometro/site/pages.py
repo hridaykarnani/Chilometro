@@ -1111,7 +1111,7 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "Surprises)."),
         ]),
         Topic("condiciones-financieras", t("Condiciones financieras", "Financial conditions"), [
-            t("El índice de condiciones financieras (Mercados) resume doce indicadores en cuatro canales: política "
+            t("El índice de condiciones financieras (Riesgos) resume doce indicadores en cuatro canales: política "
               "monetaria, crédito bancario, mercados locales y condiciones externas. Los indicadores se eligieron entre unos "
               "cincuenta candidatos con reglas que no miran la actividad: un signo claro (un alza estrecha las condiciones), "
               "sin tendencia de largo plazo (una tendencia lineal que explique 40% o más de su varianza se leería como "
@@ -1125,7 +1125,7 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "reemplazan la prima de riesgo de los bonos de empresas de Estados Unidos (excess bond premium) de la Junta "
               "de la Reserva Federal y el índice de estrés financiero de la Office of Financial Research, ambos de dominio "
               "público.",
-              "The financial conditions index (Markets) sums up twelve indicators in four channels: monetary policy, bank "
+              "The financial conditions index (Risks) sums up twelve indicators in four channels: monetary policy, bank "
               "credit, local markets and external conditions. They were chosen from about fifty candidates by rules that do "
               "not look at activity: a clear sign (a rise tightens conditions), no long-run trend (a linear trend "
               "explaining 40% or more of the variance would read as decades of ever looser or tighter conditions), moving "
@@ -1439,13 +1439,15 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "móviles sin desestacionalizar, con más error muestral que la nacional, y lo mismo vale para los ocupados y la "
               "informalidad por región: cada trimestre se compara con el mismo de un año antes. Los ocupados de las dieciséis "
               "regiones suman los del país. La vivienda frente a salarios divide el índice de precios de vivienda del Banco "
-              "Central por el índice de remuneraciones del INE.",
+              "Central, que se calcula con precios en UF y aquí se lleva a pesos con la UF promedio de cada trimestre, por "
+              "el índice de remuneraciones nominales del INE.",
               "Job ads per unemployed: the internet job-ads index (3-month average) over the seasonally adjusted number of "
               "unemployed (employed times the unemployment rate, both from INE), 2019 = 100. A Chilean version of the "
               "vacancies-to-unemployed ratio. Regional unemployment rates are unadjusted rolling quarters with more sampling "
               "error than the national one, and so are employment and informality by region: each quarter is compared with "
               "the same one a year earlier. The sixteen regions' employed add up to the country's. Homes against wages divides "
-              "the Banco Central's house price index by INE's wage index."),
+              "the Banco Central's house price index, computed from prices in UF and turned here into pesos with each "
+              "quarter's average UF, by INE's nominal wage index."),
             t("La curva de Beveridge pone cada mes en un plano: la tasa de desocupación desestacionalizada en el eje horizontal "
               "y, en el vertical, el mismo índice de avisos (promedio de 3 meses) dividido por la fuerza de trabajo "
               "desestacionalizada (ocupados / (1 − tasa)), con 2019 = 100. Dividir por la fuerza de trabajo y no por los "

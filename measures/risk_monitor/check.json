@@ -5,6 +5,7 @@
   "tolerance": 1e-06,
   "measures": [
     "risk_pct_hh_debt",
+    "risk_pct_homes",
     "risk_pct_firm_debt",
     "risk_pct_epu",
     "risk_pct_standards",

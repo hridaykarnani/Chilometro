@@ -5,9 +5,12 @@ Page: Riesgos. Site code: `chilometro/site/risk.py`.
 Each indicator is placed in its own history by its percentile: the share of its months or quarters with a value as risky
 as the latest or less, so 100 is the riskiest on record. A high percentile always means more risk: more household and
 firm debt, delinquency, uncertainty, financial stress, sovereign spread, external and public debt, and a flatter yield
-curve, tighter lending standards, a lower current account or net international investment position. The site also
-scores house prices against wages, the IPSA's fall from its 12-month high, interest on public debt and the fiscal
-balance, which need more steps than a single file and are not rebuilt here.
+curve, tighter lending standards, a lower current account or net international investment position. House prices
+against wages are rebuilt too: the Banco Central's house price index (IPV), which it estimates from prices in UF, times
+the quarter's average UF, over INE's nominal wage index, 2019 = 100. Until December 27, 2026 the site divided the IPV by
+nominal wages as it came, a price in UF over a wage in pesos, and the ratio fell with inflation to the lowest percentile
+on record (1, against 72 done right). The site also scores the IPSA's fall from its 12-month high, interest on public
+debt and the fiscal balance, which need more steps than a single file and are not rebuilt here.
 
 The signals are rules checked against the falls in GDP since 1996 (two quarters in a row): the inverted curve, unemployment
 0.5 points above its 12-month low, the real IPSA 20% below its 12-month high, copper 20% cheaper than a year earlier, the

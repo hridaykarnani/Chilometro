@@ -115,5 +115,6 @@ def test_the_page_carries_the_picker_in_both_languages(tmp_path):
     assert '<li class="pick" data-code="CHL" data-slot="1">' in spanish and 'aria-label="Remove Chile"' in english
     assert '<option value="ARG">Argentina</option>' in spanish and '<option value="CHL" disabled>Chile</option>' in spanish
     assert '<optgroup label="Country groups">' in english
-    # Internacional opens with world markets when there are any, then the comparison.
-    assert spanish.index('id="comparar"') < spanish.index('id="crecimiento"')
+    # Internacional opens with world markets, and the IMF's comparison, annual and slower, comes after the peers'
+    # monthly and quarterly figures (most important first, December 27, 2026).
+    assert spanish.index('id="crecimiento"') < spanish.index('id="comparar"')

@@ -1,4 +1,5 @@
-"""Mercados, Condiciones financieras: a monthly financial conditions index for Chile since 1997.
+"""Riesgos, Condiciones financieras (on Mercados until December 27, 2026): a monthly financial conditions index for
+Chile since 1997.
 
 Twelve indicators in four channels, each signed so that a higher value means tighter conditions:
 

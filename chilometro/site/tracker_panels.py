@@ -403,16 +403,21 @@ def informality_by_region(d: Data, f: F):
 
 
 def homes_to_wages(d: Data) -> pd.Series | None:
-    """The Banco Central's house price index (IPV) over INE's nominal wage index (IR, quarterly average), 2019 = 100."""
-    ipv, wages = d("ipv"), d("wages_ir")
-    if ipv is None or wages is None:
+    """House prices against wages, 2019 = 100: the Banco Central's house price index (IPV), which it estimates from
+    transaction prices in UF, turned into pesos with the quarter's average UF, over INE's nominal wage index (IR, the
+    quarter's average). Until December 27, 2026 the IPV was divided by nominal wages as it came, a price in UF over a
+    wage in pesos, so the ratio fell with every month of inflation: it read 71, the lowest on record, when in pesos it
+    stood near its 2019 level."""
+    ipv, wages, uf = d("ipv"), d("wages_ir"), d("uf")
+    if ipv is None or wages is None or uf is None:
         return None
-    w = wages.copy()
-    w.index = w.index.to_period("Q").to_timestamp()
-    w = w.groupby(level=0).mean()
-    p = ipv.copy()
-    p.index = p.index.to_period("Q").to_timestamp()
-    ratio = (p / w).dropna()
+
+    def quarterly(s: pd.Series) -> pd.Series:
+        s = s.copy()
+        s.index = s.index.to_period("Q").to_timestamp()
+        return s.groupby(level=0).mean()
+
+    ratio = (quarterly(ipv) * quarterly(uf) / quarterly(wages)).dropna()
     base = ratio[ratio.index.year == 2019]
     if ratio.empty or base.empty:
         return None
@@ -426,19 +431,26 @@ def house_price_panel(d: Data, f: F) -> Panel | None:
     if index is None:
         return None
     when, value = last(index)
+    peak_when, peak = index.idxmax(), float(index.max())
+    peak_es = peak_en = ""
+    if peak_when != when:
+        peak_es = f" Su máximo fue {f.num(peak, 0)}, en el {f.period(peak_when, 'QUARTERLY')}."
+        peak_en = f" Its peak was {f.num(peak, 0)}, in {f.period(peak_when, 'QUARTERLY')}."
     return Panel(
         t("Vivienda frente a salarios", "Homes against wages"),
         t(f"En el {f.period(when, 'QUARTERLY')}, el precio de la vivienda en relación con los salarios estaba en {f.num(value, 0)} "
-          f"(2019 = 100): {'más' if value > 100 else 'menos'} caro que en 2019 medido en salarios.",
+          f"(2019 = 100): {'más' if value > 100 else 'menos'} caro que en 2019 medido en salarios.{peak_es}",
           f"In {f.period(when, 'QUARTERLY')}, house prices relative to wages stood at {f.num(value, 0)} (2019 = 100): "
-          f"{'more' if value > 100 else 'less'} expensive than in 2019 measured in wages."),
+          f"{'more' if value > 100 else 'less'} expensive than in 2019 measured in wages.{peak_en}"),
         [chart(f, "chart-house-wages", t("Precio de la vivienda sobre salarios, índice 2019 = 100",
                                          "House prices over wages, index 2019 = 100"),
                [(t("Vivienda / salarios", "Homes / wages"), index, 1)], since="2012-01-01", xfmt="quarter",
                frequency="QUARTERLY", unit="", decimals=0, refs=[{"name": "2019", "value": 100}])],
-        t("Índice de precios de vivienda del Banco Central dividido por el índice de remuneraciones del INE (promedio del "
-          "trimestre). Mide cuántos meses de salario cuesta una vivienda tipo, no el costo del crédito.",
-          "The Banco Central's house price index over INE's wage index (quarterly average). It measures how many months of "
+        t("El índice de precios de vivienda del Banco Central se calcula con precios en UF: aquí se lleva a pesos con la UF "
+          "promedio del trimestre y se divide por el índice de remuneraciones nominales del INE (promedio del trimestre). "
+          "Mide cuántos meses de salario cuesta una vivienda tipo, no el costo del crédito.",
+          "The Banco Central's house price index is computed from prices in UF: here it is turned into pesos with the "
+          "quarter's average UF and divided by INE's nominal wage index (quarterly average). It measures how many months of "
           "pay a typical home costs, not the cost of a mortgage."),
     )
 

@@ -317,10 +317,10 @@ def trade_page(d: Data, f: F) -> Page:
     if rows:
         sections.append(Section("datos", t("Últimos datos", "Latest readings"), tables=[Table(t("Comercio internacional", "Trade"), rows)]))
     return Page("comercio", t("Comercio internacional", "Trade"), t(
-        "¿Cómo le va a Chile con el resto del mundo? Lo que exporta e importa, semana a semana y mes a mes, el cobre, la "
-        "cuenta corriente, los flujos de capital y el crédito comercial.",
-        "How is Chile doing with the rest of the world? What it exports and imports, week by week and month by month, copper, "
-        "the current account, capital flows and trade credit."), sections)
+        "¿Cómo le va a Chile con el resto del mundo? Lo que exporta e importa, el cobre, la cuenta corriente, el comercio "
+        "semana a semana, los flujos de capital y el crédito comercial.",
+        "How is Chile doing with the rest of the world? What it exports and imports, copper, the current account, trade "
+        "week by week, capital flows and trade credit."), sections)
 
 
 

@@ -77,6 +77,31 @@ def test_menu_items_carry_their_pages_sections():
     assert english["inflacion"].toggle == "Sections of the Inflation page"
 
 
+def test_pages_set_their_sections_in_the_agreed_order():
+    """Each page's sections follow SECTION_ORDER, most important first, and the
+    list places every section a page builds. The financial conditions index and the stress and uncertainty indices are
+    on Riesgos, not Mercados."""
+    from pathlib import Path
+
+    from chilometro.site.data import Data
+    from chilometro.site.fmt import ES, F
+    from chilometro.site.sections import SECTION_ORDER, section_pages
+
+    root = Path(__file__).resolve().parents[1]
+    if not (root / "data" / "series" / "_meta.csv").exists():
+        pytest.skip("no committed data")
+    d = Data(root / "data" / "series", root / "registry" / "calendar.csv", today=pd.Timestamp("2026-12-27").date())
+    pages = {page.slug: [sec.id for sec in page.sections] for page in section_pages(d, F(ES))}
+    for slug, ids in pages.items():
+        order = SECTION_ORDER[slug]
+        assert set(ids) <= set(order), (slug, sorted(set(ids) - set(order)))
+        assert ids == [sid for sid in order if sid in ids], slug
+        assert "datos" not in ids or ids[-1] == "datos", slug
+    assert "condiciones" in pages["riesgos"] and "estres" in pages["riesgos"]
+    assert "condiciones" not in pages["mercados"] and "estres" not in pages["mercados"]
+    assert pages["internacional"][0] == "mercados-globales"  
+
+
 def test_every_dropdown_link_reaches_a_section_in_its_language(tmp_path):
     """The menu's dropdowns: on every page, each page's sections
     under its name, linking to an id that exists there in the same language, with a button for the keyboard that

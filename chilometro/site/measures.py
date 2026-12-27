@@ -275,7 +275,7 @@ def new_measures(d: Data) -> dict[str, dict | None]:
     return out
 
 
-RISK_KEYS = ["hh_debt", "firm_debt", "epu", "standards", "stress", "embig", "curve", "current_account",
+RISK_KEYS = ["hh_debt", "homes", "firm_debt", "epu", "standards", "stress", "embig", "curve", "current_account",
              "external_debt", "niip", "public_debt", "delinquency_total", "delinquency_consumer",
              "delinquency_commercial"]
 

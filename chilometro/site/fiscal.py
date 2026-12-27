@@ -183,14 +183,14 @@ def fiscal_page(d: Data, f: F) -> Page:
 
     from chilometro.site.fiscal_parts import rule_rows
 
-    rows = fiscal_rows(d, f) + rule_rows(d, f)
+    rows = rule_rows(d, f) + fiscal_rows(d, f)  # the rule's structural balance first, as the page opens with the rule
     if rows:
         sections.append(Section("datos", t("Últimos datos", "Latest readings"), tables=[Table(t("Fiscal", "Fiscal"), rows)]))
     return Page("fiscal", t("Fiscal", "Public finances"), t(
-        "¿Cómo están las cuentas fiscales? La regla fiscal y la deuda, los ingresos, los gastos y los fondos soberanos del "
-        "Gobierno Central.",
-        "How are the public finances doing? The fiscal rule and the debt, the central government's revenue, spending and "
-        "sovereign funds."), sections)
+        "¿Cómo están las cuentas fiscales? La regla fiscal y la deuda, el balance, los ingresos y los gastos del Gobierno "
+        "Central, sus fondos soberanos y un simulador de la deuda.",
+        "How are the public finances doing? The fiscal rule and the debt, the central government's balance, revenue and "
+        "spending, its sovereign funds and a debt simulator."), sections)
 
 
 def interest_burden(d: Data) -> tuple[pd.Series | None, pd.Series | None]:
