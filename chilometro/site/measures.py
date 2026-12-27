@@ -119,10 +119,11 @@ def site_measures(d: Data) -> dict[str, dict]:
         out["gdp_tracker_qoq"] = _entry(track["quarter"], track["qoq_annualized"])
         out["gdp_tracker_yoy"] = _entry(track["quarter"], track["yoy"])
     out["job_ads_per_unemployed"] = _last(job_ads_per_unemployed(d))
-    revenue, spending = monthly(d, "fiscal_revenue"), monthly(d, "fiscal_spending")
+    from chilometro.site.fiscal_parts import SPENDING_PARTS, TAX_PARTS, flow, real_contributions
+
+    revenue, spending = flow(d, "fiscal_revenue"), flow(d, "fiscal_spending")
     if revenue is not None and spending is not None:
-        out["fiscal_balance_gdp"] = _last(share_of_gdp(rolling12((revenue - spending).dropna()), gdp_four_quarters(d)))
-    from chilometro.site.fiscal_parts import SPENDING_PARTS, TAX_PARTS, real_contributions
+        out["fiscal_balance_gdp"] = _last(share_of_gdp(rolling12(revenue - spending), gdp_four_quarters(d)))
 
     names = {"tax": ["vat", "income", "specific", "other"],
              "spending": ["subsidies", "pensions", "personnel", "capital", "other"]}

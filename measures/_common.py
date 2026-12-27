@@ -22,6 +22,23 @@ def series(root: Path, key: str) -> pd.Series:
     return pd.to_numeric(frame["value"], errors="coerce").set_axis(frame["date"]).dropna().sort_index()
 
 
+def monthly_run(s: pd.Series) -> pd.Series:
+    """A flow's last run of monthly observations, by period. The Banco Central's F051 fiscal operations series hold
+    yearly totals, then quarterly totals dated by each quarter's last month up to December 2011, then monthly figures:
+    everything up to the end of the last gap of more than two months is dropped, so no quarter's total passes for a
+    month's."""
+    if s.empty:
+        return s
+    gaps = s.index.to_series().diff().dt.days
+    breaks = gaps[gaps > 62]
+    if len(breaks):
+        s = s[s.index > breaks.index[-1]]
+    s = s.copy()
+    s.index = s.index.to_period("M")
+    s = s.groupby(level=0).last()
+    return s.reindex(pd.period_range(s.index[0], s.index[-1], freq="M")) if len(s) else s
+
+
 def contributors(root: Path) -> pd.DataFrame:
     path = Path(root) / "sp" / "contributors.csv"
     if not path.exists():

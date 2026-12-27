@@ -273,8 +273,7 @@ def debt_section(d: Data, f: F) -> Section | None:
         f"los bonos de reconocimiento y los aportes a los fondos soberanos. Por defecto, el promedio que implica la "
         f"proyección de Dipres hasta {int(data['dipres'][-1][0])} con estos supuestos." + past_es + " Déficit sobre las "
         "metas: puntos del PIB de déficit adicional cada año (negativo si el balance es mejor que las metas). Los niveles "
-        "son de "
-        "cierre de año: la deuda trimestral suele bajar en el cuarto trimestre.",
+        "son de cierre de año (el cuarto trimestre), por lo que pueden diferir del último dato trimestral.",
         f"Each year, the previous year's debt is divided by nominal GDP growth and the deficit and other flows are added. "
         f"Balance: the actual balance Dipres projects for {first} and the fiscal policy decree's structural balance "
         f"targets for the years after, as if the cycle closed, the last target held after. Growth: the long-run median of "
@@ -284,8 +283,7 @@ def debt_section(d: Data, f: F) -> Section | None:
         f"recognition bonds and contributions to the sovereign funds. By default, the average Dipres's projection through "
         f"{int(data['dipres'][-1][0])} implies with these assumptions." + past_en + " Deficit beyond the targets: points "
         "of GDP of additional deficit each year (negative if the balance beats the targets). Levels are at the end of "
-        "each year: "
-        "quarterly debt tends to fall in the fourth quarter.")
+        "each year (the fourth quarter), so they can differ from the latest quarterly figure.")
     return Section("simulador", t("Simulador de deuda", "Debt simulator"), t(
         "Hacia dónde va la deuda pública con distintos supuestos de crecimiento, inflación y déficit, frente al ancla de "
         "45% del PIB.",

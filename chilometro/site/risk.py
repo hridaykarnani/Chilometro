@@ -135,8 +135,9 @@ LABELS = {  # key: ((short label es, en), (what the value is, es, en))
 
 def indicators(d: Data) -> list[Indicator]:
     from chilometro.site.fiscal import bank_delinquency, gdp_four_quarters, interest_burden, share_of_gdp
+    from chilometro.site.fiscal_parts import flow
     from chilometro.site.recessions import real
-    from chilometro.site.trade import monthly, rolling12
+    from chilometro.site.trade import rolling12
     from chilometro.site.tracker_panels import homes_to_wages
 
     out: list[Indicator] = []
@@ -210,9 +211,9 @@ def indicators(d: Data) -> list[Indicator]:
     interest, _ = interest_burden(d)
     add("interest", "fisco", "Intereses de la deuda pública, % del PIB, 12 meses", "Interest on public debt, % of GDP, 12 months",
         1, interest, "MONTHLY", "%", 2)
-    revenue, spending = monthly(d, "fiscal_revenue"), monthly(d, "fiscal_spending")
+    revenue, spending = flow(d, "fiscal_revenue"), flow(d, "fiscal_spending")
     if revenue is not None and spending is not None:
-        balance = share_of_gdp(rolling12((revenue - spending).dropna()), gdp_four_quarters(d))
+        balance = share_of_gdp(rolling12(revenue - spending), gdp_four_quarters(d))
         add("balance", "fisco", "Balance del Gobierno Central, % del PIB, 12 meses",
             "Central government balance, % of GDP, 12 months", -1, balance, "MONTHLY")
     return out

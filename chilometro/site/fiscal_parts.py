@@ -50,9 +50,32 @@ def _cpi_average12(d: Data) -> pd.Series | None:
     return cpi.rolling(12, min_periods=12).mean() if cpi is not None else None
 
 
+MAX_GAP_DAYS = 62  # two months: one missing month at most inside a monthly run
+
+
+def flow(d: Data, key: str) -> pd.Series | None:
+    """A central government flow by month (CLP millions), on a regular monthly index. The Banco Central's F051
+    operations series hold yearly totals in the 1990s and quarterly totals, dated by each quarter's last month, up to
+    December 2011, before the monthly figures that start in January 2012, and three of them a stray value decades
+    earlier. Only the monthly run is kept: everything up to the last gap of more than two months, that gap's end
+    included (the quarterly total of December 2011), is left out, so a 12-month sum never counts a quarter's or a
+    year's total as one month's."""
+    s = d(key)
+    if s is None:
+        return None
+    s = s.dropna()
+    s.index = s.index.to_period("M").to_timestamp()
+    s = s[~s.index.duplicated(keep="last")].sort_index()
+    gaps = s.index.to_series().diff().dt.days
+    breaks = gaps[gaps > MAX_GAP_DAYS]
+    if len(breaks):
+        s = s[s.index > breaks.index[-1]]
+    return s.asfreq("MS") if len(s) else None
+
+
 def parts_sum(d: Data, keys: list[str]) -> pd.Series | None:
-    """The monthly sum of several series (only months all of them have), or None if one is missing."""
-    series = [monthly(d, k) for k in keys]
+    """The monthly sum of several flows (only months all of them have), or None if one is missing."""
+    series = [flow(d, k) for k in keys]
     if any(s is None for s in series):
         return None
     return pd.concat(series, axis=1, sort=True).sum(axis=1, min_count=len(series)).dropna()
@@ -86,15 +109,46 @@ def _plural(name_es: str) -> bool:
     return name_es.split()[0].endswith("s") or " y " in name_es
 
 
+# The parts as a sentence names them, with their articles: 'el IVA', 'los impuestos a la renta'.
+SUBJECTS = {
+    "IVA": ("el IVA", "VAT"),
+    "Impuestos a la renta": ("los impuestos a la renta", "income taxes"),
+    "Impuestos específicos (combustibles y tabaco)": ("los impuestos específicos", "specific taxes"),
+    "Subsidios y donaciones": ("los subsidios y donaciones", "subsidies and grants"),
+    "Prestaciones previsionales": ("las prestaciones previsionales", "pension benefits"),
+    "Personal": ("el gasto en personal", "personnel spending"),
+    "Inversión y transferencias de capital": ("la inversión y las transferencias de capital",
+                                              "investment and capital transfers"),
+}
+
+
+def _contributed(f: F, value: float, plural: bool) -> tuple[str, str]:
+    """'aportó 1,1 pp' or 'restaron 0,9 pp', the verb following the sign of the figure as printed."""
+    size = f.num(abs(value), 1)
+    if value < 0 and size.strip("0.,"):
+        return f"{'restaron' if plural else 'restó'} {size} pp", f"took away {size} pp"
+    return f"{'aportaron' if plural else 'aportó'} {size} pp", f"added {size} pp"
+
+
 def _top_two(f: F, row: pd.Series, parts: list) -> tuple[str, str]:
-    """'X added a pp and Y b pp' for the two parts that added (or took away) the most."""
+    """'X added a pp and Y took away b pp' for the two parts that added (or took away) the most."""
     named = [(float(row[es]), es, en) for keys, slot, es, en in parts if slot != 0]
     named.sort(key=lambda x: abs(x[0]), reverse=True)
-    (a, a_es, a_en), (b, b_es, b_en) = named[0], named[1]
-    lower = lambda s: s[0].lower() + s[1:] if s and not s[:3].isupper() else s  # noqa: E731
-    verb = "aportaron" if _plural(a_es) else "aportó"
-    return (f"{lower(a_es)} {verb} {f.pp(a)} y {lower(b_es)}, {f.pp(b)}",
-            f"{lower(a_en)} added {f.pp(a)} and {lower(b_en)}, {f.pp(b)}")
+    said = []
+    for value, es, en in named[:2]:
+        subject_es, subject_en = SUBJECTS.get(es, (es[0].lower() + es[1:], en[0].lower() + en[1:]))
+        said.append((subject_es, subject_en, *_contributed(f, value, _plural(es))))
+    (a_es, a_en, a_verb_es, a_verb_en), (b_es, b_en, b_verb_es, b_verb_en) = said
+    if not f.num(abs(named[1][0]), 1).strip("0.,"):
+        return f"{a_es} {a_verb_es}", f"{a_en} {a_verb_en}"  # the second part added nothing as printed
+    if a_verb_en.split(" ")[0] == b_verb_en.split(" ")[0]:
+        # Both added (or both took away): the second leaves the verb out.
+        return (f"{a_es} {a_verb_es} y {b_es}, {b_verb_es.split(' ', 1)[1]}",
+                f"{a_en} {a_verb_en} and {b_en} {b_verb_en.split(' ', 1)[1]}")
+    return f"{a_es} {a_verb_es} y {b_es} {b_verb_es}", f"{a_en} {a_verb_en} and {b_en} {b_verb_en}"
+
+
+SINGULAR = (("creció", "cayó", "no varió"), ("grew", "fell", "was unchanged"))
 
 
 def contributions_panel(d: Data, f: F, parts: list, cid: str, which: str) -> Panel | None:
@@ -107,10 +161,10 @@ def contributions_panel(d: Data, f: F, parts: list, cid: str, which: str) -> Pan
     month = f.period(when, "MONTHLY")
     if which == "taxes":
         title = t("Qué mueve la recaudación", "What drives tax revenue")
-        reading = t(f"La recaudación tributaria de los 12 meses a {month} varió {f.pct(row['total'], 1, signed=True)} en "
+        reading = t(f"La recaudación tributaria de los 12 meses a {month} {f.moved(row['total'], *SINGULAR)} en "
                     f"términos reales frente a los 12 meses anteriores: {es_top}.",
-                    f"Tax revenue over the 12 months to {month} changed {f.pct(row['total'], 1, signed=True)} in real "
-                    f"terms from the 12 months before: {en_top}.")
+                    f"Tax revenue over the 12 months to {month} {f.moved(row['total'], *SINGULAR)} in real terms from "
+                    f"the 12 months before: {en_top}.")
         total_name = t("Recaudación tributaria", "Tax revenue")
         note = t("Ingresos tributarios netos del Gobierno Central presupuestario (Dipres, publicados por el Banco Central): "
                  "sumas de 12 meses deflactadas por el IPC promedio de esos meses. Las barras suman la variación real "
@@ -120,10 +174,10 @@ def contributions_panel(d: Data, f: F, parts: list, cid: str, which: str) -> Pan
                  "line). Income taxes include April's annual return, net of refunds.")
     else:
         title = t("Qué mueve el gasto", "What drives spending")
-        reading = t(f"El gasto total del Gobierno Central de los 12 meses a {month} varió "
-                    f"{f.pct(row['total'], 1, signed=True)} en términos reales frente a los 12 meses anteriores: {es_top}.",
-                    f"The central government's total spending over the 12 months to {month} changed "
-                    f"{f.pct(row['total'], 1, signed=True)} in real terms from the 12 months before: {en_top}.")
+        reading = t(f"El gasto total del Gobierno Central de los 12 meses a {month} {f.moved(row['total'], *SINGULAR)} "
+                    f"en términos reales frente a los 12 meses anteriores: {es_top}.",
+                    f"The central government's total spending over the 12 months to {month} "
+                    f"{f.moved(row['total'], *SINGULAR)} in real terms from the 12 months before: {en_top}.")
         total_name = t("Gasto total", "Total spending")
         note = t("Gasto total del Gobierno Central (Dipres, publicado por el Banco Central): el gasto corriente por tipo más "
                  "la inversión y las transferencias de capital, sumas de 12 meses deflactadas por el IPC promedio de esos "
@@ -146,10 +200,10 @@ def contributions_panel(d: Data, f: F, parts: list, cid: str, which: str) -> Pan
 
 def transfers_share(d: Data) -> tuple[pd.Timestamp | None, float]:
     """Subsidies and pension benefits as a share of total spending over the latest 12 months, %."""
-    parts, total = parts_sum(d, ["fiscal_subsidies", "fiscal_pensions"]), monthly(d, "fiscal_spending")
+    parts, total = parts_sum(d, ["fiscal_subsidies", "fiscal_pensions"]), flow(d, "fiscal_spending")
     if parts is None or total is None:
         return None, float("nan")
-    share = (rolling12(parts.asfreq("MS")) / rolling12(total.asfreq("MS")) * 100).dropna()
+    share = (rolling12(parts.asfreq("MS")) / rolling12(total) * 100).dropna()
     return (share.index[-1], float(share.iloc[-1])) if len(share) else (None, float("nan"))
 
 
@@ -202,6 +256,24 @@ def projected(rows: pd.DataFrame | None, measure: str, after: int | None = None)
     return out[out.index > after] if after is not None else out
 
 
+METHOD_FROM = 2026  # Decreto Exento N°203 de 2026: the structural balance's methodology for estimates of 2026 on
+
+
+def decree_list(targets: pd.DataFrame) -> tuple[str, str]:
+    """'N°1.387 de 2024 para 2024, N°542 de 2025 para 2025, N°486 de 2026 desde 2026', from the targets file: each
+    decree with the first year it sets a target for ('desde' when it sets several)."""
+    es, en = [], []
+    for decree, years in targets.groupby("decree", sort=False).groups.items():
+        found = re.match(r"Decreto N°([\d.]+) de (\d{4})", str(decree))
+        if found is None:
+            continue
+        number, year = found.groups()
+        first, several = int(min(years)), len(years) > 1
+        es.append(f"N°{number} de {year} {'desde' if several else 'para'} {first}")
+        en.append(f"No. {number.replace('.', ',')} of {year} {'from' if several else 'for'} {first}")
+    return ", ".join(es), ", ".join(en)
+
+
 def rule_panel(d: Data, f: F) -> Panel | None:
     t = f.t
     history, targets = structural(d), read_targets()
@@ -245,6 +317,12 @@ def rule_panel(d: Data, f: F) -> Panel | None:
         title = report_title(f, report)
         reading += t(f" En {title}, la Dirección de Presupuestos proyecta un balance estructural de {es}.",
                      f" In {title}, the budget office projects a structural balance of {en}.")
+        if last_year < METHOD_FROM <= parts[0][0]:
+            # The closing figures shown use the old methodology and the projections the new one.
+            reading += t(f" Esas proyecciones usan la metodología que rige desde {METHOD_FROM}, que cambió el ajuste "
+                         f"cíclico de los ingresos.",
+                         f" Those projections use the methodology in force since {METHOD_FROM}, which changed the "
+                         f"cyclical adjustment of revenue.")
     years = lambda s: pd.Series(s.to_numpy(dtype=float), index=pd.to_datetime([f"{y}-01-01" for y in s.index]))  # noqa: E731
     lines = [(t("Balance estructural", "Structural balance"), years(history["structural"]), 1, "bars")]
     if len(ahead_structural):
@@ -253,6 +331,7 @@ def rule_panel(d: Data, f: F) -> Panel | None:
     if "actual" in history:
         lines.append((t("Balance efectivo", "Actual balance"), years(history["actual"]), 2, "points"))
     lines.append((t("Meta", "Target"), years(targets["target"]), 4, "points"))
+    decrees_es, decrees_en = decree_list(targets)
     return Panel(
         t("Balance estructural y su meta", "The structural balance and its target"), reading,
         [chart(f, "chart-structural-balance", t("Balance del Gobierno Central, % del PIB", "Central government balance, % of GDP"),
@@ -261,16 +340,32 @@ def rule_panel(d: Data, f: F) -> Panel | None:
                refs=[{"name": "", "value": 0}])],
         t("El balance estructural (o cíclicamente ajustado) es el que tendría el fisco con el PIB en su tendencia y el "
           "cobre y el litio a sus precios de referencia. Desde 2001 la política fiscal se fija una meta para él. Cifras de "
-          "cierre del informe anual de la Dirección de Presupuestos sobre el balance cíclicamente ajustado. Metas: las de "
-          "los decretos de política fiscal vigentes en cada año (N°1.387 de 2024 para 2024, N°542 de 2025 para 2025, "
-          "N°486 de 2026 desde 2026). Proyecciones: las del último Informe de Finanzas Públicas (IFP) trimestral para los "
-          "años sin cifra de cierre.",
+          "cierre del informe anual de la Dirección de Presupuestos sobre el balance cíclicamente ajustado, cada una con "
+          "la metodología vigente en su año: los cierres no se recalculan. Las estimaciones desde 2026 usan la del Decreto "
+          "Exento N°203 de 2026 del Ministerio de Hacienda, que reemplazó a la de 2023 y cambió el ajuste cíclico de los "
+          "ingresos, en especial los de la minería cuando el precio del cobre sube mucho. Según el Consejo Fiscal "
+          "Autónomo, con la nueva metodología el balance estructural de 2025 habría sido −3,1% del PIB en vez de −3,7%. "
+          "Metas: las de los decretos de política fiscal vigentes en cada año (" + decrees_es + "). Proyecciones: las del "
+          "último Informe de Finanzas Públicas (IFP) trimestral para los años sin cifra de cierre.",
           "The structural (cyclically adjusted) balance is the one the treasury would have with GDP at its trend and copper "
           "and lithium at their reference prices. Since 2001 fiscal policy sets a target for it. Closing figures from the "
-          "budget office's (Dipres) yearly report on the cyclically adjusted balance. Targets: those of the fiscal policy "
-          "decrees in force each year (No. 1,387 of 2024 for 2024, No. 542 of 2025 for 2025, No. 486 of 2026 from 2026). "
-          "Projections: those of the latest quarterly public finance report (IFP) for the years without a closing figure."),
+          "budget office's (Dipres) yearly report on the cyclically adjusted balance, each under the methodology in force "
+          "in its year: closings are not recalculated. Estimates from 2026 on use the one of the Finance Ministry's Exempt "
+          "Decree No. 203 of 2026, which replaced the 2023 methodology and changed the cyclical adjustment of revenue, "
+          "mining revenue above all when the copper price rises sharply. By the Autonomous Fiscal Council's estimate, "
+          "under the new methodology the 2025 structural balance would have been −3.1% of GDP instead of −3.7%. Targets: "
+          "those of the fiscal policy decrees in force each year (" + decrees_en + "). Projections: those of the latest "
+          "quarterly public finance report (IFP) for the years without a closing figure."),
     )
+
+
+def anchor_decree(targets: pd.DataFrame) -> tuple[str, str]:
+    """The decree in force for the latest target year, 'N°486 de 2026' / 'No. 486 of 2026'."""
+    found = re.match(r"Decreto N°([\d.]+) de (\d{4})", str(targets["decree"].iloc[-1])) if len(targets) else None
+    if found is None:
+        return "vigente", "in force"
+    number, year = found.groups()
+    return f"N°{number} de {year}", f"No. {number.replace('.', ',')} of {year}"
 
 
 def debt_anchor_panel(d: Data, f: F) -> Panel | None:
@@ -291,10 +386,10 @@ def debt_anchor_panel(d: Data, f: F) -> Panel | None:
                  f", {f.num(abs(room), 1)} points {'below' if room >= 0 else 'above'} the {f.pct(DEBT_ANCHOR, 0)} of GDP "
                  f"anchor set by the fiscal policy decree.")
     if n_when is not None:
-        reading += t(f" La deuda neta, que descuenta los activos financieros del Tesoro, era {f.pct(n_value)} del PIB al "
-                     f"{f.period(n_when, 'QUARTERLY')}.",
-                     f" Net debt, which subtracts the Treasury's financial assets, was {f.pct(n_value)} of GDP at "
-                     f"{f.period(n_when, 'QUARTERLY')}.")
+        reading += t(f" La deuda neta, que descuenta todos los activos financieros del Gobierno Central, era "
+                     f"{f.pct(n_value)} del PIB al {f.period(n_when, 'QUARTERLY')}.",
+                     f" Net debt, which subtracts all the central government's financial assets, was {f.pct(n_value)} of "
+                     f"GDP at {f.period(n_when, 'QUARTERLY')}.")
     report, rows = projections(d)
     path = projected(rows, "gross_debt")
     if len(path) >= 2:
@@ -317,19 +412,23 @@ def debt_anchor_panel(d: Data, f: F) -> Panel | None:
     lines = [(t("Deuda bruta", "Gross debt"), gross, 1)]
     if net is not None:
         lines.append((t("Deuda neta", "Net debt"), net, 2))
+    decree_es, decree_en = anchor_decree(read_targets())
     return Panel(
         t("La deuda frente a su ancla", "Debt against its anchor"), reading,
         [chart(f, "chart-debt-anchor", t("Deuda del Gobierno Central, % del PIB", "Central government debt, % of GDP"),
                lines, since="2006-01-01", start="2006-01-01", xfmt="quarter", frequency="QUARTERLY",
                refs=[{"name": t("Ancla de deuda bruta (45%)", "Gross debt anchor (45%)"), "value": DEBT_ANCHOR,
                       "label": t("Ancla, 45%", "Anchor, 45%")}])],
-        t("Dirección de Presupuestos, publicada por el Banco Central. El Decreto de Política Fiscal N°486 de 2026 fija como "
-          "ancla de mediano plazo una deuda bruta del Gobierno Central de 45% del PIB, el mismo nivel prudente de los "
-          "decretos anteriores. Deuda neta: deuda bruta menos los activos financieros del Tesoro Público (entre ellos, los "
-          "fondos soberanos).",
-          "Budget office (Dipres), as published by the Banco Central. Fiscal policy decree No. 486 of 2026 sets a "
-          "medium-term anchor of central government gross debt at 45% of GDP, the same prudent level as the decrees "
-          "before it. Net debt: gross debt minus the Treasury's financial assets (the sovereign funds among them)."),
+        t(f"Deuda bruta: Dirección de Presupuestos, publicada por el Banco Central. El Decreto de Política Fiscal "
+          f"{decree_es} fija como ancla de mediano plazo una deuda bruta del Gobierno Central de 45% del PIB, el mismo "
+          f"nivel prudente de los decretos desde 2022. Deuda neta: la del Informe de Estadísticas de la Deuda Pública del "
+          f"Ministerio de Hacienda, la deuda bruta menos todos los activos financieros del Gobierno Central, en pesos "
+          f"(caja, inversiones y préstamos) y en moneda extranjera (entre ellos, los fondos soberanos).",
+          f"Gross debt: budget office (Dipres), as published by the Banco Central. Fiscal policy decree {decree_en} sets "
+          f"a medium-term anchor of central government gross debt at 45% of GDP, the same prudent level as the decrees "
+          f"since 2022. Net debt: that of the Finance Ministry's public debt statistics report, gross debt minus all the "
+          f"central government's financial assets, in pesos (cash, investments and loans) and in foreign currency (the "
+          f"sovereign funds among them)."),
     )
 
 
@@ -378,39 +477,55 @@ def funds_panel(d: Data, f: F) -> Panel | None:
                lines, since="2007-03-01", start="2007-03-01", unit="", decimals=0, fmt=lambda v: money(v))],
         t("Activos consolidados del Tesoro Público (Dirección de Presupuestos), publicados por el "
           "Banco Central. El FEES financia déficits y puede usarse para pagar deuda. El FRP respalda obligaciones "
-          "previsionales del Estado. Los otros activos del Tesoro son sus demás inversiones financieras, en pesos y en "
-          "dólares. No incluyen los fondos para fines específicos (como el de apoyo regional o el de tratamientos de alto "
-          "costo).",
+          "previsionales del Estado. Desde agosto de 2025 incluye lo traspasado al Fondo Autónomo de Protección "
+          "Previsional, como en los informes de Dipres. Los otros activos del Tesoro son sus demás inversiones "
+          "financieras, en pesos y en dólares. No incluyen los fondos para fines específicos (como el de apoyo regional o "
+          "el de tratamientos de alto costo).",
           "The Treasury's consolidated assets (budget office, Dipres), as published by the Banco Central. The "
-          "FEES funds deficits and can be used to pay down debt. The FRP backs the State's pension obligations. The "
-          "Treasury's other assets are its remaining financial investments, in pesos and dollars. They exclude the funds "
-          "earmarked for specific purposes (such as the regional support fund or the fund for high-cost treatments)."),
+          "FEES funds deficits and can be used to pay down debt. The FRP backs the State's pension obligations. Since "
+          "August 2025 it includes what was transferred to the Autonomous Pension Protection Fund, as in Dipres's "
+          "reports. The Treasury's other assets are its remaining financial investments, in pesos and dollars. They "
+          "exclude the funds earmarked for specific purposes (such as the regional support fund or the fund for "
+          "high-cost treatments)."),
     )
 
 
-def rule_rows(d: Data, f: F) -> list[Row]:
-    """Rows for the Fiscal table: net debt, the sovereign funds and the structural balance."""
+def net_debt_row(d: Data, f: F) -> Row | None:
+    """The table's net debt row (the Finance Ministry's public debt statistics, quarterly)."""
     t = f.t
-    rows = []
     net = d("fiscal_net_debt_gdp")
     when, value = last(net)
-    if when is not None:
-        year_ago = net.get(when - pd.DateOffset(years=1))
-        rows.append(Row(t("Deuda neta del Gobierno Central, % del PIB", "Central government net debt, % of GDP"),
-                        f.pct(value), f.period(when, "QUARTERLY"),
-                        f"{f.pp(value - float(year_ago))} {t('en un año', 'in a year')}" if year_ago is not None else "",
-                        "Dipres", d.released(f, "fiscal_net_debt_gdp", when)))
+    if when is None:
+        return None
+    year_ago = net.get(when - pd.DateOffset(years=1))
+    return Row(t("Deuda neta del Gobierno Central, % del PIB", "Central government net debt, % of GDP"),
+               f.pct(value), f.period(when, "QUARTERLY"),
+               f"{f.pp(value - float(year_ago))} {t('en un año', 'in a year')}" if year_ago is not None else "",
+               "Hacienda", d.released(f, "fiscal_net_debt_gdp", when))
+
+
+def funds_row(d: Data, f: F) -> Row | None:
+    """The table's row for the two sovereign funds together, US$ millions at the end of the month."""
+    t = f.t
     fees, frp = d("fiscal_fees_usd"), d("fiscal_frp_usd")
-    if fees is not None and frp is not None:
-        funds = (fees + frp).dropna()
-        when, value = last(funds)
-        if when is not None:
-            before = funds.get(when - pd.DateOffset(years=1))
-            change = (f"{f.pct((value / float(before) - 1) * 100, 1, signed=True)} {t('en un año', 'in a year')}"
-                      if before is not None else "")
-            rows.append(Row(t("Fondos soberanos (FEES y FRP), millones de US$", "Sovereign funds (FEES and FRP), US$ millions"),
-                            f.num(value, 0), f.period(when, "MONTHLY"), change, "Dipres",
-                            d.released(f, "fiscal_fees_usd", when)))
+    if fees is None or frp is None:
+        return None
+    funds = (fees + frp).dropna()
+    when, value = last(funds)
+    if when is None:
+        return None
+    before = funds.get(when - pd.DateOffset(years=1))
+    change = (f"{f.pct((value / float(before) - 1) * 100, 1, signed=True)} {t('en un año', 'in a year')}"
+              if before is not None else "")
+    return Row(t("Fondos soberanos (FEES y FRP), millones de US$", "Sovereign funds (FEES and FRP), US$ millions"),
+               f.num(value, 0), f.period(when, "MONTHLY"), change, "Dipres", d.released(f, "fiscal_fees_usd", when))
+
+
+def structural_rows(d: Data, f: F) -> list[Row]:
+    """The table's rows for the fiscal rule: the last closing structural balance and the newest projection after it,
+    each against its target."""
+    t = f.t
+    rows = []
     history, targets = structural(d), read_targets()
     if history is not None:
         year = int(history.index[-1])
@@ -432,5 +547,5 @@ def rule_rows(d: Data, f: F) -> list[Row]:
 
 
 __all__ = ["TAX_PARTS", "SPENDING_PARTS", "DEBT_ANCHOR", "real_contributions", "contributions_panel", "rule_panel",
-           "transfers_share",
-           "debt_anchor_panel", "funds_panel", "FUNDS", "read_targets", "structural", "rule_rows"]
+           "transfers_share", "flow", "debt_anchor_panel", "funds_panel", "FUNDS", "read_targets", "structural",
+           "structural_rows", "net_debt_row", "funds_row"]

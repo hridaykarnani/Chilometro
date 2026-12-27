@@ -1404,12 +1404,16 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
         ]),
         Topic("fiscal-metodo", t("Cuentas fiscales y crédito", "Public finances and credit"), [
             t("Ingresos y gastos del Gobierno Central total, base devengada, de la Dirección de Presupuestos tal como los publica "
-              "el Banco Central. El balance en 12 meses como % del PIB usa el PIB nominal de los cuatro trimestres más recientes "
-              "disponibles, y coincide con el que informa la Dipres (−1,5% del PIB en octubre de 2026). Las variaciones reales "
-              "deflactan las sumas de 12 meses con el IPC promedio del mismo período.",
+              "el Banco Central. Son mensuales desde enero de 2012: antes, la BDE tiene totales trimestrales y anuales, que el "
+              "sitio deja fuera, así que las sumas de 12 meses empiezan en diciembre de 2012. El balance en 12 meses como % del "
+              "PIB usa el PIB nominal de los cuatro trimestres más recientes disponibles, y coincide con el que informa la "
+              "Dipres (−1,5% del PIB en octubre de 2026) y, cada diciembre desde 2012, con su balance efectivo del año. Las "
+              "variaciones reales deflactan las sumas de 12 meses con el IPC promedio del mismo período.",
               "Revenue and spending of the total central government, accrual basis, from the budget office (Dipres) as the "
-              "Banco Central publishes them. The 12-month balance as % of GDP uses nominal GDP over the latest four quarters "
-              "available, and matches the one Dipres reports (−1.5% of GDP in October 2026). Real changes deflate the 12-month "
+              "Banco Central publishes them. They are monthly from January 2012: before that the BDE holds quarterly and yearly "
+              "totals, which the site leaves out, so the 12-month sums start in December 2012. The 12-month balance as % of GDP "
+              "uses nominal GDP over the latest four quarters available, and matches the one Dipres reports (−1.5% of GDP in "
+              "October 2026) and, every December since 2012, its actual balance for the year. Real changes deflate the 12-month "
               "sums by the average CPI of the same period."),
             t("Qué mueve la recaudación y el gasto: cada parte se suma en 12 meses y se deflacta por el IPC promedio de esos "
               "meses. Su aporte es su variación real dividida por el total de los 12 meses anteriores, de modo que los aportes "
@@ -1427,9 +1431,13 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "16.6% in real terms in 2023 from 2022, the same figure Dipres publishes."),
             t("Regla fiscal: el balance estructural (o cíclicamente ajustado) estima el balance que tendría el fisco con el PIB "
               "en su tendencia y el cobre y el litio a sus precios de referencia. Cada año es la cifra de cierre que la Dipres "
-              "publicó con la metodología y las cuentas nacionales de su momento, no una reestimación de toda la historia. Las "
+              "publicó con la metodología y las cuentas nacionales de su momento, no una reestimación de toda la historia. "
+              "Las estimaciones desde 2026 usan la metodología del Decreto Exento N°203 de 2026 del Ministerio de Hacienda, "
+              "que cambió el ajuste cíclico de los ingresos, y las de años anteriores la de 2023. Las "
               "metas son las de los decretos de política fiscal vigentes en cada año, con su fuente en "
-              "registry/fiscal_targets.csv. El ancla de deuda bruta de 45% del PIB, la del Decreto N°486 de 2026. Para los años "
+              "registry/fiscal_targets.csv. El ancla de deuda bruta de 45% del PIB, la del Decreto N°486 de 2026. La deuda "
+              "neta es la del Informe de Estadísticas de la Deuda Pública del Ministerio de Hacienda: la deuda bruta menos "
+              "todos los activos financieros del Gobierno Central, no solo los del Tesoro. Para los años "
               "sin cifra de cierre, el sitio muestra las proyecciones del último Informe de Finanzas Públicas trimestral: "
               "el balance efectivo y el estructural de las tablas de su anexo I (el año en curso y, en el informe del tercer "
               "trimestre, el del presupuesto) y la deuda bruta de mediano plazo. Los fondos "
@@ -1437,9 +1445,13 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "consolidados del Tesoro Público.",
               "Fiscal rule: the structural (cyclically adjusted) balance estimates the balance the treasury would have with GDP "
               "at its trend and copper and lithium at their reference prices. Each year is the closing figure Dipres published "
-              "with the methodology and national accounts of its time, not a re-estimate of the whole history. The targets are "
+              "with the methodology and national accounts of its time, not a re-estimate of the whole history. Estimates from "
+              "2026 on use the methodology of the Finance Ministry's Exempt Decree No. 203 of 2026, which changed the cyclical "
+              "adjustment of revenue, and those of earlier years the 2023 one. The targets are "
               "those of the fiscal policy decrees in force each year, with their source in registry/fiscal_targets.csv. The "
-              "45% of GDP anchor for gross debt is Decree No. 486 of 2026's. For the years without a closing figure, the site "
+              "45% of GDP anchor for gross debt is Decree No. 486 of 2026's. Net debt is the one in the Finance Ministry's "
+              "public debt statistics report: gross debt minus all the central government's financial assets, not only the "
+              "Treasury's. For the years without a closing figure, the site "
               "shows the projections of the latest quarterly public finance report: the actual and structural balances from "
               "its annex I tables (the current year and, in the third-quarter report, the budget year) and medium-term gross "
               "debt. The sovereign funds and the Treasury's other "

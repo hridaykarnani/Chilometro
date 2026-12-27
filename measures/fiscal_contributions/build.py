@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd  # noqa: E402
 
-from _common import entry, series  # noqa: E402
+from _common import entry, monthly_run, series  # noqa: E402
 
 TAXES = {
     "vat": ["fiscal_tax_vat"],
@@ -45,7 +45,8 @@ def contributions(root: Path, parts: dict[str, list[str]]) -> tuple[pd.Period, d
     cpi = monthly(root, "cpi_index")
     real = {}
     for name, keys in parts.items():
-        flows = [monthly(root, k) for k in keys]
+        # Monthly figures only: the spending series hold quarterly totals up to December 2011.
+        flows = [monthly_run(series(root, k)).dropna() for k in keys]
         if any(f.empty for f in flows):
             return None
         joined = pd.concat(flows, axis=1, join="inner").sum(axis=1)

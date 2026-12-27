@@ -8,8 +8,8 @@ import pytest
 
 from chilometro.site.data import Data
 from chilometro.site.fiscal_parts import (DEBT_ANCHOR, SPENDING_PARTS, TAX_PARTS, contributions_panel,
-                                           debt_anchor_panel, funds_panel, read_targets, real_contributions,
-                                           rule_panel, rule_rows)
+                                           debt_anchor_panel, decree_list, flow, funds_panel, funds_row,
+                                           read_targets, real_contributions, rule_panel, structural_rows)
 from chilometro.site.fmt import DASH, EN, ES, F
 from chilometro.tidy import write_series
 
@@ -48,15 +48,25 @@ def test_contributions_are_real(tmp_path):
 def test_tax_panel_names_the_largest_contributions(tmp_path):
     write_taxes(tmp_path / "series")
     panel = contributions_panel(Data(tmp_path / "series"), F(ES), TAX_PARTS, "chart-x", "taxes")
-    assert panel.reading.startswith("La recaudación tributaria de los 12 meses a oct 2026 varió +1,7% en términos reales")
-    assert "IVA aportó +1,7 pp" in panel.reading
+    assert panel.reading == ("La recaudación tributaria de los 12 meses a oct 2026 creció 1,7% en términos reales "
+                             "frente a los 12 meses anteriores: el IVA aportó 1,7 pp.")  # nothing else moved
     english = contributions_panel(Data(tmp_path / "series"), F(EN), TAX_PARTS, "chart-x", "taxes").reading
-    assert "VAT added +1.7 pp" in english
-    # Income taxes ahead: a plural subject takes a plural verb.
+    assert english.startswith("Tax revenue over the 12 months to Oct 2026 grew 1.7% in real terms")
+    assert english.endswith(": VAT added 1.7 pp.")
+    # Income taxes ahead: a plural subject takes a plural verb, and the second part's verb is left out.
     write_series("fiscal_tax_income", pd.Series([130.0 if m in LAST12 else 100.0 for m in MONTHS], index=MONTHS),
                  tmp_path / "series")
     reading = contributions_panel(Data(tmp_path / "series"), F(ES), TAX_PARTS, "chart-x", "taxes").reading
-    assert ": impuestos a la renta aportaron +5,0 pp y IVA, +1,7 pp." in reading
+    assert ": los impuestos a la renta aportaron 5,0 pp y el IVA, 1,7 pp." in reading
+    english = contributions_panel(Data(tmp_path / "series"), F(EN), TAX_PARTS, "chart-x", "taxes").reading
+    assert english.endswith(": income taxes added 5.0 pp and VAT 1.7 pp.")
+    # Specific taxes falling: the verb follows the sign, and the total's too.
+    write_series("fiscal_tax_specific", pd.Series([20.0 if m in LAST12 else 100.0 for m in MONTHS], index=MONTHS),
+                 tmp_path / "series")
+    write_series("fiscal_tax_income", pd.Series(100.0, index=MONTHS), tmp_path / "series")
+    reading = contributions_panel(Data(tmp_path / "series"), F(ES), TAX_PARTS, "chart-x", "taxes").reading
+    assert "cayó 11,7% en términos reales" in reading  # (120 - 960) / 7,200
+    assert ": los impuestos específicos restaron 13,3 pp y el IVA aportó 1,7 pp." in reading
     # A part's series missing: no panel.
     assert contributions_panel(Data(tmp_path / "series"), F(ES), SPENDING_PARTS, "chart-y", "spending") is None
 
@@ -103,12 +113,12 @@ def test_rule_panel_compares_the_balance_with_its_target(tmp_path):
 def test_rule_rows_date_the_structural_balance_only_when_a_pull_saw_it(tmp_path):
     (tmp_path / "series").mkdir()
     write_structural(tmp_path)
-    row = rule_rows(Data(tmp_path / "series"), F(ES))[-1]
+    row = structural_rows(Data(tmp_path / "series"), F(ES))[0]
     assert (row.label, row.value, row.period, row.change) == ("Balance estructural, % del PIB", "−3,7%", "2025",
                                                               "meta −1,6%")
     assert str(row.released) == DASH
     write_structural(tmp_path, seen_at="2027-05-04T13:20:00+00:00")
-    row = rule_rows(Data(tmp_path / "series"), F(ES))[-1]
+    row = structural_rows(Data(tmp_path / "series"), F(ES))[0]
     assert str(row.released) not in ("", DASH)
 
 
@@ -134,7 +144,7 @@ def test_funds_panel_in_dollars(tmp_path):
                        "millones y el Fondo de Reserva de Pensiones (FRP), US$ 10.650 millones. Un año antes, US$ 4.000 "
                        "millones y US$ 10.050 millones. Los demás activos financieros del Tesoro sumaban US$ 3.500 "
                        "millones.")
-    row = [r for r in rule_rows(d, F(ES)) if r.label.startswith("Fondos soberanos")][0]
+    row = funds_row(d, F(ES))
     assert (row.value, row.period) == ("14.650", "oct 2026")
     assert row.change.startswith("+4,3%")  # 14,650 against 14,050
 
@@ -158,7 +168,11 @@ def test_projections_join_the_rule_and_the_debt_readings(tmp_path):
     d = Data(tmp_path / "series")
     rule = rule_panel(d, F(ES))
     assert rule.reading.endswith("En el Informe de Finanzas Públicas del tercer trimestre de 2026, la Dirección de "
-                                 "Presupuestos proyecta un balance estructural de −2,3% para 2026 y −1,8% para 2027.")
+                                 "Presupuestos proyecta un balance estructural de −2,3% para 2026 y −1,8% para 2027. "
+                                 "Esas proyecciones usan la metodología que rige desde 2026, que cambió el ajuste "
+                                 "cíclico de los ingresos.")
+    assert "Decreto Exento N°203 de 2026" in rule.footnote and "−3,1% del PIB en vez de −3,7%" in rule.footnote
+    assert "(N°1.387 de 2024 para 2024, N°542 de 2025 para 2025, N°486 de 2026 desde 2026)" in rule.footnote
     names = [series["name"] for series in rule.charts[0].spec["series"]]
     assert "Proyección de la Dipres (IFP 3T26)" in names
     english = rule_panel(d, F(EN)).reading
@@ -166,5 +180,35 @@ def test_projections_join_the_rule_and_the_debt_readings(tmp_path):
     debt = debt_anchor_panel(d, F(ES)).reading
     assert debt.endswith("proyecta una deuda bruta de 42,7% del PIB al cierre de 2026, con un máximo de 44,0% en 2029, "
                          "bajo el ancla de 45%.")
-    row = [r for r in rule_rows(d, F(ES)) if r.label.startswith("Balance estructural proyectado")][0]
+    row = [r for r in structural_rows(d, F(ES)) if r.label.startswith("Balance estructural proyectado")][0]
     assert (row.value, row.period, row.change, row.note) == ("−2,3%", "2026", "meta −2,6%", "Dipres, IFP 3T26")
+
+
+def test_flow_keeps_only_the_monthly_run(tmp_path):
+    """Synthetic, shaped like the BDE's F051 operations: a stray early value, yearly totals, quarterly totals dated by
+    each quarter's last month up to December 2011, then monthly figures."""
+    index = ([pd.Timestamp("1953-03-01")] + list(pd.date_range("1990-01-01", "1995-01-01", freq="YS"))
+             + list(pd.date_range("1996-03-01", "2011-12-01", freq="QS-DEC") + pd.offsets.MonthBegin(0))
+             + list(pd.date_range("2012-01-01", "2013-12-01", freq="MS")))
+    values = [5.0] + [1200.0] * 6 + [300.0] * (len(index) - 7 - 24) + [100.0] * 24
+    write_series("fiscal_revenue", pd.Series(values, index=pd.DatetimeIndex(index)), tmp_path / "series")
+    monthly = flow(Data(tmp_path / "series"), "fiscal_revenue")
+    assert monthly.index[0] == pd.Timestamp("2012-01-01") and len(monthly) == 24 and (monthly == 100.0).all()
+    assert monthly.index.freqstr == "MS"
+
+
+def test_decree_list_names_each_decree_once():
+    es, en = decree_list(read_targets())
+    assert es.startswith("N°1.387 de 2024 para 2024, N°542 de 2025 para 2025, N°486 de 2026 desde 2026")
+    assert en.startswith("No. 1,387 of 2024 for 2024")
+
+
+def test_debt_note_names_all_financial_assets(tmp_path):
+    quarters = pd.date_range("2024-01-01", "2026-07-01", freq="QS")
+    write_series("fiscal_debt_gdp", pd.Series(44.0, index=quarters), tmp_path / "series")
+    write_series("fiscal_net_debt_gdp", pd.Series(27.0, index=quarters[:-1]), tmp_path / "series")
+    panel = debt_anchor_panel(Data(tmp_path / "series"), F(ES))
+    assert "La deuda neta, que descuenta todos los activos financieros del Gobierno Central, era 27,0% del PIB" in (
+        panel.reading)
+    assert "El Decreto de Política Fiscal N°486 de 2026 fija como ancla" in panel.footnote
+    assert "Informe de Estadísticas de la Deuda Pública del Ministerio de Hacienda" in panel.footnote

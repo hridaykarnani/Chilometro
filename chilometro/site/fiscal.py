@@ -10,7 +10,8 @@ from chilometro.site.data import Data
 from chilometro.site.fmt import DASH, F, _ok, last
 from chilometro.site.home import Panel, Row, Table
 from chilometro.site.sections import Page, Section
-from chilometro.site.trade import monthly, rolling12
+from chilometro.site.fiscal_parts import flow
+from chilometro.site.trade import rolling12
 
 
 def revenue_lede(t):
@@ -70,15 +71,31 @@ def trillions(f: F, value_millions: float) -> str:
     return f.t(f"${f.num(value_millions / 1e6, 1)} billones", f"CLP {f.num(value_millions / 1e6, 1)} trillion")
 
 
+# The F051 flows are monthly from January 2012 (``fiscal_parts.flow``): their first 12-month sums end in December 2012.
+FLOWS_SHOWN = "2012-12-01"
+PLURAL = (("crecieron", "cayeron", "no variaron"), ("grew", "fell", "were unchanged"))
+
+
+def real_moves(f: F, revenue: float, spending: float) -> str:
+    """'crecieron 7,2% y los gastos, 1,7%' or 'crecieron 7,2% y los gastos cayeron 0,5%': the verbs follow the signs
+    of the figures as printed, the second left out when it would repeat the first."""
+    first = f.moved(revenue, *PLURAL)
+    second = f.moved(spending, *PLURAL)
+    same = first.split(" ")[0] == second.split(" ")[0] and f.pct(abs(spending), 1) in second
+    if same:
+        return f.t(f"{first} y los gastos, {f.pct(abs(spending), 1)}", f"{first} and spending {f.pct(abs(spending), 1)}")
+    return f.t(f"{first} y los gastos {second}", f"{first} and spending {second}")
+
+
 def fiscal_page(d: Data, f: F) -> Page:
     t = f.t
     sections: list[Section] = []
-    revenue, spending = monthly(d, "fiscal_revenue"), monthly(d, "fiscal_spending")
+    revenue, spending = flow(d, "fiscal_revenue"), flow(d, "fiscal_spending")
     cpi = d("cpi_index")
     gdp4 = gdp_four_quarters(d)
     if revenue is not None and spending is not None:
-        balance = (revenue - spending).dropna()
-        balance12, revenue12 = rolling12(balance), rolling12(revenue)
+        # Both flows on one monthly index: a 12-month sum needs the 12 months of both.
+        balance12, revenue12 = rolling12(revenue - spending), rolling12(revenue)
         when, value = last(balance12)
         ratio = share_of_gdp(balance12, gdp4)
         r_when, r_value = last(ratio)
@@ -89,18 +106,18 @@ def fiscal_page(d: Data, f: F) -> Page:
             f"En los 12 meses a {f.period(when, 'MONTHLY')}, el Gobierno Central registró un "
             f"{'déficit' if value < 0 else 'superávit'} de {trillions(f, abs(value))}"
             + (f", {f.pct(abs(r_value))} del PIB" if _ok(r_value) else "") +
-            f". En términos reales, los ingresos de esos 12 meses variaron {f.pct(rv, 1, signed=True)} y los gastos "
-            f"{f.pct(sv, 1, signed=True)} frente a los 12 meses anteriores.",
+            f". En términos reales, los ingresos de esos 12 meses {real_moves(f, rv, sv)} frente a los 12 meses "
+            f"anteriores.",
             f"In the 12 months to {f.period(when, 'MONTHLY')}, the central government ran a "
             f"{'deficit' if value < 0 else 'surplus'} of {trillions(f, abs(value))}"
             + (f", {f.pct(abs(r_value))} of GDP" if _ok(r_value) else "") +
-            f". In real terms, revenue over those 12 months changed {f.pct(rv, 1, signed=True)} and spending "
-            f"{f.pct(sv, 1, signed=True)} from the previous 12 months.")
+            f". In real terms, revenue over those 12 months {real_moves(f, rv, sv)} from the previous 12 months.")
         charts = []
         if ratio is not None:
             charts.append(chart(f, "chart-fiscal-balance", t("Balance del Gobierno Central, suma de 12 meses, % del PIB",
                                                              "Central government balance, 12-month sum, % of GDP"),
-                                [(t("Balance", "Balance"), ratio, 1)], since="2012-01-01", fmt=lambda v: f.pct(v, signed=True)))
+                                [(t("Balance", "Balance"), ratio, 1)], since=FLOWS_SHOWN,
+                                fmt=lambda v: f.pct(v, signed=True)))
         charts.append(chart(f, "chart-fiscal-real", t("Ingresos y gastos, suma de 12 meses, variación real en un año, %",
                                                       "Revenue and spending, 12-month sums, real change over a year, %"),
                             [(t("Ingresos", "Revenue"), rev_real, 1), (t("Gastos", "Spending"), spend_real, 2)],
@@ -111,13 +128,15 @@ def fiscal_page(d: Data, f: F) -> Page:
             "The total central government's operations (budgetary and extra-budgetary), accrual basis, from the budget office "
             "(Dipres) as the Banco Central publishes them."), [Panel(
             t("Ingresos, gastos y balance", "Revenue, spending and balance"), reading, charts,
-            t("Balance: ingresos totales menos gastos totales. Las razones usan el PIB nominal de los cuatro trimestres más "
+            t("Balance: ingresos totales menos gastos totales. Las cifras mensuales empiezan en enero de 2012, así que las "
+              "sumas de 12 meses parten en diciembre de ese año. Las razones usan el PIB nominal de los cuatro trimestres más "
               "recientes disponibles. La variación real deflacta con el IPC promedio de cada período de 12 meses.",
-              "Balance: total revenue minus total spending. Ratios use nominal GDP over the latest four quarters available. Real "
-              "changes deflate by the average CPI of each 12-month period."),
+              "Balance: total revenue minus total spending. The monthly figures start in January 2012, so the 12-month sums "
+              "start in December of that year. Ratios use nominal GDP over the latest four quarters available. Real changes "
+              "deflate by the average CPI of each 12-month period."),
         )]))
 
-        copper = monthly(d, "fiscal_copper_revenue")
+        copper = flow(d, "fiscal_copper_revenue")
         copper_share = (rolling12(copper) / revenue12 * 100).dropna() if copper is not None else None
         c_when, c_share = last(copper_share)
         if c_when is not None:
@@ -132,7 +151,7 @@ def fiscal_page(d: Data, f: F) -> Page:
                   f"central government's revenue{before_en}."),
                 [chart(f, "chart-fiscal-copper", t("Aportes de Codelco, % de los ingresos totales, 12 meses",
                                                    "Codelco's contributions, % of total revenue, 12 months"),
-                       [(t("Codelco", "Codelco"), copper_share, 2)], since="2010-01-01", start="2001-01-01", decimals=1)],
+                       [(t("Codelco", "Codelco"), copper_share, 2)], since=FLOWS_SHOWN, start=FLOWS_SHOWN, decimals=1)],
                 t("Cobre bruto: lo que Codelco transfiere al fisco. Los impuestos de la minería privada están dentro de los "
                   "ingresos tributarios.",
                   "Gross copper revenue: what Codelco transfers to the treasury. Taxes on private mining are part of tax revenue."),
@@ -163,10 +182,12 @@ def fiscal_page(d: Data, f: F) -> Page:
     rule = [p for p in [rule_panel(d, f), debt_anchor_panel(d, f)] if p is not None]
     if rule:
         sections.insert(0, Section("regla", t("Regla fiscal", "Fiscal rule"), t(
-            "Desde 2001 la política fiscal se guía por una meta de balance estructural, y desde 2021 la acompaña un nivel "
-            "prudente de deuda bruta, hoy un ancla de 45% del PIB.",
-            "Since 2001 fiscal policy has been guided by a structural balance target, and since 2021 by a prudent level of "
-            "gross debt as well, now an anchor of 45% of GDP."), rule))
+            "Desde 2001 la política fiscal se guía por una meta de balance estructural. Desde 2022 la acompaña un ancla de "
+            "deuda bruta, de 45% del PIB, y desde 2024 la ley exige que cada decreto de política fiscal fije ambas (Ley "
+            "21.683).",
+            "Since 2001 fiscal policy has been guided by a structural balance target. Since 2022 a gross debt anchor of 45% "
+            "of GDP has gone with it, and since 2024 the law has required each fiscal policy decree to set both (Law "
+            "21,683)."), rule))
 
     from chilometro.site.debt_simulator import debt_section
 
@@ -181,9 +202,11 @@ def fiscal_page(d: Data, f: F) -> Page:
             "Lo que paga el Fisco por su deuda y lo que ahorra en sus fondos soberanos.",
             "What the Treasury pays on its debt and what it saves in its sovereign funds."), debt_panels))
 
-    from chilometro.site.fiscal_parts import rule_rows
+    from chilometro.site.fiscal_parts import funds_row, net_debt_row, structural_rows
 
-    rows = rule_rows(d, f) + fiscal_rows(d, f)  # the rule's structural balance first, as the page opens with the rule
+    # In the page's order: the rule (the structural balance, then debt), the balance, the funds.
+    rows = structural_rows(d, f) + [row for row in (gross_debt_row(d, f), net_debt_row(d, f), balance_row(d, f),
+                                                    funds_row(d, f)) if row is not None]
     if rows:
         sections.append(Section("datos", t("Últimos datos", "Latest readings"), tables=[Table(t("Fiscal", "Fiscal"), rows)]))
     return Page("fiscal", t("Fiscal", "Public finances"), t(
@@ -195,7 +218,7 @@ def fiscal_page(d: Data, f: F) -> Page:
 
 def interest_burden(d: Data) -> tuple[pd.Series | None, pd.Series | None]:
     """The central government's interest payments over the last 12 months as % of GDP and as % of its revenue."""
-    interest, revenue = monthly(d, "fiscal_interest"), monthly(d, "fiscal_revenue")
+    interest, revenue = flow(d, "fiscal_interest"), flow(d, "fiscal_revenue")
     if interest is None:
         return None, None
     interest12 = rolling12(interest)
@@ -226,7 +249,7 @@ def interest_panel(d: Data, f: F) -> Panel | None:
           f"In the 12 months to {f.period(when, 'MONTHLY')}, the central government's interest payments came to "
           f"{f.pct(value, 2)} of GDP{revenue_en}{before_en}."),
         [chart(f, "chart-fiscal-interest", t("Intereses pagados en 12 meses, % del PIB", "Interest paid over 12 months, % of GDP"),
-               lines, since="2010-01-01", decimals=2, fmt=lambda x: f.pct(x, 2))],
+               lines, since=FLOWS_SHOWN, decimals=2, fmt=lambda x: f.pct(x, 2))],
         t("Dirección de Presupuestos, publicada por el Banco Central: intereses del Gobierno Central total en los últimos 12 "
           "meses sobre el PIB nominal de los últimos cuatro trimestres.",
           "Budget office (Dipres), as published by the Banco Central: the total central government's interest over the last "
@@ -234,28 +257,39 @@ def interest_panel(d: Data, f: F) -> Panel | None:
     )
 
 
-def fiscal_rows(d: Data, f: F) -> list[Row]:
+def balance_row(d: Data, f: F) -> Row | None:
+    """The central government's balance over the last 12 months, % of GDP, against a year earlier."""
     t = f.t
-    rows = []
-    revenue, spending = monthly(d, "fiscal_revenue"), monthly(d, "fiscal_spending")
-    if revenue is not None and spending is not None:
-        balance12 = rolling12((revenue - spending).dropna())
-        ratio = share_of_gdp(balance12, gdp_four_quarters(d))
-        when, value = last(ratio)
-        if when is not None:
-            prev = ratio.get(when - pd.DateOffset(months=12), float("nan"))
-            rows.append(Row(t("Balance del Gobierno Central, % del PIB (12 meses)", "Central government balance, % of GDP (12 months)"),
-                            f.pct(value, 1, signed=True), f.period(when, "MONTHLY"),
-                            f"{f.pp(value - prev)} {t('en un año', 'in a year')}" if _ok(prev) else "",
-                            "Dipres", d.released(f, "fiscal_revenue", when)))
+    revenue, spending = flow(d, "fiscal_revenue"), flow(d, "fiscal_spending")
+    if revenue is None or spending is None:
+        return None
+    ratio = share_of_gdp(rolling12(revenue - spending), gdp_four_quarters(d))
+    when, value = last(ratio)
+    if when is None:
+        return None
+    prev = ratio.get(when - pd.DateOffset(months=12), float("nan"))
+    return Row(t("Balance del Gobierno Central, % del PIB (12 meses)", "Central government balance, % of GDP (12 months)"),
+               f.pct(value, 1, signed=True), f.period(when, "MONTHLY"),
+               f"{f.pp(value - prev)} {t('en un año', 'in a year')}" if _ok(prev) else "",
+               "Dipres", d.released(f, "fiscal_revenue", when))
+
+
+def gross_debt_row(d: Data, f: F) -> Row | None:
+    """The central government's gross debt, % of GDP, at the latest quarter against a year earlier."""
+    t = f.t
     debt = d("fiscal_debt_gdp")
     when, value = last(debt)
-    if when is not None:
-        prev = debt.iloc[-5] if len(debt) > 4 else float("nan")
-        rows.append(Row(t("Deuda bruta del Gobierno Central, % del PIB", "Central government gross debt, % of GDP"), f.pct(value),
-                        f.period(when, "QUARTERLY"), f"{f.pp(value - prev)} {t('en un año', 'in a year')}", "Dipres",
-                        d.released(f, "fiscal_debt_gdp", when)))
-    return rows
+    if when is None:
+        return None
+    prev = debt.get(when - pd.DateOffset(years=1), float("nan"))
+    return Row(t("Deuda bruta del Gobierno Central, % del PIB", "Central government gross debt, % of GDP"), f.pct(value),
+               f.period(when, "QUARTERLY"), f"{f.pp(value - prev)} {t('en un año', 'in a year')}" if _ok(prev) else "",
+               "Dipres", d.released(f, "fiscal_debt_gdp", when))
+
+
+def fiscal_rows(d: Data, f: F) -> list[Row]:
+    """The balance and gross debt rows: the front page's table takes the first."""
+    return [row for row in (balance_row(d, f), gross_debt_row(d, f)) if row is not None]
 
 
 def credit_section(d: Data, f: F) -> Section | None:
