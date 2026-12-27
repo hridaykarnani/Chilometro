@@ -113,12 +113,13 @@ def slack_section(d: Data, f: F) -> Section | None:
     share_es = ("los cuatro indicadores estaban" if len(below) == len(now) == 4 else
                 f"{len(below)} de los {len(now)} indicadores estaban")
     share_en = ("all four gauges were" if len(below) == len(now) == 4 else f"{len(below)} of the {len(now)} gauges were")
+    side_es, side_en = ("por debajo de", "below") if average < 0 else ("por sobre", "above")
     reading = t(
         f"En {month}, {share_es} por debajo de su nivel previo a octubre de 2019, es decir, el mercado laboral tenía más "
-        f"holgura. En promedio estaban a {f.num(abs(average), 1)} desviaciones estándar de ese nivel. El más alejado era "
-        f"{IN_A_SENTENCE[lowest][0]}, con {f.num(now[lowest], 1, signed=True)}.",
+        f"holgura. En promedio estaban {f.num(abs(average), 1)} desviaciones estándar {side_es} ese nivel. El más alejado "
+        f"era {IN_A_SENTENCE[lowest][0]}, con {f.num(now[lowest], 1, signed=True)}.",
         f"In {month}, {share_en} below their level before October 2019, meaning the labor market had more slack. On "
-        f"average they stood {f.num(abs(average), 1)} standard deviations from that level. The furthest was "
+        f"average they stood {f.num(abs(average), 1)} standard deviations {side_en} that level. The furthest was "
         f"{IN_A_SENTENCE[lowest][1]}, at {f.num(now[lowest], 1, signed=True)}.")
     if not below:
         reading = t(

@@ -11,7 +11,7 @@ import pandas as pd
 from chilometro.ene_flows import MIN_MATCHED, usable_pairs, with_adjusted
 from chilometro.site.charts import chart, level_change, year_change
 from chilometro.site.data import Data
-from chilometro.site.fmt import DASH, F, _ok
+from chilometro.site.fmt import DASH, F, _ok, shown, shown_series
 from chilometro.site.home import Panel, Row
 from chilometro.site.sections import Section
 
@@ -71,19 +71,19 @@ def underutilization_section(d: Data, f: F) -> Section | None:
     if when is None:
         return None
     rq = f.rolling_quarter(when)
-    u_change = row["unemployment_rate"] - year_ago(table, "unemployment_rate", when)
-    su4_change = row["su4"] - year_ago(table, "su4", when)
+    u_change = f.pp_between(row["unemployment_rate"], year_ago(table, "unemployment_rate", when))
+    su4_change = f.pp_between(row["su4"], year_ago(table, "su4", when))
     rates = Panel(
         t("Desocupación y subutilización", "Unemployment and underutilization"),
-        t(f"En {rq}, la tasa de desocupación fue {f.pct(row['unemployment_rate'])} ({f.pp(u_change)} en un año). Si se suma "
+        t(f"En {rq}, la tasa de desocupación fue {f.pct(row['unemployment_rate'])} ({u_change} en un año). Si se suma "
           f"a quienes trabajan a tiempo parcial y quieren más horas, la tasa llega a {f.pct(row['su2'])} (SU2). Si se suma la "
           f"fuerza de trabajo potencial, personas que quieren trabajar pero no buscaron empleo o no podían empezar, llega a "
-          f"{f.pct(row['su3'])} (SU3). Con ambas, la subutilización total fue {f.pct(row['su4'])} (SU4), {f.pp(su4_change)} "
+          f"{f.pct(row['su3'])} (SU3). Con ambas, la subutilización total fue {f.pct(row['su4'])} (SU4), {su4_change} "
           f"en un año.",
-          f"In {rq}, the unemployment rate was {f.pct(row['unemployment_rate'])} ({f.pp(u_change)} over the year). Adding "
+          f"In {rq}, the unemployment rate was {f.pct(row['unemployment_rate'])} ({u_change} over the year). Adding "
           f"people who work part-time and want more hours, the rate reaches {f.pct(row['su2'])} (SU2). Adding the potential "
           f"labor force, people who want work but did not search or could not start, it reaches {f.pct(row['su3'])} (SU3). "
-          f"With both, total underutilization was {f.pct(row['su4'])} (SU4), {f.pp(su4_change)} over the year."),
+          f"With both, total underutilization was {f.pct(row['su4'])} (SU4), {su4_change} over the year."),
         [chart(f, "chart-underutilization", t("% de la fuerza de trabajo (SU3 y SU4: de la fuerza de trabajo ampliada), sin desestacionalizar",
                                               "% of the labor force (SU3 and SU4: of the extended labor force), unadjusted"),
                [(t(es, en), table[key], i + 1) for i, (key, es, en) in enumerate(UNDERUTILIZATION_LINES)], since="2018-01-01")],
@@ -134,7 +134,7 @@ def hours_panel(d: Data, f: F) -> Panel | None:
     if when is None:
         return None
     rq = f.rolling_quarter(when)
-    change = row["hours_effective"] - year_ago(table, "hours_effective", when)
+    change = shown(row["hours_effective"]) - shown(year_ago(table, "hours_effective", when))
     moved = f.num(change, 1, signed=True)
     return Panel(
         t("Horas trabajadas", "Hours worked"),
@@ -160,16 +160,16 @@ def informality_section(d: Data, f: F) -> Section | None:
     if when is None:
         return None
     rq = f.rolling_quarter(when)
-    change = row["informality_rate"] - year_ago(table, "informality_rate", when)
+    change = f.pp_between(row["informality_rate"], year_ago(table, "informality_rate", when))
     formal_es, formal_en = changed_by(f, row["formal"] - year_ago(table, "formal", when))
     informal_es, informal_en = changed_by(f, row["informal"] - year_ago(table, "informal", when))
     yearly = {key: table[key] - table[key].shift(freq=pd.DateOffset(months=12)) for key in ("formal", "informal")}
     rates = Panel(
         t("Tasa de ocupación informal", "Informal employment rate"),
-        t(f"En {rq}, {f.pct(row['informality_rate'])} de las personas ocupadas tenía un empleo informal ({f.pp(change)} en un "
+        t(f"En {rq}, {f.pct(row['informality_rate'])} de las personas ocupadas tenía un empleo informal ({change} en un "
           f"año): {f.pct(row['informality_rate_women'])} de las mujeres y {f.pct(row['informality_rate_men'])} de los hombres. "
           f"En 12 meses, el empleo formal {formal_es} y el informal {informal_es}.",
-          f"In {rq}, {f.pct(row['informality_rate'])} of employed people had an informal job ({f.pp(change)} over the year): "
+          f"In {rq}, {f.pct(row['informality_rate'])} of employed people had an informal job ({change} over the year): "
           f"{f.pct(row['informality_rate_women'])} of women and {f.pct(row['informality_rate_men'])} of men. Over 12 months, "
           f"formal employment {formal_en} and informal employment {informal_en}."),
         [chart(f, "chart-informality", t("% de los ocupados, sin desestacionalizar", "% of the employed, unadjusted"),
@@ -199,9 +199,9 @@ def informality_row(d: Data, f: F) -> Row | None:
     when, row = latest_quarter(table, "informality_rate")
     if when is None:
         return None
-    change = row["informality_rate"] - year_ago(table, "informality_rate", when)
+    change = f.pp_between(row["informality_rate"], year_ago(table, "informality_rate", when))
     return Row(t("Tasa de ocupación informal", "Informal employment rate"), f.pct(row["informality_rate"]), f.rolling_quarter(when),
-               f"{f.pp(change)} {t('en un año', 'in a year')}", t("INE, ocupados informales sobre el total", "INE, informal over all employed"),
+               f"{change} {t('en un año', 'in a year')}", t("INE, ocupados informales sobre el total", "INE, informal over all employed"),
                d.released(f, "unemployment_nsa", when))
 
 
@@ -211,9 +211,9 @@ def underutilization_row(d: Data, f: F) -> Row | None:
     when, row = latest_quarter(table, "su4")
     if when is None:
         return None
-    change = row["su4"] - year_ago(table, "su4", when)
+    change = f.pp_between(row["su4"], year_ago(table, "su4", when))
     return Row(t("Subutilización total (SU4)", "Total underutilization (SU4)"), f.pct(row["su4"]), f.rolling_quarter(when),
-               f"{f.pp(change)} {t('en un año', 'in a year')}",
+               f"{change} {t('en un año', 'in a year')}",
                t("INE. Suma tiempo parcial involuntario y fuerza potencial", "INE. Adds involuntary part-time and potential labor force"),
                d.released(f, "unemployment_nsa", when))
 
@@ -278,10 +278,19 @@ def rise_from_low(rate: pd.Series | None) -> pd.Series:
     return (rate - rate.rolling(12, min_periods=12).min().shift(1)).dropna()
 
 
+def published_rise(d: Data) -> tuple[pd.Series | None, pd.Series]:
+    """(INE's seasonally adjusted unemployment rate as published, to one decimal; its rise from the previous 12 months'
+    low). The published figures, as the Sahm rule uses the BLS's: 9.9% against a low of 8.3% is a rise of 1.6 points,
+    though the BDE's unrounded rates (9.858 and 8.344) differ by 1.51."""
+    rate = shown_series(d("unemployment"))
+    if rate is None:
+        return None, pd.Series(dtype=float)
+    return rate, rise_from_low(rate).round(1)
+
+
 def unemployment_rise_panel(d: Data, f: F) -> Panel | None:
     t = f.t
-    rate = d("unemployment")
-    rise = rise_from_low(rate)
+    rate, rise = published_rise(d)
     if len(rise) < 13:
         return None
     when, value = rise.index[-1], float(rise.iloc[-1])
@@ -318,12 +327,12 @@ def unemployment_rise_panel(d: Data, f: F) -> Panel | None:
                [(t("Alza desde el mínimo", "Rise from the low"), rise, 1)], since="2011-01-01", unit=" pp", rows=24,
                refs=[{"name": t("Umbral de Sahm", "Sahm threshold"), "value": SAHM_THRESHOLD}],
                fmt=lambda x: f.pp(x))],
-        t("Cálculo de Chilómetro con la tasa desestacionalizada del INE (trimestres móviles). La regla de Sahm promedia "
-          "tres tasas mensuales. La ENE ya promedia tres meses, así que se usa la tasa publicada. El umbral se calibró con "
-          "datos de Estados Unidos.",
-          "Chilómetro's calculation with INE's seasonally adjusted rate (moving quarters). The Sahm rule averages three "
-          "monthly rates. The ENE already averages three months, so the published rate is used. The threshold was "
-          "calibrated on US data."),
+        t("Cálculo de Chilómetro con la tasa desestacionalizada que publica el INE, a un decimal (trimestres móviles). La "
+          "regla de Sahm promedia tres tasas mensuales. La ENE ya promedia tres meses, así que se usa la tasa publicada. "
+          "El umbral se calibró con datos de Estados Unidos.",
+          "Chilómetro's calculation with the seasonally adjusted rate INE publishes, to one decimal (moving quarters). The "
+          "Sahm rule averages three monthly rates. The ENE already averages three months, so the published rate is used. "
+          "The threshold was calibrated on US data."),
     )
 
 
@@ -350,10 +359,10 @@ def groups_section(d: Data, f: F) -> Section | None:
         w_then, m_then = float(women.get(year_before, float("nan"))), float(men.get(year_before, float("nan")))
         panels.append(Panel(
             t("Desocupación por sexo", "Unemployment by sex"),
-            t(f"En {rq}, la tasa de desocupación desestacionalizada fue {f.pct(w_now, 1)} para las mujeres ({f.pp(w_now - w_then)} "
-              f"en un año) y {f.pct(m_now, 1)} para los hombres ({f.pp(m_now - m_then)}).",
-              f"In {rq}, the seasonally adjusted unemployment rate was {f.pct(w_now, 1)} for women ({f.pp(w_now - w_then)} over "
-              f"the year) and {f.pct(m_now, 1)} for men ({f.pp(m_now - m_then)})."),
+            t(f"En {rq}, la tasa de desocupación desestacionalizada fue {f.pct(w_now, 1)} para las mujeres ({f.pp_between(w_now, w_then)} "
+              f"en un año) y {f.pct(m_now, 1)} para los hombres ({f.pp_between(m_now, m_then)}).",
+              f"In {rq}, the seasonally adjusted unemployment rate was {f.pct(w_now, 1)} for women ({f.pp_between(w_now, w_then)} over "
+              f"the year) and {f.pct(m_now, 1)} for men ({f.pp_between(m_now, m_then)})."),
             [chart(f, "chart-unemployment-sex", t("Tasa de desocupación desestacionalizada, %", "Seasonally adjusted unemployment rate, %"),
                    [(t("Mujeres", "Women"), women, 2), (t("Hombres", "Men"), men, 3)], since="2018-01-01")],
             t("Encuesta Nacional de Empleo del INE, trimestres móviles desestacionalizados por el INE.",
@@ -364,7 +373,12 @@ def groups_section(d: Data, f: F) -> Section | None:
         when = min(s.index[-1] for s in levels.values())
         year_before = when - pd.DateOffset(months=12)
         changes = {key: float(s[when] - s.get(year_before, float("nan"))) for key, s in levels.items()}
-        total = sum(changes.values())
+        # The change in employment is INE's total (employed_nsa), the figure its bulletin and the Por sector panel give:
+        # the BDE rounds each category, so their sum can miss it by a few hundred people (−35.5 against −35.4 thousand
+        # in Aug–Oct 2026, which would read as 36 thousand).
+        employed = d("employed_nsa")
+        total = (float(employed[when] - employed.get(year_before, float("nan")))
+                 if employed is not None and when in employed.index else sum(changes.values()))
         names = {key: (es, en) for key, es, en in CATEGORIES}
         wage, own = changes["employed_wage_earners"], changes["employed_own_account"]
         wage_es, wage_en = changed_by(f, wage)
@@ -377,7 +391,14 @@ def groups_section(d: Data, f: F) -> Section | None:
             s = levels[key].sort_index()
             change[key] = (s - s.shift(12)).dropna()
             lines.append((t(*names[key]), change[key], slot, "stack"))
-        lines.append((t("Ocupados", "Employed"), pd.concat(change, axis=1).dropna().sum(axis=1), 0, "total"))
+        parts = pd.concat(change, axis=1).dropna()
+        if employed is not None:
+            employed = employed.sort_index()
+            line = (employed - employed.shift(12)).reindex(parts.index)
+            line = line.fillna(parts.sum(axis=1))  # a month the total lacks takes the categories' sum
+        else:
+            line = parts.sum(axis=1)
+        lines.append((t("Ocupados", "Employed"), line, 0, "total"))
         panels.append(Panel(
             t("Ocupados por categoría", "Employment by category"),
             t(f"En {f.rolling_quarter(when)}, frente a un año antes, el número de asalariados {wage_es} y el de trabajadores por "
@@ -391,9 +412,10 @@ def groups_section(d: Data, f: F) -> Section | None:
                    lines, since="2022-01-01", unit="", decimals=0, signed=True,
                    fmt=lambda x: thousands(f, x), refs=[{"name": "", "value": 0}])],
             t("Encuesta Nacional de Empleo del INE (categoría en la ocupación), trimestres móviles sin desestacionalizar. "
-              "Las barras apiladas suman el cambio de los ocupados (la línea).",
+              "Las barras apiladas suman el cambio de los ocupados (la línea), salvo por el redondeo de cada categoría "
+              "en la BDE, de menos de mil personas.",
               "INE's employment survey (status in employment), unadjusted moving quarters. The stacked bars add up to the "
-              "change in employment (the line)."),
+              "change in employment (the line), but for the BDE's rounding of each category, under a thousand people."),
         ))
     ages_panel, ages_table = unemployment_by_age(d, f)
     if ages_panel is not None:
@@ -441,16 +463,16 @@ def unemployment_by_age(d: Data, f: F):
         if age not in rates:
             continue
         now, then = float(rates.loc[when, age]), float(rates[age].get(before, float("nan")))
-        items.append((t(es, en), now, f"{f.pp(now - then)} {t('en un año', 'in a year')}", age == "15-24"))
+        items.append((t(es, en), now, f"{f.pp_between(now, then)} {t('en un año', 'in a year')}", age == "15-24"))
     table = bar_table(f, t(f"Tasa de desocupación por edad, {rq}, %", f"Unemployment rate by age, {rq}, %"), items, signed=False,
                       fmt=lambda v: f.pct(v), head=[t("Edad", "Age"), t("Tasa", "Rate"), t("Frente a un año antes", "Against a year earlier")],
                       note=t("Cuadro por tramo etario de la ENE del INE, trimestres móviles sin desestacionalizar. En azul, los jóvenes.",
                              "Age-group table of INE's ENE, unadjusted moving quarters. In blue, young people."))
     panel = Panel(
         t("Desocupación por edad", "Unemployment by age"),
-        t(f"En {rq}, la tasa de desocupación de los jóvenes de 15 a 24 años fue {f.pct(young, 1)} ({f.pp(young - young_then)} "
+        t(f"En {rq}, la tasa de desocupación de los jóvenes de 15 a 24 años fue {f.pct(young, 1)} ({f.pp_between(young, young_then)} "
           f"en un año), frente a {f.pct(prime_now, 1)} entre las personas de 25 a 54 años.",
-          f"In {rq}, the unemployment rate of young people aged 15 to 24 was {f.pct(young, 1)} ({f.pp(young - young_then)} over "
+          f"In {rq}, the unemployment rate of young people aged 15 to 24 was {f.pct(young, 1)} ({f.pp_between(young, young_then)} over "
           f"the year), against {f.pct(prime_now, 1)} among people aged 25 to 54."),
         [age_chart(f, rates, "chart-unemployment-age")],
         t("Cálculo de Chilómetro con el cuadro por tramo etario de la ENE del INE: desocupados (fuerza de trabajo menos "
@@ -497,6 +519,8 @@ def prime_age_panel(d: Data, f: F) -> Panel | None:
     year_before = rate.get(when - pd.DateOffset(years=1))
     same_2019 = rate.get(pd.Timestamp(year=2019, month=when.month, day=1))
     parts_es, parts_en = [], []
+    # A house measure (INE publishes no 25-54 rate), so its changes are the unrounded ones: INE's rule of differencing
+    # the published figures (fmt.shown) applies to INE's own rates.
     if year_before is not None:
         parts_es.append(f"{f.pp(value - year_before)} en un año")
         parts_en.append(f"{f.pp(value - year_before)} over the year")
@@ -669,7 +693,7 @@ def extra_payments_panel(d: Data, f: F) -> Panel | None:
         return None
     latest = table.iloc[-1]
     quarter = f.rolling_quarter(table.index[-1])
-    gap = latest["rate"] - latest["threshold"]
+    gap = shown(latest["rate"], 2) - shown(latest["threshold"], 2)
     streak = 0
     for active in reversed(table["activated"].astype(bool).tolist()):
         if active != bool(latest["activated"]):

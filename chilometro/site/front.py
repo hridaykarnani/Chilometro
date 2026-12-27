@@ -16,7 +16,7 @@ import pandas as pd
 
 from chilometro import metrics
 from chilometro.site.data import Data
-from chilometro.site.fmt import F, _ok, last
+from chilometro.site.fmt import F, _ok, last, shown
 
 WINDOW_DAYS = 7  # the note covers releases from a week ago (that weekday included) to today
 FALLBACK_DAYS = 14  # a quiet week (fewer than MIN_ITEMS releases) looks back two weeks instead
@@ -169,7 +169,7 @@ def _jobs(d: Data, f: F, start, end):
     text = f.t(f"La tasa de desocupación desestacionalizada de {_months_span(f, when)} fue {f.pct(value)}",
                f"The seasonally adjusted unemployment rate for {_months_span(f, when)} was {f.pct(value)}")
     if _ok(before):
-        change = value - before
+        change = shown(value) - shown(before)  # as INE reports it: the difference of the published rates
         if f.num(abs(change), 1).strip("0.,") == "":
             text += f.t(", igual que un año antes", ", the same as a year earlier")
         else:

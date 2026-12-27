@@ -1,6 +1,6 @@
 """The rise in unemployment from its low (in the spirit of the Sahm rule): INE's seasonally adjusted
-unemployment rate (unemployment, moving quarters) minus its lowest value in the previous 12 months, in
-percentage points, at the latest month.
+unemployment rate (unemployment, moving quarters) as INE publishes it, to one decimal, minus its lowest value in the
+previous 12 months, in percentage points, at the latest month.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ def build(root: Path) -> dict:
     rate = series(root, "unemployment")
     if len(rate) < 13:
         return {}
-    rate = rate.asfreq("MS")
+    rate = rate.asfreq("MS").map(lambda v: float(f"{v:.1f}"))  # the published figure
     low = rate.rolling(12, min_periods=12).min().shift(1)
-    value = latest(rate - low)
+    value = latest((rate - low).round(1))
     return {"unemployment_rise_from_low": value} if value is not None else {}
 
 

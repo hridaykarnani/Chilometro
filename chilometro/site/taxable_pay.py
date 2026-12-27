@@ -66,15 +66,17 @@ def taxable_pay_panel(d: Data, f: F) -> Panel | None:
         t("Remuneración imponible", "Taxable pay"), reading, charts,
         t("Superintendencia de Pensiones: remuneración imponible de los asalariados privados con contrato que cotizan en el "
           "seguro de cesantía, por mes de devengamiento, en pesos de cada mes. Es un registro administrativo: cambia "
-          "también con quiénes tienen empleo, y la remuneración imponible tiene un tope. El índice del INE viene de una "
-          "encuesta a empresas y mantiene fijas sus ponderaciones. Sube en septiembre y diciembre con los aguinaldos. En 2020 y 2021 incluye a los "
-          "beneficiarios de la Ley de Protección del Empleo. Se publica con unos siete meses de rezago.",
+          "también con quiénes tienen empleo, y la remuneración imponible tiene un tope. Sube en septiembre y diciembre "
+          "con los aguinaldos (la mediana, 7% y 8% sobre el mes anterior en promedio desde 2016), por eso se compara con "
+          "el mismo mes de un año antes. En 2020 y 2021 incluye a los beneficiarios de la Ley de Protección del Empleo. "
+          "Se publica con unos siete meses de rezago. El índice del INE, en cambio, viene de una encuesta a empresas y "
+          "mantiene fijas sus ponderaciones.",
           "Superintendencia de Pensiones: taxable pay of private employees with a contract who pay into the unemployment "
           "insurance, by month of accrual, in pesos of each month. It is an administrative record: it also moves with who "
-          "has a job, and taxable pay is capped. INE's index comes from a survey of firms and keeps its weights fixed. "
-          "It rises in September "
-          "and December with bonuses. In 2020 and 2021 it includes those covered by the Employment Protection Law. "
-          "Published about seven months after the month."),
+          "has a job, and taxable pay is capped. It rises in September and December with bonuses (the median, 7% and 8% "
+          "above the month before on average since 2016), so it is compared with the same month a year earlier. In 2020 "
+          "and 2021 it includes those covered by the Employment Protection Law. Published about seven months after the "
+          "month. INE's index, by contrast, comes from a survey of firms and keeps its weights fixed."),
     )
 
 

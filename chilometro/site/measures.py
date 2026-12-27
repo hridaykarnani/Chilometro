@@ -159,11 +159,11 @@ def site_measures(d: Data) -> dict[str, dict]:
     if aged is not None and not aged.empty:
         out["participation_age_adjusted"] = _last(aged["participation_adjusted"])
         out["employment_age_adjusted"] = _last(aged["employment_adjusted"])
-    from chilometro.site.labor_panels import prime_age_rate, rise_from_low
+    from chilometro.site.labor_panels import prime_age_rate, published_rise
 
     out["prime_age_employment_rate"] = _last(prime_age_rate(d))
 
-    out["unemployment_rise_from_low"] = _last(rise_from_low(d("unemployment")))
+    out["unemployment_rise_from_low"] = _last(published_rise(d)[1])
     from chilometro.site.productivity import productivity_value
 
     for key, (when, value) in productivity_value(d).items():

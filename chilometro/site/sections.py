@@ -539,8 +539,9 @@ def jobs_page(d: Data, f: F) -> Page:
     u, u_nsa, ads = d("unemployment"), d("unemployment_nsa"), d("iali")
     sections = []
     u_when, u_v = last(u)
-    _, nsa_v = last(u_nsa)
+    nsa_when, nsa_v = last(u_nsa)
     year_ago = u.iloc[-13] if u is not None and len(u) > 12 else float("nan")
+    nsa_ago = u_nsa.get(nsa_when - pd.DateOffset(months=12), float("nan")) if nsa_when is not None else float("nan")
     employment, participation = labor_rates(d)
     rate_panel = []
     if employment is not None:
@@ -551,9 +552,10 @@ def jobs_page(d: Data, f: F) -> Page:
         rate_panel = [Panel(
             t("Tasas de ocupación y participación", "Employment and participation rates"),
             t(f"En {f.rolling_quarter(e_when)}, el {f.pct(e_v)} de las personas de 15 años y más tenía empleo "
-              f"({f.pp(e_v - e_ago)} en un año) y el {f.pct(p_v)} estaba en la fuerza de trabajo ({f.pp(p_v - p_ago)}).",
-              f"In {f.rolling_quarter(e_when)}, {f.pct(e_v)} of people aged 15 and over had a job ({f.pp(e_v - e_ago)} on a "
-              f"year) and {f.pct(p_v)} were in the labor force ({f.pp(p_v - p_ago)})."),
+              f"({f.pp_between(e_v, e_ago)} en un año) y el {f.pct(p_v)} estaba en la fuerza de trabajo "
+              f"({f.pp_between(p_v, p_ago)}).",
+              f"In {f.rolling_quarter(e_when)}, {f.pct(e_v)} of people aged 15 and over had a job ({f.pp_between(e_v, e_ago)} "
+              f"on a year) and {f.pct(p_v)} were in the labor force ({f.pp_between(p_v, p_ago)})."),
             [chart(f, "chart-employment-rate", t("% de la población de 15 años y más, sin desestacionalizar", "% of the population aged 15 and over, unadjusted"),
                    [(t("Tasa de participación", "Participation rate"), participation, 1), (t("Tasa de ocupación", "Employment rate"), employment, 2)],
                    since="2018-01-01")],
@@ -566,10 +568,12 @@ def jobs_page(d: Data, f: F) -> Page:
         "La Encuesta Nacional de Empleo (ENE) del INE: trimestres móviles fechados por su último mes.",
         "INE's National Employment Survey (ENE): rolling quarters dated by their last month."), [Panel(
         t("Tasa de desocupación", "Unemployment rate"),
-        t(f"La tasa de desocupación desestacionalizada fue {f.pct(u_v)} en {f.rolling_quarter(u_when)}, {f.updown(u_v - year_ago)} "
-          f"respecto de un año antes. La tasa sin desestacionalizar, la que destaca el INE, fue {f.pct(nsa_v)}.",
-          f"The seasonally adjusted unemployment rate was {f.pct(u_v)} in {f.rolling_quarter(u_when)}, {f.updown(u_v - year_ago)} "
-          f"from a year earlier. The unadjusted rate, the one INE headlines, was {f.pct(nsa_v)}."),
+        t(f"La tasa de desocupación desestacionalizada fue {f.pct(u_v)} en {f.rolling_quarter(u_when)}, "
+          f"{f.updown_between(u_v, year_ago)} respecto de un año antes. La tasa sin desestacionalizar, la que destaca el "
+          f"INE, fue {f.pct(nsa_v)} ({f.pp_between(nsa_v, nsa_ago)} en un año).",
+          f"The seasonally adjusted unemployment rate was {f.pct(u_v)} in {f.rolling_quarter(u_when)}, "
+          f"{f.updown_between(u_v, year_ago)} from a year earlier. The unadjusted rate, the one INE headlines, was "
+          f"{f.pct(nsa_v)} ({f.pp_between(nsa_v, nsa_ago)} over the year)."),
         [chart(f, "chart-unemployment-both", t("Tasa de desocupación, %", "Unemployment rate, %"),
                [(t("Desestacionalizada", "Seasonally adjusted"), u, 1), (t("Sin desestacionalizar", "Unadjusted"), u_nsa, 2)],
                since="2018-01-01")],
@@ -1120,7 +1124,8 @@ def inflation_page(d: Data, f: F) -> Page:
               t("Mediana de la Encuesta de Expectativas Económicas (EEE) del Banco Central, fechada por el mes de la encuesta.",
                 "Median of the Banco Central's economists' survey (EEE), dated by survey month.")),
         Panel(t("Compensación inflacionaria", "Inflation compensation"),
-              t(f"Los mercados compensan una inflación de {f.pct(b2_v, 2)} a 2 años (swaps) y {f.pct(b10_v, 2)} a 10 años (bonos).",
+              t(f"La compensación inflacionaria que descuentan los mercados es {f.pct(b2_v, 2)} a 2 años (swaps) y "
+                f"{f.pct(b10_v, 2)} a 10 años (bonos).",
                 f"Markets price inflation compensation of {f.pct(b2_v, 2)} over 2 years (swaps) and {f.pct(b10_v, 2)} over 10 "
                 f"years (bonds)."),
               [chart(f, "chart-breakevens", t("Tasa en pesos menos tasa en UF, %", "Peso yield minus UF yield, %"),

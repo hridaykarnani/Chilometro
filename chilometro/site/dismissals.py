@@ -52,10 +52,10 @@ def dismissals_panel(d: Data, f: F) -> Panel | None:
     if _ok(now) and _ok(before) and before:
         change = (now / before - 1) * 100
         reading += " " + t(
-            f"En los 12 meses a {month} sumaron {f.num(now, 0)}, {f.pct(change, 1, signed=True)} frente a los 12 "
-            f"anteriores.",
-            f"Over the 12 months to {month} they added up to {f.num(now, 0)}, {f.pct(change, 1, signed=True)} on the "
-            f"12 before.")
+            f"Por necesidades de la empresa, en los 12 meses a {month} sumaron {f.num(now, 0)} trabajadores, "
+            f"{f.pct(change, 1, signed=True)} frente a los 12 anteriores.",
+            f"For the firm's needs, the 12 months to {month} added up to {f.num(now, 0)} workers, "
+            f"{f.pct(change, 1, signed=True)} on the 12 before.")
     average = frame["art161"].rolling(12, min_periods=12).mean()
     levels = chart(f, "chart-dismissals-level", t("Trabajadores en cartas de despido por necesidades de la empresa, miles",
                                                   "Workers in notices of dismissal for the firm's needs, thousands"),

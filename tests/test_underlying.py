@@ -57,7 +57,9 @@ def test_panel_reads_in_both_languages(tmp_path):
     es, en = underlying_panel(Data(tmp_path), F(ES)), underlying_panel(Data(tmp_path), F(EN))
     assert "La mediana de nueve lecturas de la inflación de fondo fue 4,0% en nov 2026" in es.reading
     assert "The median of nine readings of underlying inflation was 4.0% in Nov 2026" in en.reading
-    assert "sin alimentos ni energía, SAE, +0,50 pp" in es.footnote
+    # The synthetic SAE runs 0.5 points below the CPI, so its readings get 0.5 points added.
+    assert "el SAE subió en promedio 0,50 pp menos que el IPC, así que a sus lecturas se les suman 0,50 pp" in es.footnote
+    assert "so its readings get 0.50 pp added" in en.footnote
 
 
 def test_no_panel_without_a_measure(tmp_path):

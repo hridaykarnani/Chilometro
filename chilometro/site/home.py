@@ -183,10 +183,10 @@ def tiles(d: Data, f: F) -> list[Tile]:
     u = d("unemployment")
     when, value = last(u)
     _, nsa = last(d("unemployment_nsa"))
-    change = value - u.iloc[-4] if u is not None and len(u) > 3 else float("nan")
+    before = u.iloc[-4] if u is not None and len(u) > 3 else float("nan")
     out.append(Tile(f.t("Tasa de desocupación", "Unemployment rate"), f.pct(value), f.rolling_quarter(when),
-                    f.t(f"desest. · {f.pp(change)} en 3 meses · sin desest. {f.pct(nsa)}",
-                        f"s.a. · {f.pp(change)} in 3 months · unadjusted {f.pct(nsa)}"),
+                    f.t(f"desest. · {f.pp_between(value, before)} en 3 meses · sin desest. {f.pct(nsa)}",
+                        f"s.a. · {f.pp_between(value, before)} in 3 months · unadjusted {f.pct(nsa)}"),
                     "INE", sparkline(u)))
 
     cpi = d("cpi_yoy")
@@ -509,9 +509,9 @@ def q_labor(d: Data, f: F) -> Panel:
     year_ago = u.iloc[-13] if u is not None and len(u) > 12 else float("nan")
     reading = f.t(
         f"La tasa de desocupación fue {f.pct(v_u)} en {f.rolling_quarter(t_u)} (desestacionalizada), "
-        f"{f.updown(v_u - year_ago)} respecto de un año antes.",
+        f"{f.updown_between(v_u, year_ago)} respecto de un año antes.",
         f"The unemployment rate was {f.pct(v_u)} in {f.rolling_quarter(t_u)} (seasonally adjusted), "
-        f"{f.updown(v_u - year_ago)} from a year earlier.",
+        f"{f.updown_between(v_u, year_ago)} from a year earlier.",
     )
     if women is not None and men is not None and t_u in women.index and t_u in men.index:
         reading = reading[:-1] + f.t(f": {f.pct(float(women[t_u]))} entre las mujeres y {f.pct(float(men[t_u]))} entre los hombres.",
@@ -543,10 +543,10 @@ def q_labor(d: Data, f: F) -> Panel:
     if s_when is not None:
         reading += f.t(
             f" Sumando a quienes trabajan menos horas de las que quieren y a la fuerza de trabajo potencial, la subutilización "
-            f"llegó a {f.pct(s_row['su4'])} en {f.rolling_quarter(s_when)} ({f.pp(s_row['su4'] - ene_year_ago(under, 'su4', s_when))} "
+            f"llegó a {f.pct(s_row['su4'])} en {f.rolling_quarter(s_when)} ({f.pp_between(s_row['su4'], ene_year_ago(under, 'su4', s_when))} "
             f"en un año).",
             f" Adding people who work fewer hours than they want and the potential labor force, underutilization reached "
-            f"{f.pct(s_row['su4'])} in {f.rolling_quarter(s_when)} ({f.pp(s_row['su4'] - ene_year_ago(under, 'su4', s_when))} "
+            f"{f.pct(s_row['su4'])} in {f.rolling_quarter(s_when)} ({f.pp_between(s_row['su4'], ene_year_ago(under, 'su4', s_when))} "
             f"over the year).",
         )
     flows = d.ine("ene_flows")
@@ -686,7 +686,9 @@ def q_policy(d: Data, f: F) -> Panel:
 # ---------------------------------------------------------------- latest readings
 
 
-def _row_level(d, f, key, name, decimals=1, unit="%", change="year", note="", signed=False) -> Row:
+def _row_level(d, f, key, name, decimals=1, unit="%", change="year", note="", signed=False, published=False) -> Row:
+    """A latest-readings row for a level. ``published``: the change is the difference of the printed figures, as INE
+    reports changes in its rates (fmt.shown), not of the unrounded values."""
     s = d(key)
     when, value = last(s)
     freq = d.freq(key) or "MONTHLY"
@@ -695,9 +697,12 @@ def _row_level(d, f, key, name, decimals=1, unit="%", change="year", note="", si
         return Row(name, DASH, DASH, DASH, note, DASH)
     rate = unit == "%" and decimals >= 2
     in_month, in_year = f.t("en un mes", "in a month"), f.t("en un año", "in a year")
+
+    def points(now, before) -> str:
+        return f.pp_between(now, before, decimals) if published else f.pp(now - before)
     if change == "survey":
         prev, prev_when = (s.iloc[-2], s.index[-2]) if len(s) > 1 else (float("nan"), None)
-        moved = f.bp((value - prev) * 100) if rate else f.pp(value - prev)
+        moved = f.bp((value - prev) * 100) if rate else points(value, prev)
         delta = f.t(f"{moved} vs. encuesta del {f.day(prev_when)}", f"{moved} from the {f.day(prev_when)} survey") if prev_when is not None else ""
     elif change == "points":
         prev, prev_when = (s.iloc[-2], s.index[-2]) if len(s) > 1 else (float("nan"), None)
@@ -713,7 +718,7 @@ def _row_level(d, f, key, name, decimals=1, unit="%", change="year", note="", si
         if rate:
             delta = f"{f.bp((value - prev) * 100)} {in_year}"
         else:
-            delta = f"{f.pp(value - prev) if unit == '%' else f.pct((value / prev - 1) * 100, 1, signed=True)} {in_year}"
+            delta = f"{points(value, prev) if unit == '%' else f.pct((value / prev - 1) * 100, 1, signed=True)} {in_year}"
     elif change == "month":
         if freq == "DAILY":
             prev = metrics.value_days_ago(s, 30)
@@ -721,7 +726,7 @@ def _row_level(d, f, key, name, decimals=1, unit="%", change="year", note="", si
             delta = f"{moved} {in_month}"
         else:
             prev = s.iloc[-2] if len(s) > 1 else float("nan")
-            moved = f.bp((value - prev) * 100) if rate else (f.pp(value - prev) if unit == "%" else f.pct((value / prev - 1) * 100, 1, signed=True))
+            moved = f.bp((value - prev) * 100) if rate else (points(value, prev) if unit == "%" else f.pct((value / prev - 1) * 100, 1, signed=True))
             delta = f"{moved} {f.since(f.short_period(s.index[-2], freq) if len(s) > 1 else DASH)}"
     else:
         delta = ""
@@ -815,8 +820,9 @@ def formal_jobs(d: Data) -> tuple[pd.Timestamp | None, float, float]:
 def labor_rows(d: Data, f: F) -> list[Row]:
     t = f.t
     rows = [
-        _row_level(d, f, "unemployment", t("Tasa de desocupación, desest.", "Unemployment rate, s.a.")),
-        _row_level(d, f, "unemployment_nsa", t("Tasa de desocupación, sin desest.", "Unemployment rate, unadjusted")),
+        _row_level(d, f, "unemployment", t("Tasa de desocupación, desest.", "Unemployment rate, s.a."), published=True),
+        _row_level(d, f, "unemployment_nsa", t("Tasa de desocupación, sin desest.", "Unemployment rate, unadjusted"),
+                   published=True),
         _row_growth(d, f, "iali", t("Avisos laborales en internet (IALI), variación en 12 meses", "Internet job ads (IALI), 12-month change")),
         _row_growth(d, f, "wages_ir", t("Remuneraciones nominales (IR), variación en 12 meses", "Nominal wages (IR), 12-month change"), note="INE"),
     ]
@@ -827,7 +833,7 @@ def labor_rows(d: Data, f: F) -> list[Row]:
         e_when, e_v = last(employment)
         e_ago = employment.get(e_when - pd.DateOffset(months=12), float("nan"))
         rows.insert(2, Row(t("Tasa de ocupación, sin desest.", "Employment rate, unadjusted"), f.pct(e_v), f.rolling_quarter(e_when),
-                           f"{f.pp(e_v - e_ago)} {t('en un año', 'in a year')}",
+                           f"{f.pp_between(e_v, e_ago)} {t('en un año', 'in a year')}",
                            t("ocupados sobre la población de 15 años y más", "employed over the population aged 15 and over"),
                            d.released(f, "employed_nsa", e_when)))
     when, level, change = formal_jobs(d)
@@ -853,7 +859,8 @@ def price_rows(d: Data, f: F) -> list[Row]:
     t = f.t
     inei = t("serie empalmada del INE", "INE spliced series")
     rows = [
-        _row_level(d, f, "cpi_yoy", t("IPC, variación en 12 meses", "CPI, 12-month change"), change="month", note=inei),
+        _row_level(d, f, "cpi_yoy", t("IPC, variación en 12 meses", "CPI, 12-month change"), change="month", note=inei,
+                   published=True),
         _row_level(d, f, "cpi_var", t("IPC, variación mensual", "CPI, monthly change"), change="", note="INE", signed=True),
         _row_level(d, f, "cpi_core_sv_yoy", t("IPC sin volátiles, variación en 12 meses", "CPI excluding volatile items, 12-month change"),
                    change="month", note=t("empalme BCCh", "BCCh splice")),

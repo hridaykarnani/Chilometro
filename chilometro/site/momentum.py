@@ -74,10 +74,10 @@ def momentum_panel(d: Data, f: F):
         [chart(f, "chart-inflation-pace", t("Variación de 3 meses, desestacionalizada, anualizada, %",
                                             "3-month change, seasonally adjusted, annualized, %"),
                lines, since="2018-01-01", start="2006-01-01", refs=[{"name": t("Meta", "Target"), "value": 3}])],
-        t("Empalme de la canasta 2023 del Banco Central. Ajuste estacional propio (STL robusto sobre el logaritmo del "
-          "índice. Ni el INE ni el Banco Central publican un IPC desestacionalizado en la BDE): los últimos meses se revisan "
-          "con cada dato nuevo. Métodos explica el cálculo.",
-          "The Banco Central's 2023-basket splice. House seasonal adjustment (robust STL on the log of the index. Neither "
-          "INE nor the Banco Central publishes a seasonally adjusted CPI in the BDE): the latest months are revised with "
-          "each new reading. Methods explains the calculation."),
+        t("Empalme de la canasta 2023 del Banco Central. Ni el INE ni el Banco Central publican un IPC desestacionalizado "
+          "en la BDE, así que el ajuste estacional es propio: STL robusto sobre el logaritmo del índice. Los últimos meses "
+          "se revisan con cada dato nuevo. Métodos explica el cálculo.",
+          "The Banco Central's 2023-basket splice. Neither INE nor the Banco Central publishes a seasonally adjusted CPI in "
+          "the BDE, so the seasonal adjustment is the site's own: robust STL on the log of the index. The latest months "
+          "are revised with each new reading. Methods explains the calculation."),
     )

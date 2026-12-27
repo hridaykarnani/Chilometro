@@ -345,7 +345,7 @@ def _jobs_lines(d: Data, f: F, when) -> list[str]:
     year = _at(rate, pd.Timestamp(when) - pd.DateOffset(months=12))
     lines = [f.t(f"desocupación {f.pct(value)}", f"unemployment {f.pct(value)}") if _ok(value) else ""]
     if _ok(year):
-        lines.append(f.t(f"{f.pp(value - year)} en un año", f"{f.pp(value - year)} in a year"))
+        lines.append(f.t(f"{f.pp_between(value, year)} en un año", f"{f.pp_between(value, year)} in a year"))
     return lines
 
 

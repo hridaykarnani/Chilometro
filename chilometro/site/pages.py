@@ -1558,13 +1558,26 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
             t("Alza de la desocupación desde su mínimo: la tasa desestacionalizada del INE menos su valor más bajo de los 12 "
               "meses anteriores, en puntos. Sigue la idea de la regla de Sahm, que en Estados Unidos compara el promedio de "
               "tres meses de la tasa mensual con su mínimo del último año. Como la ENE ya promedia tres meses (trimestres "
-              "móviles), se usa la tasa publicada. El umbral de 0,5 puntos se calibró con datos de Estados Unidos y en Chile "
-              "se ha alcanzado con más frecuencia, así que se muestra como referencia, no como pronóstico.",
+              "móviles), se usa la tasa publicada, a un decimal como la publica el INE. El umbral de 0,5 puntos se calibró con "
+              "datos de Estados Unidos y en Chile se ha alcanzado con más frecuencia, así que se muestra como referencia, no "
+              "como pronóstico.",
               "Rise in unemployment from its low: INE's seasonally adjusted rate minus its lowest value in the previous 12 "
               "months, in points. It follows the idea of the Sahm rule, which in the United States compares the three-month "
               "average of the monthly rate with its low of the past year. Since the ENE already averages three months "
-              "(moving quarters), the published rate is used. The 0.5-point threshold was calibrated on US data and has been "
-              "reached more often in Chile, so it is shown as a reference, not a forecast."),
+              "(moving quarters), the published rate is used, to one decimal as INE publishes it. The 0.5-point threshold "
+              "was calibrated on US data and has been reached more often in Chile, so it is shown as a reference, not a "
+              "forecast."),
+            t("Cambios en las tasas del INE: el INE publica sus tasas con un decimal y calcula sus cambios con esas cifras. "
+              "En ago–oct 2026 la desocupación fue 10,0%, frente a 8,4% un año antes: +1,6 puntos, aunque las tasas sin "
+              "redondear de la BDE difieren en 1,53. El sitio sigue la misma regla para las tasas del INE (desocupación, "
+              "informalidad, subutilización, ocupación y participación, también por sexo, edad y región, y la variación en "
+              "12 meses del IPC), así que cada cambio coincide con el que informa el INE. Las medidas propias usan sus "
+              "valores sin redondear.",
+              "Changes in INE's rates: INE publishes its rates to one decimal and works out their changes from those "
+              "figures. In Aug–Oct 2026 unemployment was 10.0%, against 8.4% a year earlier: +1.6 points, though the BDE's "
+              "unrounded rates differ by 1.53. The site follows the same rule for INE's rates (unemployment, informality, "
+              "underutilization, employment and participation, also by sex, age and region, and the CPI's 12-month "
+              "change), so each change matches the one INE reports. The house measures use their unrounded values."),
             t("Gatillo de los giros adicionales: Chile tiene su propia regla en la ley del seguro de cesantía (artículo 25 de "
               "la Ley 19.728). Cuando la tasa de desocupación nacional del INE (trimestre móvil, sin desestacionalizar) supera "
               "en un punto su promedio de los cuatro años anteriores, quienes cobran del Fondo de Cesantía Solidario reciben "

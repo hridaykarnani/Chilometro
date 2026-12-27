@@ -88,15 +88,18 @@ def underlying_panel(d: Data, f: F):
         f"the CPI excluding food and energy and the CPI excluding volatile items, each over the last 3, 6 and 12 months.")
     sae_gap, sv_gap = gaps.get("cpi_sae", float("nan")), gaps.get("cpi_core_sv", float("nan"))
     note = t(
-        f"Las lecturas de 3 y 6 meses están desestacionalizadas (ajuste propio, STL) y anualizadas. Cada medida se corrige por su diferencia promedio con el IPC en 2010–2019 (sin alimentos ni energía, SAE, "
-        f"{f.num(-sae_gap, 2, signed=True)} pp, sin volátiles {f.num(-sv_gap, 2, signed=True)} pp), para que todas estimen "
-        f"la tendencia del IPC. IPC y SAE: series empalmadas del INE. IPC sin volátiles: empalme de la canasta 2023 del Banco "
-        f"Central.",
-        f"The 3- and 6-month readings are seasonally adjusted (a house STL "
-        f"adjustment) and annualized. Each measure is corrected by its average gap to the CPI in 2010-2019 (excluding food and energy, SAE, "
-        f"{f.num(-sae_gap, 2, signed=True)} pp, excluding volatile items {f.num(-sv_gap, 2, signed=True)} pp), so that "
-        f"all estimate the CPI's trend. CPI and SAE: INE's spliced series. Excluding volatile items: the Banco Central's "
-        f"2023-basket splice.")
+        f"Las lecturas de 3 y 6 meses están desestacionalizadas (ajuste propio, STL) y anualizadas. Cada medida se corrige "
+        f"por su diferencia promedio con el IPC en 2010–2019, para que todas estimen la tendencia del IPC: el SAE subió "
+        f"en promedio {f.num(abs(sae_gap), 2)} pp {'menos' if sae_gap < 0 else 'más'} que el IPC, así que a sus lecturas "
+        f"se les {'suman' if sae_gap < 0 else 'restan'} {f.num(abs(sae_gap), 2)} pp, y al IPC sin volátiles se le "
+        f"{'suman' if sv_gap < 0 else 'restan'} {f.num(abs(sv_gap), 2)} pp. IPC y SAE: series empalmadas del INE. IPC "
+        f"sin volátiles: empalme de la canasta 2023 del Banco Central.",
+        f"The 3- and 6-month readings are seasonally adjusted (a house STL adjustment) and annualized. Each measure is "
+        f"corrected by its average gap to the CPI in 2010-2019, so that all estimate the CPI's trend: the SAE rose "
+        f"{f.num(abs(sae_gap), 2)} pp a year {'less' if sae_gap < 0 else 'more'} than the CPI on average, so its readings "
+        f"get {f.num(abs(sae_gap), 2)} pp {'added' if sae_gap < 0 else 'taken off'}, and the CPI excluding volatile items "
+        f"gets {f.num(abs(sv_gap), 2)} pp {'added' if sv_gap < 0 else 'taken off'}. CPI and SAE: INE's spliced series. "
+        f"Excluding volatile items: the Banco Central's 2023-basket splice.")
     return Panel(
         t("Inflación de fondo: mediana de nueve lecturas", "Underlying inflation: the median of nine readings"), reading,
         [chart(f, "chart-underlying-median", t("Variación anual o anualizada, %", "Annual or annualized change, %"),

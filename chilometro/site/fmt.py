@@ -20,6 +20,23 @@ def _ok(value) -> bool:
     return value is not None and not (isinstance(value, float) and math.isnan(value))
 
 
+def shown(value, decimals: int = 1) -> float:
+    """``value`` rounded as the site prints it with ``decimals`` decimals (NaN stays NaN).
+
+    INE publishes its rates (unemployment, informality, the CPI's changes) to one decimal and reports their changes as
+    the difference of the published figures: 10.0% against 8.4% a year earlier is +1.6 pp, though the unrounded rates
+    in the BDE (9.977 and 8.448) differ by 1.53. ``F.pp_between`` and ``F.updown_between`` follow that rule, so a change
+    matches the two figures printed beside it and INE's own release."""
+    if not _ok(value):
+        return float("nan")
+    return float(f"{float(value):.{decimals}f}")
+
+
+def shown_series(s: pd.Series | None, decimals: int = 1) -> pd.Series | None:
+    """A series rounded value by value as ``shown`` rounds it (INE's published figures)."""
+    return s.map(lambda v: shown(v, decimals)) if s is not None else None
+
+
 @dataclass(frozen=True)
 class Lang:
     code: str
@@ -78,6 +95,11 @@ class F:
         text = self.num(value, decimals, signed=True)
         return self.t("sin cambio", "unchanged") if text.strip("+0.,") == "" else text + " pp"
 
+    def pp_between(self, now, before, decimals: int = 1) -> str:
+        """The change from ``before`` to ``now`` in percentage points, as the difference of the two figures as printed
+        (INE's rule for its rates, see ``shown``)."""
+        return self.pp(shown(now, decimals) - shown(before, decimals), decimals)
+
     def bp(self, value) -> str:
         if not _ok(value):
             return DASH
@@ -94,6 +116,10 @@ class F:
         if self.es:
             return f"{'un alza' if value > 0 else 'una baja'} de {text} puntos"
         return f"{'up' if value > 0 else 'down'} {text} points"
+
+    def updown_between(self, now, before, decimals: int = 1) -> str:
+        """``updown`` of the difference of the two figures as printed (see ``shown``)."""
+        return self.updown(shown(now, decimals) - shown(before, decimals), decimals)
 
     def higher_lower(self, value, decimals: int = 1) -> str:
         """'1.0% lower than' / '1,0% menor que'."""

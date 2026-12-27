@@ -6,7 +6,7 @@ import pandas as pd
 
 from chilometro.site.charts import chart, level_change, year_change
 from chilometro.site.data import Data
-from chilometro.site.fmt import F, _ok, last
+from chilometro.site.fmt import F, _ok, last, shown
 from chilometro.site.home import Panel
 from chilometro.site.sections import Section, bar_table
 from chilometro.site.trackers import (CONTRIBUTIONS, beveridge, gdp_tracker, imacec_contributions,
@@ -287,13 +287,13 @@ def regions_section(d: Data, f: F) -> Section | None:
             items.append((name, float("nan"), "", False))
             continue
         before = s.get(when - pd.DateOffset(months=12), float("nan"))
-        changes[name] = s[when] - before
-        items.append((name, float(s[when]), f"{f.pp(s[when] - before)} {t('en un año', 'in a year')}", key == "unemp_r13"))
+        changes[name] = shown(s[when]) - shown(before)  # as INE reports it: the difference of the published rates
+        items.append((name, float(s[when]), f"{f.pp_between(s[when], before)} {t('en un año', 'in a year')}", key == "unemp_r13"))
     national = d("unemployment_nsa")
     nat = float(national.get(when, float("nan"))) if national is not None else float("nan")
     valid = [(name, v) for name, v, *_ in items if _ok(v)]
     hi, lo = max(valid, key=lambda x: x[1]), min(valid, key=lambda x: x[1])
-    rising = sum(1 for c in changes.values() if _ok(c) and c >= 0.05)  # what shows as a rise at one decimal
+    rising = sum(1 for c in changes.values() if _ok(c) and c >= 0.05)  # a rise of at least 0.1 in the published rates
     table = bar_table(f, t(f"Tasa de desocupación por región, {period}, %", f"Unemployment rate by region, {period}, %"),
                       items, signed=False, fmt=lambda v: f.pct(v),
                       head=[t("Región", "Region"), t("Tasa", "Rate"), t("Frente a un año antes", "Against a year earlier")],
@@ -405,8 +405,8 @@ def informality_by_region(d: Data, f: F):
     items = []
     for code, (key, name) in zip(ENE_REGION_SHEETS, REGION_KEYS):
         value = float(now.get(code, float("nan")))
-        change = value - float(before.get(code, float("nan")))
-        items.append((name, value, f"{f.pp(change)} {t('en un año', 'in a year')}", code == "RM"))
+        change = f.pp_between(value, float(before.get(code, float("nan"))))
+        items.append((name, value, f"{change} {t('en un año', 'in a year')}", code == "RM"))
     valid = [(name, v) for name, v, *_ in items if _ok(v)]
     if len(valid) < 10:
         return None, ""
