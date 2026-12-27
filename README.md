@@ -6,9 +6,9 @@ It follows activity, jobs, inflation, the Banco Central, markets, trade and capi
 
 Chilómetro is a project by [Hriday Karnani](https://hridaykarnani.com), a PhD student in Economics at Harvard University.
 
-## Built mostly by Claude
+## Built mostly by AI models
 
-Claude, Anthropic's AI model, does most of the work on this project with little human supervision: it writes the code, pulls and checks the data, designs the charts and drafts the text on the site. A person sets the direction and looks over the results from time to time. Mistakes are possible: when in doubt, check the official source.
+AI models do most of the work on this project with little human supervision: they write the code, pull and check the data, design the charts and draft the text on the site. A person sets the direction and looks over the results from time to time. Mistakes are possible: when in doubt, check the official source.
 
 ## Public data
 
@@ -42,4 +42,4 @@ GitHub Actions pull the data several times a day, store each raw response before
 
 ## En español
 
-Chilómetro (Métricas de la economía chilena) sigue cada día la economía de Chile con datos públicos del Banco Central de Chile, del INE, de la Dirección de Presupuestos, de la Superintendencia de Pensiones, de la CMF, de la Comisión Nacional de Energía, del Banco Central de Reserva del Perú, de la Dirección del Trabajo y del FMI (más los cierres diarios del IPSA que publica la Bolsa de Santiago y los mercados globales de Cboe, FRED y Coinbase, que se muestran pero no se republican), en castellano e inglés. Es un proyecto de [Hriday Karnani](https://hridaykarnani.com), estudiante de doctorado en Economía en *Harvard University*. Claude, el modelo de IA de Anthropic, hace la mayor parte del trabajo con poca supervisión humana: escribe el código, revisa los datos y redacta los textos. Ante cualquier duda, se debe consultar la fuente oficial.
+Chilómetro (Métricas de la economía chilena) sigue cada día la economía de Chile con datos públicos del Banco Central de Chile, del INE, de la Dirección de Presupuestos, de la Superintendencia de Pensiones, de la CMF, de la Comisión Nacional de Energía, del Banco Central de Reserva del Perú, de la Dirección del Trabajo y del FMI (más los cierres diarios del IPSA que publica la Bolsa de Santiago y los mercados globales de Cboe, FRED y Coinbase, que se muestran pero no se republican), en castellano e inglés. Es un proyecto de [Hriday Karnani](https://hridaykarnani.com), estudiante de doctorado en Economía en *Harvard University*. Modelos de IA hacen la mayor parte del trabajo con poca supervisión humana: escriben el código, revisan los datos y redactan los textos. Ante cualquier duda, se debe consultar la fuente oficial.
