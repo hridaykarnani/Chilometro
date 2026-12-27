@@ -750,6 +750,8 @@ def activity_rows(d: Data, f: F) -> list[Row]:
         _row_growth(d, f, "imacec_nonmining", t("Imacec no minero, variación en 12 meses", "Non-mining IMACEC, 12-month change"),
                     sa_mom_key="imacec_nonmining_sa"),
         _row_growth(d, f, "imacec", t("Imacec, variación en 12 meses", "IMACEC, 12-month change"), sa_mom_key="imacec_sa"),
+        _row_growth(d, f, "imacec_mining", t("Imacec minero, variación en 12 meses", "Mining IMACEC, 12-month change"),
+                    sa_mom_key="imacec_mining_sa") if d("imacec_mining") is not None else
         _row_growth(d, f, "imacec_mining_sa", t("Imacec minero (desest.), variación en 12 meses", "Mining IMACEC (s.a.), 12-month change")),
         _row_growth(d, f, "gdp_q", t("PIB real, variación en 12 meses", "Real GDP, 12-month change"), sa_mom_key="gdp_nonmining_sa",
                     sa_label=("no minero, ", "non-mining, ")),

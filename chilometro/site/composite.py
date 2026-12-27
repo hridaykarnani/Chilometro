@@ -125,8 +125,11 @@ ACTIVITY = [
     Component("imacec_nonmining_yoy", "Imacec no minero, variación en 12 meses", "Non-mining IMACEC, 12-month change",
               "%", 1, lambda d: yoy(d("imacec_nonmining")),
               es_in="el Imacec no minero en 12 meses", en_in="non-mining IMACEC over 12 months"),
-    Component("imacec_nonmining_3m", "Imacec no minero desestacionalizado, 3 meses anualizado",
-              "Non-mining IMACEC, seasonally adjusted, 3 months annualized", "%", 1, lambda d: ann3(d("imacec_nonmining_sa")),
+    # Three-month averages, not the change from three months earlier the Imacec section gives (December 27, 2026: the
+    # name said "3 meses anualizado" like the section's +3.5% while this read +2.3%).
+    Component("imacec_nonmining_3m", "Imacec no minero desestacionalizado, promedio de 3 meses frente a los 3 anteriores, anualizado",
+              "Non-mining IMACEC, seasonally adjusted, 3-month average against the 3 before, annualized", "%", 1,
+              lambda d: ann3(d("imacec_nonmining_sa")),
               es_in="el Imacec no minero de los últimos 3 meses", en_in="non-mining IMACEC over the last 3 months"),
     Component("retail_real", "Ventas minoristas reales (IVDCM), 28 días frente a un año antes",
               "Real retail sales (IVDCM), 28 days against a year earlier", "%", 1, _retail,

@@ -172,6 +172,9 @@ ACTIVITY_ORDER = ["imacec", "sectores", "seguimiento", "pib", "demanda", "ingres
 def activity_page(d: Data, f: F) -> Page:
     t = f.t
     nm_sa, tot_sa, mining_sa = d("imacec_nonmining_sa"), d("imacec_sa"), d("imacec_mining_sa")
+    # The original mining series gives the 12-month change the Banco Central reports (October 2026: −7.2%, where the
+    # adjusted series gives −7.3%), as the total and non-mining ones do. The adjusted series is the fallback.
+    mining = d("imacec_mining")
     sections = []
 
     # IMACEC
@@ -180,23 +183,27 @@ def activity_page(d: Data, f: F) -> Page:
     when, v1 = last(m1)
     _, v3 = last(m3)
     _, nm_yoy = last(metrics.yoy(d("imacec_nonmining"), "MONTHLY") if d("imacec_nonmining") is not None else None)
+    # The verb follows the sign: a fall over three months reads "cayó", not "creció a un ritmo de −1%".
+    grew3 = not _ok(v3) or v3 >= 0
     reading = t(
         f"En {f.period(when, 'MONTHLY')}, el Imacec no minero desestacionalizado {moved(f, v1)} respecto del mes anterior. "
-        f"En los últimos tres meses creció a un ritmo anualizado de {f.pct(v3, signed=True)}. Frente a un año antes, la serie "
-        f"original no minera fue {bigger_smaller(f, nm_yoy)}.",
+        f"En los últimos tres meses {'creció' if grew3 else 'cayó'} a un ritmo anualizado de {f.pct(abs(v3))}. Frente a un "
+        f"año antes, la serie original no minera fue {bigger_smaller(f, nm_yoy)}.",
         f"In {f.period(when, 'MONTHLY')}, seasonally adjusted non-mining IMACEC {moved(f, v1)} from the month before. Over "
-        f"the last three months it grew at a {f.pct(v3, signed=True)} annualized pace. Against a year earlier, the original "
-        f"non-mining series was {bigger_smaller(f, nm_yoy)}.",
+        f"the last three months it {'grew' if grew3 else 'shrank'} at a {f.pct(abs(v3))} annualized pace. Against a year "
+        f"earlier, the original non-mining series was {bigger_smaller(f, nm_yoy)}.",
     )
     levels = chart(f, "chart-imacec-levels", t("Imacec desestacionalizado, índice 2018 = 100", "IMACEC, seasonally adjusted, index 2018 = 100"),
                    [(t("No minero", "Non-mining"), nm_sa, 1), (t("Total", "Total"), tot_sa, 2), (t("Minero", "Mining"), mining_sa, 3)],
                    since="2019-01-01", unit="")
-    # The 12-month change uses the original series, as the Banco Central reports it; mining only has an adjusted one here.
-    changes = chart(f, "chart-imacec-changes", t("Imacec, variación en 12 meses, % (minero: serie desestacionalizada)",
-                                                 "IMACEC, 12-month change, % (mining: seasonally adjusted series)"),
+    # The 12-month change uses the original series, as the Banco Central reports it.
+    changes = chart(f, "chart-imacec-changes",
+                    t("Imacec, variación en 12 meses, %", "IMACEC, 12-month change, %") if mining is not None else
+                    t("Imacec, variación en 12 meses, % (minero: serie desestacionalizada)",
+                      "IMACEC, 12-month change, % (mining: seasonally adjusted series)"),
                     [(t("No minero", "Non-mining"), year_change(d("imacec_nonmining"), "MONTHLY"), 1),
                      (t("Total", "Total"), year_change(d("imacec"), "MONTHLY"), 2),
-                     (t("Minero", "Mining"), year_change(mining_sa, "MONTHLY"), 3)],
+                     (t("Minero", "Mining"), year_change(mining if mining is not None else mining_sa, "MONTHLY"), 3)],
                     since="2019-01-01", signed=True)
     levels = level_change(f, levels, changes)
 
@@ -214,7 +221,9 @@ def activity_page(d: Data, f: F) -> Page:
          t("12 meses", "12 months")],
         [growth_row(t("Imacec no minero", "Non-mining IMACEC"), nm_sa, d("imacec_nonmining")),
          growth_row(t("Imacec total", "Total IMACEC"), tot_sa, d("imacec")),
-         growth_row(t("Imacec minero", "Mining IMACEC"), mining_sa, None)],
+         growth_row(t("Imacec minero", "Mining IMACEC"), mining_sa, mining)],
+        t("12 meses: series originales, como las informa el Banco Central.",
+          "12 months: original series, as the Banco Central reports them.") if mining is not None else
         t("12 meses: series originales, salvo la minera (desestacionalizada).",
           "12 months: original series, except mining (seasonally adjusted)."),
     )
@@ -233,7 +242,11 @@ def activity_page(d: Data, f: F) -> Page:
               "pregunta por el mes anterior.", "The IMACEC's 12-month change against the median of the economists' "
               "survey (EEE), which asks about the month before.") + imacec_surprise_sentence(d, f),
             [bars],
-            t("Positivo: la actividad superó lo esperado.", "Positive: activity beat expectations."),
+            # Today's figures, not the first prints (September 2026 came out at +0.2% and reads −0.1% now).
+            t("Positivo: la actividad superó lo esperado. El Imacec de cada mes es la cifra de hoy, con sus revisiones, no "
+              "la primera publicada.",
+              "Positive: activity beat expectations. Each month's IMACEC is today's figure, revisions included, not the "
+              "first one published."),
         ))
         grids.append(surprise_grid(f, surprises, t("Últimos meses", "Recent months"), with_survey=False))
     sections.append(Section("imacec", "Imacec", t(
@@ -258,10 +271,14 @@ def activity_page(d: Data, f: F) -> Page:
         "Las cuentas nacionales trimestrales. El Imacec las anticipa mes a mes.",
         "Quarterly national accounts. The IMACEC previews them month by month."), [Panel(
         t("PIB trimestral", "Quarterly GDP"),
-        t(f"En el {f.period(q_when, 'QUARTERLY')}, el PIB desestacionalizado varió {f.pct(q_v, signed=True)} a tasa anualizada "
-          f"(no minero: {f.pct(nm_v, signed=True)}) y {f.pct(y_v, signed=True)} en 12 meses.",
-          f"In {f.period(q_when, 'QUARTERLY')}, seasonally adjusted GDP changed {f.pct(q_v, signed=True)} at an annualized rate "
-          f"(non-mining: {f.pct(nm_v, signed=True)}) and {f.pct(y_v, signed=True)} over 12 months."),
+        # The 12-month change is the original series' (the Banco Central's headline), not the adjusted one's: the sentence
+        # used to read as if both figures were seasonally adjusted (December 27, 2026).
+        t(f"En el {f.period(q_when, 'QUARTERLY')}, el PIB varió {f.pct(y_v, signed=True)} frente al mismo trimestre de un año "
+          f"antes. Desestacionalizado, varió {f.pct(q_v, signed=True)} a tasa anualizada respecto del trimestre anterior "
+          f"(no minero: {f.pct(nm_v, signed=True)}).",
+          f"In {f.period(q_when, 'QUARTERLY')}, GDP changed {f.pct(y_v, signed=True)} from the same quarter a year earlier. "
+          f"Seasonally adjusted, it changed {f.pct(q_v, signed=True)} at an annualized rate from the previous quarter "
+          f"(non-mining: {f.pct(nm_v, signed=True)})."),
         [gdp_chart],
 
         t("Barras: variación trimestral anualizada. Compara el trimestre con el anterior, sin efectos estacionales, "
@@ -289,10 +306,10 @@ def activity_page(d: Data, f: F) -> Page:
                       f" After goods inflation, the change was {f.pct(real_v, signed=True)}.") if real is not None else ""
         panels.append(Panel(
             t("Ventas diarias del comercio minorista", "Daily retail sales"),
-            t(f"Las ventas minoristas de los 28 días al {f.day(r_when)} fueron {f.pct(r_v, signed=True)} respecto de los mismos "
-              f"28 días de un año antes, en pesos corrientes.",
-              f"Retail sales in the 28 days to {f.day(r_when)} were {f.pct(r_v, signed=True)} against the same 28 days a year "
-              f"earlier, in current pesos.") + real_text,
+            t(f"Las ventas minoristas de los 28 días al {f.day(r_when)} {'subieron' if r_v >= 0 else 'cayeron'} "
+              f"{f.pct(abs(r_v))} frente a los mismos 28 días de un año antes, en pesos corrientes.",
+              f"Retail sales in the 28 days to {f.day(r_when)} {'rose' if r_v >= 0 else 'fell'} {f.pct(abs(r_v))} from the "
+              f"same 28 days a year earlier, in current pesos.") + real_text,
             [chart(f, "chart-retail", t("IVDCM, promedio de 28 días, variación en 12 meses, %", "IVDCM, 28-day average, 12-month change, %"),
                    lines, since="2024-01-01", xfmt="day", frequency="DAILY", fmt=lambda x: f.pct(x, signed=True))],
             t("Estadística experimental del Banco Central basada en boletas electrónicas. Puede revisarse significativamente. La "

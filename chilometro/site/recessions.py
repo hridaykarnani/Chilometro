@@ -254,7 +254,7 @@ def recession_section(d: Data, f: F) -> Section | None:
                 f"máximo, había variado {', '.join(compare_es[:-1]) + ' y ' if len(compare_es) > 1 else ''}"
                 f"{compare_es[-1] if compare_es else DASH}.",
                 f"Since its last peak, in {f.period(current.peak, 'QUARTERLY')}, seasonally adjusted GDP has changed "
-                f"{f.pct(fall, signed=True)} in {k} {'quarter' if k == 1 else 'quarters'}. The same distance from its peak, "
+                f"{f.pct(fall, signed=True)} in {k} {'quarter' if k == 1 else 'quarters'}. At the same distance from its peak, "
                 f"it had changed {', '.join(compare_en[:-1]) + ' and ' if len(compare_en) > 1 else ''}"
                 f"{compare_en[-1] if compare_en else DASH}.")
             u_now = data["unemployment"][found.index(current)]

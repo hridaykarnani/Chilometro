@@ -1,5 +1,5 @@
-"""Inflación, IPC y subyacente: the recent pace of prices, the last three months against the three before, seasonally
-adjusted (chilometro.seasonal) and at an annual rate, for the CPI excluding volatile items and its services and
+"""Inflación, IPC y subyacente: the recent pace of prices, the change over the last three months, seasonally adjusted
+(chilometro.seasonal) and at an annual rate ((x/x₋₃)⁴ − 1), for the CPI excluding volatile items and its services and
 goods (the Banco Central's 2023-basket splice)."""
 
 from __future__ import annotations
@@ -71,8 +71,8 @@ def momentum_panel(d: Data, f: F):
     lines = [(t(es, en), found.get(key), slot) for key, slot, es, en in MEASURES if key in found]
     return Panel(
         t("Ritmo de los últimos tres meses", "The last three months' pace"), reading,
-        [chart(f, "chart-inflation-pace", t("Últimos 3 meses frente a los 3 anteriores, desestacionalizado, anualizado, %",
-                                            "Last 3 months against the 3 before, seasonally adjusted, annualized, %"),
+        [chart(f, "chart-inflation-pace", t("Variación de 3 meses, desestacionalizada, anualizada, %",
+                                            "3-month change, seasonally adjusted, annualized, %"),
                lines, since="2018-01-01", start="2006-01-01", refs=[{"name": t("Meta", "Target"), "value": 3}])],
         t("Empalme de la canasta 2023 del Banco Central. Ajuste estacional propio (STL robusto sobre el logaritmo del "
           "índice. Ni el INE ni el Banco Central publican un IPC desestacionalizado en la BDE): los últimos meses se revisan "

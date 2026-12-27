@@ -70,8 +70,17 @@ def households_section(d: Data, f: F) -> Section | None:
     split_es = ", ".join(f"{es} {f.pct(float(s[d_when]), 1)}" for s, es, _ in present)
     split_en = ", ".join(f"{en} {f.pct(float(s[d_when]), 1)}" for s, _, en in present)
     before = debt.get(d_when - pd.DateOffset(years=1))
-    before_es = f", frente a {f.pct(float(before), 1)} un año antes" if before is not None else ""
-    before_en = f", against {f.pct(float(before), 1)} a year earlier" if before is not None else ""
+    # The change in points, as the latest-readings table gives it (78.84% against 78.47% read "78,8% frente a 78,5%"
+    # while the table said +0,4 pp).
+    before_es = before_en = ""
+    if before is not None:
+        moved = d_value - float(before)
+        size = f.num(abs(moved), 1)
+        if size.strip("0.,") == "":
+            before_es, before_en = ", lo mismo que un año antes", ", the same as a year earlier"
+        else:
+            before_es = f", {size} pp {'más' if moved > 0 else 'menos'} que un año antes"
+            before_en = f", {size} pp {'more' if moved > 0 else 'less'} than a year earlier"
     lines = [(t("Deuda total", "Total debt"), debt, 1)] + [
         (t(es.capitalize(), en.capitalize()), s, i + 2) for i, (s, es, en) in enumerate(present)]
     panels.append(Panel(

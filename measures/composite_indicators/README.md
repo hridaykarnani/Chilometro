@@ -7,7 +7,8 @@ signed so that higher means stronger activity or more price pressure, and capped
 theme. A month's composite needs at least 60% of the theme's series with a reading of their own; a series published
 later than the others carries its latest reading forward for up to two months.
 
-Activity (11 series): non-mining IMACEC (12-month change, and seasonally adjusted over 3 months annualized), real retail
+Activity (11 series): non-mining IMACEC (12-month change, and seasonally adjusted, its 3-month average against the 3
+before, annualized), real retail
 sales (IVDCM, 28 days against the same 28 days 52 weeks earlier, deflated by CPI goods), business confidence excluding
 mining (IMCE), consumer confidence (IPEC), internet job ads (12-month change), the unemployment rate's 12-month change
 (inverted), employment, power generation and IMACON construction (12-month changes), and capital goods imports (3 months

@@ -5,7 +5,8 @@ years): (reading - median) / (1.4826 x median absolute deviation), signed so tha
 price pressure, capped at +-4. A month's composite is the average score, carrying a series' latest reading forward up
 to two months, for months where at least 60% of the theme's series have a reading of their own.
 
-Activity: non-mining IMACEC (12-month change; seasonally adjusted, 3 months annualized), real retail sales (IVDCM, 28
+Activity: non-mining IMACEC (12-month change; seasonally adjusted, its 3-month average against the 3 before,
+annualized), real retail sales (IVDCM, 28
 days against the same 28 days 52 weeks earlier, deflated by CPI goods), business confidence excluding mining (IMCE),
 consumer confidence (IPEC), internet job ads (12-month change), the unemployment rate's 12-month change (inverted),
 employment (12-month change), power generation and IMACON construction (12-month changes) and capital goods imports
@@ -81,7 +82,7 @@ def activity_inputs(root: Path) -> list[tuple[pd.Series, int]]:
 
 def core_pace(root: Path) -> pd.Series:
     """CPI excluding volatile items, seasonally adjusted (STL on the log index from 2005: period 12, seasonal 23,
-    robust), the last 3 months against the 3 before, annualized."""
+    robust), the change over the last 3 months, annualized ((x/x₋₃)⁴ − 1)."""
     import numpy as np
     from statsmodels.tsa.seasonal import STL
 

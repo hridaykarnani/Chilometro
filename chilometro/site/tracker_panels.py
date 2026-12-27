@@ -123,15 +123,15 @@ def gdp_tracker_panel(d: Data, f: F) -> Panel | None:
              "Imacec original, con los meses que faltan creciendo lo mismo que el último mes publicado frente a un año "
              "antes. Son arrastres, no pronósticos. En 12 meses, el Imacec de los trimestres ya publicados coincide con el "
              "PIB, porque el Banco Central lo cuadra con las cuentas trimestrales. "
-             + (f"En los últimos 12 trimestres, la diferencia promedio entre el seguimiento anualizado y el PIB oficial fue "
-                f"de {f.num(gap, 1)} puntos." if _ok(gap) else ""),
+             + (f"En los últimos 12 trimestres, con las cifras del Imacec de hoy, la diferencia promedio entre el "
+                f"seguimiento anualizado y el PIB oficial fue de {f.num(gap, 1)} puntos." if _ok(gap) else ""),
              "Quarterly change at an annual rate: the quarterly average of the Banco Central's seasonally adjusted IMACEC, "
              "with months not yet published held at the latest level. 12-month change: the quarterly average of the original "
              "IMACEC, with the missing months growing as much as the latest month did against a year earlier. Both are "
              "carry-overs, not forecasts. Over 12 months, the IMACEC of quarters already published matches GDP, because the "
              "Banco Central reconciles it with the quarterly accounts. "
-             + (f"Over the last 12 quarters, the average gap between the annualized tracker and official GDP was "
-                f"{f.num(gap, 1)} points." if _ok(gap) else ""))
+             + (f"Over the last 12 quarters, with today's IMACEC figures, the average gap between the annualized tracker "
+                f"and official GDP was {f.num(gap, 1)} points." if _ok(gap) else ""))
     charts = [chart(f, "chart-gdp-tracker", t("PIB desestacionalizado, variación trimestral anualizada, %",
                                               "Seasonally adjusted GDP, quarterly change at an annual rate, %"),
                     lines, since="2022-01-01", xfmt="quarter", frequency="QUARTERLY", fmt=lambda v: f.pct(v, signed=True))]
@@ -470,10 +470,12 @@ def house_price_panel(d: Data, f: F) -> Panel | None:
                frequency="QUARTERLY", unit="", decimals=0, refs=[{"name": "2019", "value": 100}])],
         t("El índice de precios de vivienda del Banco Central se calcula con precios en UF: aquí se lleva a pesos con la UF "
           "promedio del trimestre y se divide por el índice de remuneraciones nominales del INE (promedio del trimestre). "
-          "Mide cuántos meses de salario cuesta una vivienda tipo, no el costo del crédito.",
+          "Mide cómo cambian los meses de salario que cuesta una vivienda tipo frente a 2019 (un índice, no el número de "
+          "meses), no el costo del crédito.",
           "The Banco Central's house price index is computed from prices in UF: here it is turned into pesos with the "
-          "quarter's average UF and divided by INE's nominal wage index (quarterly average). It measures how many months of "
-          "pay a typical home costs, not the cost of a mortgage."),
+          "quarter's average UF and divided by INE's nominal wage index (quarterly average). It measures how the months of "
+          "pay a typical home costs have changed since 2019 (an index, not the number of months), not the cost of a "
+          "mortgage."),
     )
 
 
@@ -1012,11 +1014,11 @@ def invoices_panel(d: Data, f: F):
     panel = Panel(
         t("Compraventas con factura electrónica", "Purchases and sales in electronic invoices"),
         t(f"En {month}, las compraventas registradas en facturas electrónicas fueron {f.pct(abs(value), 1)} "
-          f"{'mayores' if value >= 0 else 'menores'} que un año antes en pesos corrientes{cpi_es}. Incluyen ventas entre "
-          f"empresas, cuyos precios suben con los del productor.",
+          f"{'mayores' if value >= 0 else 'menores'} que un año antes en pesos corrientes{cpi_es}. Son ventas entre "
+          f"empresas, así que sus precios se parecen más a los del productor que a los del IPC.",
           f"In {month}, purchases and sales recorded in electronic invoices were {f.pct(abs(value), 1)} "
-          f"{'higher' if value >= 0 else 'lower'} than a year earlier in current pesos{cpi_en}. They include sales between "
-          f"firms, whose prices move with producer prices."),
+          f"{'higher' if value >= 0 else 'lower'} than a year earlier in current pesos{cpi_en}. They are sales between "
+          f"firms, so their prices are closer to producer prices than to the CPI."),
         [chart(f, "chart-invoices", t("Variación en 12 meses, %", "12-month change, %"), lines, since="2019-01-01",
                fmt=lambda x: f.pct(x, 1, True), refs=[{"name": "", "value": 0}])],
         t("Indicador de compraventas por actividad económica (CVAE), estadística experimental del Banco Central de Chile, "

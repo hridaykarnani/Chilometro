@@ -66,6 +66,7 @@ RULES: dict[str, Rule] = {
     "imacec_sa": IMACEC,
     "imacec_nonmining_sa": IMACEC,
     "imacec_mining_sa": IMACEC,
+    "imacec_mining": IMACEC,
     **{f"imacec_contrib_{k}": IMACEC for k in ("mining", "industry", "other_goods", "commerce", "services", "taxes", "total")},
     "gdp_q": NATIONAL_ACCOUNTS,
     "gdp_sa": NATIONAL_ACCOUNTS,

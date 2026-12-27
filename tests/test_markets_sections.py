@@ -196,7 +196,7 @@ def test_households_section_deflates_income_and_splits_debt(tmp_path):
     assert "el ingreso disponible de los hogares creció 4,8% descontada la inflación" in income_panel.reading
     assert "Ahorraron 8,5% de ese ingreso (−0,5 pp en un año)." in income_panel.reading
     assert debt_panel.reading == ("En el 1er trim. 2026, la deuda de los hogares equivalía a 72,0% de su ingreso disponible "
-                                  "anual, frente a 70,0% un año antes (hipotecaria bancaria 40,0%, consumo bancario 15,0%, "
+                                  "anual, 2,0 pp más que un año antes (hipotecaria bancaria 40,0%, consumo bancario 15,0%, "
                                   "no bancaria 17,0%).")
 
 
