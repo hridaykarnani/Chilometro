@@ -5,3 +5,12 @@ CNAME,y2lma3w3dw5g5dyjrtcg6t343tob3xy3._domainkey,y2lma3w3dw5g5dyjrtcg6t343tob3x
 MX,bounce,10 feedback-smtp.us-east-2.amazonses.com,MAIL FROM
 TXT,bounce,v=spf1 include:amazonses.com ~all,SPF
 TXT,_dmarc,v=DMARC1; p=none;,DMARC
+A,@,185.199.108.153,site
+A,@,185.199.109.153,site
+A,@,185.199.110.153,site
+A,@,185.199.111.153,site
+AAAA,@,2606:50c0:8000::153,site
+AAAA,@,2606:50c0:8001::153,site
+AAAA,@,2606:50c0:8002::153,site
+AAAA,@,2606:50c0:8003::153,site
+CNAME,www,hridaykarnani.github.io,site
