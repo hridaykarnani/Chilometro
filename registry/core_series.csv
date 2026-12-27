@@ -392,6 +392,8 @@ exports_total,"Goods exports, FOB, US$ millions",trade,BDE,F068.B1.FLU.Z.0.C.N.Z
 exports_mining,"Mining exports, FOB, US$ millions",trade,BDE,F068.B1.FLU.A.0.C.N.Z.Z.Z.Z.6.0.M,,"catalog: Exportaciones FOB Mineras, (millones de dólares)"
 exports_copper,"Copper exports, FOB, US$ millions",trade,BDE,F068.B1.FLU.A1.0.C.N.Z.Z.Z.Z.6.0.M,,"catalog: Exportaciones FOB, Mineras, Cobre (millones de dólares)"
 exports_lithium,"Lithium carbonate exports, FOB, US$ millions",trade,BDE,F068.B1.FLU.A8.0.C.N.Z.Z.Z.Z.6.0.M,,"catalog: Balanza de pagos, bienes , exportaciones, mineras, carbonato de litio"
+exports_lithium_hydroxide,"Lithium hydroxide exports, FOB, US$ millions",trade,BDE,F068.B1.FLU.C58A.0.C.N.Z.Z.Z.Z.6.0.M,,"catalog: Balanza de pagos, bienes, exportaciones, productos químicos, hidróxido de litio"
+exports_lithium_sulfate,"Lithium sulfate exports, FOB, US$ millions",trade,BDE,F068.B1.FLU.C58B.0.C.N.Z.Z.Z.Z.6.0.M,,"catalog: Balanza de pagos, bienes, exportaciones, productos químicos, sulfato de litio"
 exports_agro,"Agriculture, forestry and fishing exports, FOB, US$ millions",trade,BDE,F068.B1.FLU.B.0.C.N.Z.Z.Z.Z.6.0.M,,"catalog: Exportaciones FOB, Agrop, Silvíc. y Pesq. (millones de dólares)"
 exports_industrial,"Industrial exports, FOB, US$ millions",trade,BDE,F068.B1.FLU.C.0.C.N.Z.Z.Z.Z.6.0.M,,"catalog: Exportaciones FOB, Industriales (millones de dólares)"
 imports_total,"Goods imports, CIF, US$ millions",trade,BDE,F068.B1.FLU.Z.0.M.N.0.Z.Z.Z.6.0.M,,catalog: Importaciones CIF (millones de dólares)

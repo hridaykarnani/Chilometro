@@ -148,7 +148,7 @@ RULES.update({key: INVOICES for key in ["invoices_total", "invoices_commerce", "
                                          "invoices_business_services", "invoices_transport", "invoices_rest"]})
 # Foreign trade (monthly report, weekly flows, quarterly balance of payments) and bank credit.
 RULES.update({key: TRADE for key in ["exports_total", "exports_mining", "exports_copper", "exports_lithium", "exports_agro",
-                                     "exports_industrial",
+                                     "exports_industrial", "exports_lithium_hydroxide", "exports_lithium_sulfate",
                                      "imports_total", "imports_fob", "imports_consumer", "imports_intermediate", "imports_energy",
                                      "imports_capital"]})
 RULES.update({key: TRADE_WEEKLY for key in ["exports_weekly", "exports_copper_weekly", "imports_weekly"]})
