@@ -251,7 +251,11 @@ def test_the_aws_template_matches_the_code():
     events = res["ConfigSetEvents"]["Properties"]["EventDestination"]["MatchingEventTypes"]
     assert events == ["BOUNCE", "COMPLAINT"]
     trust = res["GitHubRole"]["Properties"]["AssumeRolePolicyDocument"]["Statement"][0]["Condition"]["StringEquals"]
-    assert "ref:refs/heads/main" in trust["token.actions.githubusercontent.com:sub"]
+    # GitHub's tokens name the repository by its owner's and its own numeric IDs (the claims mail-api prints)
+    subject, names = trust["token.actions.githubusercontent.com:sub"]
+    assert subject == "repo:${Owner}@${GitHubOwnerId}/${Name}@${GitHubRepositoryId}:ref:refs/heads/main"
+    assert set(names) == {"Owner", "Name"}
+    assert params["GitHubOwnerId"]["Default"].isdigit() and params["GitHubRepositoryId"]["Default"].isdigit()
     assert res["Readers"]["DeletionPolicy"] == "Retain"
     assert [k for k in outputs if k.startswith("DnsRecord")] == [f"DnsRecord{i}" for i in range(1, 7)]
     assert '"api": "${ReaderApiUrl.FunctionUrl}"' in outputs["ForClaude"]["Value"]

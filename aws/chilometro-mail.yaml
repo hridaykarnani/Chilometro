@@ -11,7 +11,7 @@ Metadata:
       - Label: {default: Sending}
         Parameters: [Domain, Sender, SenderName, ReplyTo, MailFromLabel, TestAddress]
       - Label: {default: Site and GitHub}
-        Parameters: [SiteOrigins, GitHubRepository, CreateGitHubProvider]
+        Parameters: [SiteOrigins, GitHubRepository, GitHubOwnerId, GitHubRepositoryId, CreateGitHubProvider]
 
 Parameters:
   Domain:
@@ -59,6 +59,19 @@ Parameters:
     Type: String
     Default: hridaykarnani/Chilometro
     Description: The repository whose main branch may assume the GitHub role.
+  GitHubOwnerId:
+    Type: String
+    Default: "65427390"
+    AllowedPattern: "[0-9]+"
+    Description: >-
+      The numeric ID of the repository's owner. GitHub's OIDC tokens name a repository as owner@ownerid/name@repositoryid
+      (the mail-api workflow prints the claims), so a renamed repository keeps its access and a new repository that takes
+      an old name gets none.
+  GitHubRepositoryId:
+    Type: String
+    Default: "1507690727"
+    AllowedPattern: "[0-9]+"
+    Description: The repository's numeric ID (see GitHubOwnerId).
   CreateGitHubProvider:
     Type: String
     Default: "yes"
@@ -294,7 +307,10 @@ Resources:
             Condition:
               StringEquals:
                 "token.actions.githubusercontent.com:aud": sts.amazonaws.com
-                "token.actions.githubusercontent.com:sub": !Sub "repo:${GitHubRepository}:ref:refs/heads/main"
+                "token.actions.githubusercontent.com:sub": !Sub
+                  - "repo:${Owner}@${GitHubOwnerId}/${Name}@${GitHubRepositoryId}:ref:refs/heads/main"
+                  - Owner: !Select [0, !Split ["/", !Ref GitHubRepository]]
+                    Name: !Select [1, !Split ["/", !Ref GitHubRepository]]
       Policies:
         - PolicyName: send-and-deploy
           PolicyDocument:

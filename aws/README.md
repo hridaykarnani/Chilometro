@@ -26,7 +26,10 @@ The template:
   the template holds a placeholder that answers 503 until the `mail-api` workflow uploads the real code. Logs kept 90
   days.
 - **GitHub role** `chilometro-github`: assumed by workflows on the `main` branch of `hridaykarnani/Chilometro` through
-  GitHub's OIDC provider (created by the template unless `CreateGitHubProvider=no`). It may send email from the
+  GitHub's OIDC provider (created by the template unless `CreateGitHubProvider=no`). GitHub's tokens name the
+  repository by its owner's and its own numeric IDs (`repo:hridaykarnani@65427390/Chilometro@1507690727:ref:refs/heads/main`,
+  parameters `GitHubOwnerId` and `GitHubRepositoryId`), and the `mail-api` workflow prints a token's claims before
+  assuming the role. It may send email from the
   account's identities through the configuration set, read the quota, read the reader list and mark who got an issue,
   and update the reader API's code. No AWS keys are stored anywhere.
 - **Test address** (optional `TestAddress`): an email identity, so SES sends to it while the account is in the
@@ -50,7 +53,7 @@ The outputs are the six DNS records to add for the sending domain (`DnsRecord1` 
 the MAIL FROM MX and SPF TXT, and a DMARC TXT) and one line for Claude (`ForClaude`), which goes into
 `registry/mail.json`. Nothing in them is secret.
 
-To change a parameter later, run the same `deploy` with the new value: CloudFormation changes only what differs.
+To update the stack after the template changes, run `git -C Chilometro pull` in CloudShell, then the same `deploy`. To change a parameter, run the `deploy` with the new value: CloudFormation changes only what differs, and keeps the earlier value of a parameter the command does not name.
 
 ## The domain and replies
 
