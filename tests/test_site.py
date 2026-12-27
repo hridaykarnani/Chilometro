@@ -533,11 +533,13 @@ def test_about_page_takes_suggestions_by_email(tmp_path):
     for version, anchor, back in ((spanish, "", "acerca/?enviado=1#sugerencias"),
                                   (english, "en-", "acerca/?lang=en&amp;enviado=1#en-sugerencias")):
         assert f'<section id="{anchor}sugerencias"' in version
-        assert '<form class="contact-form" action="https://formsubmit.co/hridaykarnani@gmail.com" method="POST"' in version
+        assert '<form class="contact-form" action="https://formsubmit.co/datos@chilometro.cl" method="POST"' in version
         assert f'name="_next" value="https://hridaykarnani.github.io/Chilometro/{back}"' in version
         for field in ('name="nombre"', 'name="email" type="email"', 'name="tipo"', 'name="pagina"', 'name="mensaje"'):
             assert field in version, field
         assert version.count(" required") == 3  # name, email and message
         assert 'name="_honey"' in version and 'class="form-thanks" role="status" hidden' in version
     assert "trabajo en curso" in spanish and "work in progress" in english
+    for built in (tmp_path / "out").rglob("*.html"):  # the author's own address stays off the site
+        assert "gmail.com" not in built.read_text(), built
     assert "<option>Todo el sitio</option>" in spanish and "<option>Activity</option>" in english

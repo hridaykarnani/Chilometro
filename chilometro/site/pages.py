@@ -1706,7 +1706,8 @@ AUTHOR_PAGE = "https://hridaykarnani.com"
 
 
 DATA_FOLDER = REPO + "/tree/main/data"
-CONTACT_EMAIL = "hridaykarnani@gmail.com"  # where the suggestions form's answers go
+CONTACT_EMAIL = "datos@chilometro.cl"  # where the suggestions form's answers go: Cloudflare's Email Routing forwards
+
 FORM_ACTION = "https://formsubmit.co/" + CONTACT_EMAIL
 
 
