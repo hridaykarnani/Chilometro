@@ -1,9 +1,9 @@
 {
   "region": "us-east-2",
-  "api": "",
-  "role": "",
-  "domain": "",
-  "from": "",
+  "api": "https://bmbigcae4ly6udcfb6x46ekwg40houbl.lambda-url.us-east-2.on.aws/",
+  "role": "arn:aws:iam::305063067316:role/chilometro-github",
+  "domain": "chilometro.cl",
+  "from": "Chilómetro <datos@chilometro.cl>",
   "reply_to": "",
   "table": "chilometro-readers",
   "function": "chilometro-readers",
