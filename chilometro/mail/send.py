@@ -41,7 +41,7 @@ STOP = {"SendingPausedException", "AccountSuspendedException", "MailFromDomainNo
 class Settings:
     """"""
 
-    region: str = "us-east-1"
+    region: str = "us-east-2"  
     api: str = ""  # the reader API, the function URL with its final slash
     role: str = ""  # the role GitHub's workflows assume
     domain: str = ""  # the sending domain

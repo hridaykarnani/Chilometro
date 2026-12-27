@@ -1,6 +1,17 @@
 # AWS: Chilómetro's emails
 
-`chilometro-mail.yaml``us-east-1`:
+`chilometro-mail.yaml``us-east-2`, US East (Ohio).
+
+The account (opened December 27, 2026) was made through AWS's newer sign-up: it is reached from settings.aws.com,
+Projects, AWS Console, signs in with an AWS Builder ID and has no root user. Such an account runs in one region that
+AWS picks from the country of the contact address, us-east-2 for a US address, and its console has no region picker.
+People sign in with Builder IDs, and IAM users and roles there serve programmatic access only, which is all the template
+needs: GitHub's workflows assume the role `chilometro-github`. The account is on AWS's Free plan until June 27, 2027 or until its credits run out, whichever
+comes first. AWS then suspends it, which would stop the emails, so it has to move to the Paid plan before then
+(settings.aws.com, Billing, Upgrade: one way only, and unused credits keep paying for the first year). Nothing here
+needs "Activate advanced features", which is one way too.
+
+The template:
 
 - **SES sending domain** (`SendingDomain`): Easy DKIM with 2048-bit keys, a custom MAIL FROM domain
   (`bounce.<domain>`), email feedback forwarding off, and the configuration set below as its default.
@@ -23,15 +34,15 @@
 
 ## Deploy (once)
 
-In the AWS console, region N. Virginia (us-east-1), open CloudShell and run:
+In the AWS console (settings.aws.com, Projects, AWS Console), type CloudShell in the search box, open it and run:
 
 ```bash
 git clone --depth 1 https://github.com/hridaykarnani/Chilometro.git
-aws cloudformation deploy --region us-east-1 --stack-name chilometro-mail \
+aws cloudformation deploy --region us-east-2 --stack-name chilometro-mail \
   --template-file Chilometro/aws/chilometro-mail.yaml --capabilities CAPABILITY_NAMED_IAM \
   --parameter-overrides Domain=chilometro.cl TestAddress=hridaykarnani@gmail.com \
     "SiteOrigins=https://hridaykarnani.github.io,https://chilometro.cl,https://www.chilometro.cl"
-aws cloudformation describe-stacks --region us-east-1 --stack-name chilometro-mail \
+aws cloudformation describe-stacks --region us-east-2 --stack-name chilometro-mail \
   --query "Stacks[0].Outputs[].[OutputKey,OutputValue]" --output text
 ```
 
@@ -70,6 +81,6 @@ To change a parameter later, run the same `deploy` with the new value: CloudForm
 ## Cost
 
 SES at its à la carte price, $0.10 per 1,000 emails (new accounts start on the Essentials plan at $0.16: switch on the
-SES console's Pricing plan page). Lambda, DynamoDB and SNS at this volume cost cents a month at most. New AWS customers
-get up to $200 in credits usable on SES during the account's first year. The domain is the one fixed cost: a `.cl` is
+SES console's Pricing plan page). Lambda, DynamoDB and SNS at this volume cost cents a month at most. The account
+started with $100 in AWS credits, which SES can use until December 27, 2027, the account's first year. The domain is the one fixed cost: a `.cl` is
 US$11.50 a year at NIC Chile (VAT included, its rates since November 2023), and forwarding `datos@` costs nothing.
