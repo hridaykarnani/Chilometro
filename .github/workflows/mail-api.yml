@@ -45,6 +45,17 @@ jobs:
         if: steps.cfg.outputs.ready != 'true'
         run: echo "::notice title=Reader API::registry/mail.json names no role yet. Deploy aws/chilometro-mail.yaml first."
 
+      - name: The OIDC token's claims (what the role's trust policy compares; the token itself is never printed)
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python -c '
+          import base64, json, sys
+          part = json.load(sys.stdin)["value"].split(".")[1]
+          claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+          keys = ("iss", "aud", "sub", "repository", "repository_id", "repository_owner_id", "ref", "event_name")
+          print(json.dumps({key: claims.get(key) for key in keys}, indent=1))'
+
       - name: AWS credentials (GitHub's OIDC token, no stored keys)
         if: steps.cfg.outputs.ready == 'true'
         uses: aws-actions/configure-aws-credentials@v6
