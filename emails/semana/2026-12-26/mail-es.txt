@@ -14,34 +14,34 @@ Lo que se publicó
 Precios de productor (IPP de industrias), noviembre
 INE, jueves 24 dic, 9:00
 Dato: +19,7% a/a, −4,3% en el mes
-Antes: +24,0% a/a, +2,8% en el mes
+Antes (octubre): +24,0% a/a, +2,8% en el mes
 https://hridaykarnani.github.io/Chilometro/inflacion/#es-chart-ppi
 
 PIB regional real, tercer trimestre, frente a un año antes
 Banco Central, miércoles 23 dic, 8:30
 Dato: Antofagasta −12,0%, Atacama −10,0%, Maule +7,6%
-Antes: Antofagasta −6,1%, Atacama +8,5%, Maule +1,3%
+Antes (segundo trimestre): Antofagasta −6,1%, Atacama +8,5%, Maule +1,3%
 https://hridaykarnani.github.io/Chilometro/actividad/#es-chart-gdp-regions
 
 Exportaciones de bienes, 8 al 15 dic
 Banco Central, miércoles 23 dic, 8:30
 Dato: US$2.603 mill., cobre US$1.405 mill.
-Antes: US$2.620 mill., cobre US$1.416 mill.
+Antes (1 al 7 dic): US$2.620 mill., cobre US$1.416 mill.
 https://hridaykarnani.github.io/Chilometro/comercio/#es-chart-trade-weekly
 
 Ventas diarias del comercio minorista, 28 días al 30 nov
 Banco Central, miércoles 23 dic, 8:30
 Dato: +7,8% a/a, pesos corrientes
-Antes: +7,9% a/a
+Antes (28 días al 31 oct): +7,9% a/a
 https://hridaykarnani.github.io/Chilometro/actividad/#es-chart-retail
 
 Compraventas con factura electrónica (CVAE), noviembre
 Banco Central, miércoles 23 dic, 8:30
 Dato: +13,9% a/a, pesos corrientes
-Antes: +6,6% a/a
+Antes (octubre): +6,6% a/a
 https://hridaykarnani.github.io/Chilometro/actividad/#es-chart-invoices
 
-Antes: el dato anterior de la misma serie, como se publica hoy. Para el PIB regional real, el trimestre anterior de las mismas regiones.
+Antes: la cifra de la misma serie en el período anterior, que se indica junto a ella, con las revisiones que tenga a la fecha. Para el PIB regional real, las mismas regiones en el trimestre anterior. Cada título y cada cifra abren su gráfico en Chilómetro.
 
 Gráficos de la semana
 =====================
@@ -78,7 +78,18 @@ Monedas
 Materias primas
   Oro, US$ por onza (23 dic): 3.604, −1,3%, −17,6%
 
-Último dato al cierre del jueves 24 de diciembre, salvo la fecha entre paréntesis, que es la del mercado. Dólar observado y euro: los que el Banco Central calculó con los negocios de ese día, que rigen el lunes 28 de diciembre. IPSA: cierre oficial del boletín de la Bolsa de Santiago. Cobre: precio contado de la Bolsa de Metales de Londres, de La Rueda de Cochilco. Bonos: el Banco Central publica sus tasas al día siguiente. EMBI: el de JP Morgan, que el Banco Central de Reserva del Perú publica uno o dos días hábiles después. Tesoro: curva diaria del Tesoro de Estados Unidos. Dólar global: el índice amplio de la Reserva Federal, publicado los lunes, llevado día a día por Chilómetro con sus ponderaciones y las paridades del Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Semana: frente al último dato de la semana anterior. En el año: frente al último dato de 2025. Colores en Semana: verde si suben precios, índices y monedas o bajan tasas, spreads y el VIX, rojo al revés.
+Cada fila abre su gráfico en Chilómetro. Último dato al cierre del jueves 24 de diciembre, salvo la fecha entre paréntesis, que es la del mercado. Dólar observado y euro: los que el Banco Central calculó con los negocios de ese día, que rigen el lunes 28 de diciembre. IPSA: cierre oficial del boletín de la Bolsa de Santiago. Cobre: precio contado de la Bolsa de Metales de Londres, de La Rueda de Cochilco. Bonos: el Banco Central publica sus tasas al día siguiente. EMBI: el de JP Morgan, que el Banco Central de Reserva del Perú publica uno o dos días hábiles después. Tesoro: curva diaria del Tesoro de Estados Unidos. Dólar global: el índice amplio de la Reserva Federal, publicado los lunes, llevado día a día por Chilómetro con sus ponderaciones y las paridades del Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Semana: frente al último dato de la semana anterior. En el año: frente al último dato de 2025. Colores en Semana: verde si suben precios, índices y monedas o bajan tasas, spreads y el VIX, rojo al revés.
+
+Investigación sobre Chile
+=========================
+
+Minuta del IPoM de diciembre, Banco Central de Chile, 16 dic
+Las tasas largas de Chile siguen a las de Estados Unidos, con un traspaso menor que el de sus vecinos
+Benjamín Álvarez, Guillermo Carlomagno, Javier Ledezma, Carlos Lizama y Gabriel Ruiz estiman que un alza de 100 pb en la tasa a 10 años de Estados Unidos sube la chilena en unos 80 pb en promedio. Es el menor traspaso entre las economías comparadas: cerca de 0,9 en Brasil, 1,1 a 1,2 en México y más de 1,3 en Colombia.
+Leer la minuta: https://www.bcentral.cl/documents/33528/8921486/Minutas+citadas+en+el+IPoM+Diciembre+2026.pdf/7b01e2cb-df64-d39b-9899-7a321520485e?t=1797390388775
+Tasas largas en Chilómetro: https://hridaykarnani.github.io/Chilometro/mercados/#es-chart-10y-us
+
+Elegida y resumida con IA a partir del documento. El resumen cuenta lo que encontraron los autores, no es una opinión de Chilómetro.
 
 Próxima semana
 ==============
