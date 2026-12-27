@@ -4,8 +4,9 @@ name: mail-api
 # chilometro/site/fmt.py, packaged by scripts/package_mail_api.py) to the Lambda function the AWS template made
 # (aws/chilometro-mail.yaml), with the role in registry/mail.json assumed through GitHub's OIDC token: no AWS keys are
 # stored. Then checks that the API answers and sends as registry/mail.json's "from" says, and prints SES's limits
-# (sandbox or production access). Runs when that code or the site's address changes on main, and by hand.
-# Until registry/mail.json names the role, it only says so.
+# (sandbox or production access). It also asks DNS for the records SES needs (registry/mail_dns.csv). Runs when that
+# code, those records or the site's address change on main, and by hand. Until registry/mail.json names the role,
+# it only says so (and still checks DNS).
 
 on:
   push:
@@ -15,6 +16,7 @@ on:
       - "chilometro/site/fmt.py"
       - "registry/mail_lists.csv"
       - "registry/mail.json"
+      - "registry/mail_dns.csv"
       - "scripts/package_mail_api.py"
       - ".github/workflows/mail-api.yml"
   workflow_dispatch:
@@ -45,6 +47,68 @@ jobs:
       - name: Nothing to deploy yet
         if: steps.cfg.outputs.ready != 'true'
         run: echo "::notice title=Reader API::registry/mail.json names no role yet. Deploy aws/chilometro-mail.yaml first."
+
+      # The records SES needs (registry/mail_dns.csv, the stack's DnsRecord outputs), asked of the domain's own name
+      # server and of Google's resolver. A CNAME behind Cloudflare's proxy (orange cloud) answers with Cloudflare's
+      # addresses instead of the record, and SES never verifies the domain. Warnings only: DNS does not stop a deploy.
+      - name: The domain's DNS records
+        continue-on-error: true
+        run: |
+          command -v dig > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq dnsutils > /dev/null; }
+          python - <<'EOF'
+          import csv, json, re, subprocess
+
+          domain = json.load(open("registry/mail.json", encoding="utf-8")).get("domain") or ""
+          rows = list(csv.DictReader(open("registry/mail_dns.csv", encoding="utf-8")))
+
+          def short(name, kind, server):
+              out = subprocess.run(["dig", "+short", "+time=3", "+tries=2", f"@{server}", name, kind],
+                                   capture_output=True, text=True).stdout
+              return [line.strip() for line in out.splitlines() if line.strip() and not line.startswith(";")]
+
+          def status(name, server):
+              out = subprocess.run(["dig", "+time=3", "+tries=2", f"@{server}", name, "A"],
+                                   capture_output=True, text=True).stdout
+              found = re.search(r"status: (\w+)", out)
+              return found.group(1) if found else "no answer"
+
+          def norm(kind, value):
+              value = value.strip()
+              if kind == "TXT":
+                  value = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', value)) or value
+                  return re.sub(r"\s+", " ", re.sub(r"\s*;\s*", ";", value)).strip().rstrip(";").lower()
+              return value.rstrip(".").lower()
+
+          servers = [s.rstrip(".") for s in short(domain, "NS", "8.8.8.8")] if domain else []
+          print(f"{domain or 'No domain'}: name servers {', '.join(servers) or 'none found'}")
+          if not servers or not rows:
+              print(f"::warning title=DNS::No name servers found for {domain or 'the domain'}")
+              raise SystemExit
+          bad = 0
+          for row in rows:
+              kind, fqdn = row["type"], f"{row['name']}.{domain}"
+              want, verdicts, ok = norm(kind, row["value"]), [], True
+              for label, server in (("name server", servers[0]), ("Google", "8.8.8.8")):
+                  got = [norm(kind, value) for value in short(fqdn, kind, server)]
+                  if want in got:
+                      verdicts.append(f"{label} ok")
+                      continue
+                  ok = False
+                  if kind == "CNAME" and not got and short(fqdn, "A", server):
+                      verdicts.append(f"{label}: addresses instead of the CNAME, so it is proxied (set it to DNS only)")
+                  elif got:
+                      verdicts.append(f"{label}: {', '.join(got)}")
+                  elif short(f"{fqdn}.{domain}", kind, server):
+                      verdicts.append(f"{label}: missing, but {fqdn}.{domain} has it (the name repeats the domain)")
+                  else:
+                      verdicts.append(f"{label}: {status(fqdn, server)}")
+              print(f"{kind} {fqdn} ({row['purpose']}): {' | '.join(verdicts)}")
+              if not ok:
+                  bad += 1
+                  print(f"::warning title=DNS {kind} {row['name']}::{' | '.join(verdicts)}")
+          if not bad:
+              print(f"::notice title=DNS::The {len(rows)} records SES needs answer as expected, from {servers[0]} and Google")
+          EOF
 
       - name: The OIDC token's claims (what the role's trust policy compares; the token itself is never printed)
         if: steps.cfg.outputs.ready == 'true'

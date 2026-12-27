@@ -1,0 +1,7 @@
+type,name,value,purpose
+CNAME,wanouswnhvvubepo47cdhgaeyvok5vqr._domainkey,wanouswnhvvubepo47cdhgaeyvok5vqr.dkim.amazonses.com,DKIM
+CNAME,k2zr22fgyf346mxsilv6nhgk7pjzmb4t._domainkey,k2zr22fgyf346mxsilv6nhgk7pjzmb4t.dkim.amazonses.com,DKIM
+CNAME,y2lma3w3dw5g5dyjrtcg6t343tob3xy3._domainkey,y2lma3w3dw5g5dyjrtcg6t343tob3xy3.dkim.amazonses.com,DKIM
+MX,bounce,10 feedback-smtp.us-east-2.amazonses.com,MAIL FROM
+TXT,bounce,v=spf1 include:amazonses.com ~all,SPF
+TXT,_dmarc,v=DMARC1; p=none;,DMARC
