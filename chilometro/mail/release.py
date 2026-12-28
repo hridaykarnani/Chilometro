@@ -1055,33 +1055,42 @@ def build_release(d: Data, lang: str, key: str, day=None, site=None, emails_dir=
                  declared=declared if statement else [])
 
 
+# How far back the status looks for a release whose email is not kept: one that both runs of its day missed is caught
+# later, a Friday's on Monday or, after a Monday holiday, on Tuesday.
+RECENT_DAYS = 4
+
+
 @dataclass
 class Status:
-    """Where a release email stands on a day: the calendar's time for its release (empty when the calendar lists none
-    that day), whether the data have the release, and whether its issue and its text written with AI are kept."""
+    """Where a release email stands on a day: the calendar's time for a release of its kind that day (empty when the
+    calendar lists none), the day of its latest release the data have from the last RECENT_DAYS days (None without
+    one), and whether that release's issue and its text written with AI are kept."""
 
     kind: str
     calendar: str
-    data: bool
+    released: pd.Timestamp | None
     kept: bool
     reading: bool
 
     @property
     def todo(self) -> bool:
-        return self.data and not self.kept
+        return self.released is not None and not self.kept
 
 
-def status(d: Data, day, emails_dir) -> list[Status]:
+def status(d: Data, day, emails_dir, recent: int = RECENT_DAYS) -> list[Status]:
     """Each kind's Status on ``day`` (scripts/release_status.py, for the scheduled task that writes the texts)."""
     day = pd.Timestamp(day).normalize()
     out = []
     for key, kind in KINDS.items():
         found = _entries(d, kind)
         found = found[found["when"] == day]
-        time = clock(str(found.iloc[0].get("time") or "")) if not found.empty else ""
-        folder = issue_dir(Path(emails_dir), key, day.strftime("%Y-%m-%d"))
-        out.append(Status(key, (time or "listed") if not found.empty else "", release_of(d, key, day) is not None,
-                          (folder / "meta.json").exists(), (folder / "reading.json").exists()))
+        text = str(found.iloc[0].get("time") or "") if not found.empty else ""
+        time = (clock(text) if text[:2].isdigit() else "listed") if not found.empty else ""
+        released = next((x for x in pd.date_range(end=day, periods=recent + 1)[::-1]
+                         if release_of(d, key, x) is not None), None)
+        folder = issue_dir(Path(emails_dir), key, f"{released:%Y-%m-%d}") if released is not None else None
+        out.append(Status(key, time, released, folder is not None and (folder / "meta.json").exists(),
+                          folder is not None and (folder / "reading.json").exists()))
     return out
 
 
@@ -1091,4 +1100,4 @@ def latest_day(d: Data, key: str) -> pd.Timestamp | None:
     return found[1] if found is not None else None
 
 
-__all__ = ["KINDS", "Flash", "Status", "build_release", "latest_day", "release_of", "status", "web"]
+__all__ = ["KINDS", "RECENT_DAYS", "Flash", "Status", "build_release", "latest_day", "release_of", "status", "web"]

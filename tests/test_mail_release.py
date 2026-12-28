@@ -282,18 +282,22 @@ def test_a_decomposition_shows_its_last_three_years_in_every_email(tmp_path):
 
 
 def test_the_day_status_names_the_emails_to_write(tmp_path):
-    """scripts/release_status.py: the calendar's time, whether the data have the release, and whether its issue is
-    kept, so the scheduled task writes each email's text once."""
+    """scripts/release_status.py: the calendar's time, the latest release the data have from the last few days, and
+    whether its issue is kept, so the scheduled task writes each email's text once, also when its day's runs missed
+    it."""
     d = cpi_setup(tmp_path)
     emails = tmp_path / "emails"
     rows = {s.kind: s for s in release.status(d, "2026-12-07", emails)}
-    assert (rows["ipc"].calendar, rows["ipc"].data, rows["ipc"].kept, rows["ipc"].todo) == ("8:00", True, False, True)
-    assert not rows["imacec"].data and not rows["imacec"].todo and rows["imacec"].calendar == ""
+    ipc = rows["ipc"]
+    assert (ipc.calendar, ipc.released, ipc.kept, ipc.todo) == ("8:00", pd.Timestamp("2026-12-07"), False, True)
+    assert rows["imacec"].released is None and not rows["imacec"].todo and rows["imacec"].calendar == ""
+    later = {s.kind: s for s in release.status(d, "2026-12-11", emails)}["ipc"]
+    assert (later.calendar, later.released, later.todo) == ("", pd.Timestamp("2026-12-07"), True)
+    assert {s.kind: s for s in release.status(d, "2026-12-12", emails)}["ipc"].released is None
     (emails / "ipc" / "2026-12-07").mkdir(parents=True)
     (emails / "ipc" / "2026-12-07" / "meta.json").write_text("{}", encoding="utf-8")
-    rows = {s.kind: s for s in release.status(d, "2026-12-07", emails)}
-    assert rows["ipc"].kept and not rows["ipc"].todo
-    assert not release.status(d, "2026-12-08", emails)[0].data  # no CPI that day
+    rows = {s.kind: s for s in release.status(d, "2026-12-09", emails)}
+    assert rows["ipc"].kept and not rows["ipc"].todo and not rows["ipc"].reading
 
 
 def test_a_statement_is_read_from_the_archive(tmp_path):
