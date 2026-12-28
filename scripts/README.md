@@ -50,5 +50,6 @@ fails if a script is missing here.
 | `build_email.py` | Builds the weekly email, "Datos de la semana", into `emails/semana/<date>/` (workflow `mail`). Sends nothing. |
 | `send_email.py` | Sends an issue through Amazon SES to the reader list (`--mode dry`, `test` for testers, `all` once `registry/mail.json` allows it), workflow `mail`. Prints counts, never addresses. |
 | `package_mail_api.py` | Zips the reader API (`chilometro/mail/readers.py` and `registry/mail_lists.csv`) for its Lambda function. Workflow `mail-api` uploads it. |
+| `check_addresses.py` | After each deploy (job `addresses` in `site.yml`): whether the site answers at `SITE` and its http, www and old github.io addresses lead to it. Notices only. |
 | `check_no_secrets.py` | Fails a run if the BDE token appears in anything about to be published. |
 | `gh_notice.py` | Prints a text file as GitHub Actions annotations. |

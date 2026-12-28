@@ -131,3 +131,17 @@ jobs:
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
+
+  addresses:
+    # Do the site's other addresses (http, www, the old github.io one) lead to it? Notices only, never a failure.
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/check_addresses.py
+            chilometro/site/fmt.py
+          sparse-checkout-cone-mode: false
+      - name: Check that the site's other addresses lead to it
+        run: python3 scripts/check_addresses.py
