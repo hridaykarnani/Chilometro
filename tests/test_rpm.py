@@ -9,12 +9,16 @@ from chilometro.rpm import (
     degarble,
     matches,
     minutes_options,
+    minutes_time,
     options_lean,
     parse_decision,
     parse_statement,
     parse_vote,
+    parse_votes,
+    read_votes,
     statement_url,
     tone,
+    vote_text,
     words,
 )
 
@@ -168,6 +172,52 @@ def test_the_minutes_discussion_runs_from_the_first_section_to_the_decision():
     parts = by_theme(found)
     assert parts == {"inflation": 1 / 3, "activity": -1 / 3, "slack": 0.0, "policy": 1 / 3}
     assert abs(sum(parts.values()) - 1 / 3) < 1e-12  # the themes add up to the tone, (2 - 1) / 3
+
+
+def test_the_vote_by_name():
+    # Synthetic sentences in the layouts statements have used since July 2019, with made-up surnames.
+    split = ("La decisión fue adoptada con el voto favorable de la Presidenta señora Rojas y los Consejeros señores "
+             "Pérez, Vidal y Araya. El Vicepresidente señor Fuentes votó por aumentar la TPM en 50 puntos base.")
+    assert parse_votes(split, 25) == [("Presidenta", "Rojas", 25), ("Vicepresidente", "Fuentes", 50),
+                                      ("Consejero", "Pérez", 25), ("Consejero", "Vidal", 25), ("Consejero", "Araya", 25)]
+    older = ("La decisión fue adoptada por la mayoría de sus miembros, votando a favor de ella el Presidente señor "
+             "Rojas, el Vicepresidente señor Vidal y los Consejeros señora Araya y señor Pérez. El Consejero señor "
+             "Fuentes votó por reducir la TPM en 25 puntos base, hasta 2,25%. En el plano externo, la inflación bajó.")
+    assert parse_votes(older, 0) == [("Presidente", "Rojas", 0), ("Vicepresidente", "Vidal", 0),
+                                     ("Consejera", "Araya", 0), ("Consejero", "Pérez", 0), ("Consejero", "Fuentes", -25)]
+    two = ("La decisión fue adoptada con los votos de la Presidenta señora Rojas y los Consejeros señores Pérez y "
+           "Vidal. El Vicepresidente señor Araya votó por aumentar la TPM en 125 puntos base. La Consejera señora "
+           "Griffith-Lane votó por aumentarla en 75 puntos base. La inflación mundial ha seguido aumentando.")
+    assert [v[2] for v in parse_votes(two, 100)] == [100, 125, 100, 100, 75]
+    assert parse_votes(two, 100)[-1] == ("Consejera", "Griffith-Lane", 75)
+    assert parse_votes("La decisión fue adoptada por la unanimidad de sus miembros.", 0) == []
+    votes = parse_votes(split, 25)
+    assert vote_text(votes) == ("Presidenta Rojas +25, Vicepresidente Fuentes +50, Consejero Pérez +25, "
+                                "Consejero Vidal +25, Consejero Araya +25")
+    assert read_votes(vote_text(votes)) == votes and read_votes(float("nan")) == []
+
+
+def test_a_split_vote_wins_over_a_unanimity_said_of_something_else():
+    # Synthetic, in the layout of March 16, 2020: the TPM's cut was split, the other measures were unanimous.
+    text = ("Santiago, 16 de marzo de 2031. En su Reunión de Política Monetaria, el Consejo del Banco Central de Chile "
+            "acordó reducir la tasa de interés de política monetaria en 75 puntos base, hasta 1%. La decisión respecto de "
+            "la TPM contó con el voto favorable del Presidente señor Rojas, el Vicepresidente señor Vidal y el Consejero "
+            "señor Pérez. Los Consejeros señor Araya y señora Fuentes votaron por una reducción de 50 puntos base. La "
+            "decisión acerca de las medidas adicionales fue adoptada por unanimidad. La actividad se ha debilitado.")
+    from chilometro.rpm import parse_statement_text
+
+    s = parse_statement_text(text, "u")
+    assert (s.unanimous, s.dissent_bp) == (False, -50)
+    assert [v[2] for v in s.votes] == [-75, -75, -75, -50, -50]
+
+
+def test_when_the_minutes_come_out():
+    s = parse_statement(page("statement_cut_synthetic.html"), "u")
+    assert s.minutes_at == pd.Timestamp("2031-04-10 08:30")
+    assert s.votes == [("Consejero", "Pérez", -25)]  # the fixture names only the dissent
+    assert minutes_time("La Minuta de esta Reunión de Política Monetaria se publicará a las 8:30 horas del miércoles "
+                        "23 de diciembre de 2026.") == pd.Timestamp("2026-12-23 08:30")
+    assert minutes_time("La Minuta correspondiente a esta Reunión se publicará el jueves 12 de febrero de 2031.") is None
 
 
 def test_a_statement_read_from_its_pdf_text():

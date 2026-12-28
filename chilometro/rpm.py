@@ -233,6 +233,8 @@ class Statement:
     unanimous: bool | None  # None when the statement does not say
     dissent_bp: int | None  # the change a dissenting vote asked for, basis points (None without a dissent)
     paragraphs: list[str] = field(default_factory=list)  # the reasoning: no decision, no closing lines
+    votes: list[tuple[str, str, int]] = field(default_factory=list)  # (role, surname, basis points), parse_votes
+    minutes_at: pd.Timestamp | None = None  # when the statement says the minutes come out, minutes_time
 
     @property
     def dissent(self) -> str:
@@ -282,6 +284,121 @@ def parse_vote(text: str, change_bp: int) -> tuple[bool | None, int | None]:
     return False, -size if verb in CUTS else size
 
 
+# The vote by name. A split decision names the Consejo's members by role and surname: "La decisión fue adoptada con el
+# voto favorable de la Presidenta señora Costa y los Consejeros señores Céspedes, Soto y Cowan. El Vicepresidente señor
+# Naudon votó por aumentar la TPM en 50 puntos base." (since July 2019). A unanimous one names no one.
+ROLE_WORD = r"(?:Vicepresident[ea]s?|President[ea]s?|Consejer[oa]s?)"
+HONORIFIC = r"(?:se[ñn]or(?:a|es|as)?)"
+SURNAME = r"[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñü'’-]*"
+PERSONS = re.compile(rf"(?:({ROLE_WORD})\s+)?({HONORIFIC})\s+({SURNAME}(?:(?:\s*,\s*|\s+y\s+){SURNAME})*)")
+MAJORITY = re.compile(r"(?:con\s+(?:el|los)\s+votos?\s+(?:favorables?\s+)?del?\s+|votando\s+a\s+favor\s+de\s+ella\s+)"
+                      r"(.+?)(?:\.\s|\.$)", re.IGNORECASE)
+ASKED = re.compile(r"([^.]*?)\s+vot(?:ó|o|aron)\s+por\s+([^.]*?)(?:\.\s|\.$)", re.IGNORECASE)
+# "La Minuta de esta Reunión de Política Monetaria se publicará a las 8:30 horas del miércoles 23 de diciembre de 2026"
+# (statements since May 2023, "correspondiente a esta" until December 2025).
+MINUTES_AT = re.compile(r"Minuta\s+(?:correspondiente\s+a|de)\s+esta\s+Reuni[óo]n\s+de\s+Pol[íi]tica\s+Monetaria\s+se\s+"
+                        r"publicar[áa]\s+a\s+las\s+(\d{1,2})[:.](\d{2})\s+horas\s+del?\s+\w+\s+(\d{1,2}\s+de\s+\w+\s+de\s+\d{4})",
+                        re.IGNORECASE)
+
+
+def _role(word: str, female: bool) -> str:
+    """'Presidenta', 'Vicepresidente', 'Consejero'...: the role in the singular, by the honorific's gender."""
+    folded = _fold(word)
+    stem = next(s for s in ("vicepresident", "president", "consejer") if folded.startswith(s))
+    return stem.capitalize() + ("a" if female else "o" if stem == "consejer" else "e")
+
+
+def _people(text: str) -> list[tuple[str, str]]:
+    """(role, surname) for each member a list names: 'la Presidenta señora Costa y los Consejeros señores Céspedes,
+    Soto y Cowan' gives Presidenta Costa, Consejero Céspedes, Consejero Soto and Consejero Cowan. A name without its
+    own role takes the one before it ('los Consejeros señora Costa y señor Naudon')."""
+    out: list[tuple[str, str]] = []
+    last = ""
+    for found in PERSONS.finditer(text):
+        word, honorific, names = found.groups()
+        last = word or last
+        if not last:
+            continue
+        female = _fold(honorific).startswith("senora")
+        out += [(_role(last, female), name) for name in re.split(r"\s*,\s*|\s+y\s+", names) if name]
+    return out
+
+
+def _ask(text: str) -> int | None:
+    """What a vote asked for, basis points: 'aumentar la TPM en 50 puntos base' +50, 'una reducción de 50 puntos base'
+    −50, 'mantenerla' 0."""
+    folded = _fold(text)
+    if folded.startswith("manten"):
+        return 0
+    step = re.search(r"\b(?:en|de)\s+(\d+)\s+puntos\s+base", folded)
+    if not step:
+        return None
+    size = int(step.group(1))
+    if re.match(r"(?:una?\s+)?(?:reduc|recort|baj|rebaj|dismin)", folded):
+        return -size
+    if re.match(r"(?:una?\s+)?(?:aument|sub|increment|elev|alza)", folded):
+        return size
+    return None
+
+
+def parse_votes(text: str, change_bp: int) -> list[tuple[str, str, int]]:
+    """Each member's vote as the statement names it, (role, surname, basis points asked): the decision's change for
+    those who voted for it, each dissent's own ask, the Presidente first, then the Vicepresidente, then the Consejeros
+    in the statement's order. Empty when the statement names no one (a unanimous decision, or before July 2019)."""
+    text = " ".join(text.split())
+    votes: list[tuple[str, str, int]] = []
+    majority = MAJORITY.search(text)
+    if majority:
+        votes += [(role, name, change_bp) for role, name in _people(majority.group(1))]
+    for found in ASKED.finditer(text):
+        ask = _ask(found.group(2))
+        if ask is not None:
+            votes += [(role, name, ask) for role, name in _people(found.group(1))]
+    seen: set[str] = set()
+    unique = []
+    for vote in votes:
+        if vote[1] not in seen:
+            seen.add(vote[1])
+            unique.append(vote)
+    rank = {"president": 0, "vicepresident": 1}
+    return sorted(unique, key=lambda v: rank.get(_fold(v[0])[:-1], 2))
+
+
+def _split(votes: list[tuple[str, str, int]], change_bp: int, unanimous: bool | None,
+           dissent_bp: int | None) -> tuple[bool | None, int | None]:
+    """The vote by name wins over a "unanimidad" said of something else: on March 16, 2020 the TPM's cut was split
+    (three for 75 basis points, two for 50) while "the additional measures" were adopted unanimously."""
+    if unanimous is not False and len({bp for _, _, bp in votes}) > 1:
+        return False, next(bp for _, _, bp in votes if bp != change_bp)
+    return unanimous, dissent_bp
+
+
+def minutes_time(text: str) -> pd.Timestamp | None:
+    """When the statement says the meeting's minutes come out (statements since May 2023), else None."""
+    found = MINUTES_AT.search(" ".join(text.split()))
+    if not found:
+        return None
+    day = _date(found.group(3))
+    return None if day is None else day + pd.Timedelta(hours=int(found.group(1)), minutes=int(found.group(2)))
+
+
+def vote_text(votes: list[tuple[str, str, int]]) -> str:
+    """The votes as rpm.csv keeps them: 'Presidenta Costa +25, Consejero Céspedes +25, Vicepresidente Naudon +50'."""
+    return ", ".join(f"{role} {name} {bp:+d}" if bp else f"{role} {name} 0" for role, name, bp in votes)
+
+
+def read_votes(text) -> list[tuple[str, str, int]]:
+    """The votes back from rpm.csv's column (vote_text): empty for an empty cell."""
+    if not isinstance(text, str) or not text.strip():
+        return []
+    out = []
+    for part in text.split(", "):
+        bits = part.split()
+        if len(bits) >= 3:
+            out.append((bits[0], " ".join(bits[1:-1]), int(bits[-1])))
+    return out
+
+
 def parse_statement(html: str, url: str) -> Statement | None:
     """The statement on a comunicado-rpm page, or None when the page holds none (a month without a meeting)."""
     from bs4 import BeautifulSoup
@@ -314,7 +431,10 @@ def parse_statement(html: str, url: str) -> Statement | None:
     action, change, level = decision
     unanimous, dissent = parse_vote(blocks[first], change)
     paragraphs = [b for i, b in enumerate(blocks) if i > first and not any(w in _fold(b) for w in BOILERPLATE)]
-    return Statement(url, date, action, change, level, unanimous, dissent, paragraphs)
+    whole = " ".join(blocks)
+    votes = parse_votes(whole, change)
+    unanimous, dissent = _split(votes, change, unanimous, dissent)
+    return Statement(url, date, action, change, level, unanimous, dissent, paragraphs, votes, minutes_time(whole))
 
 
 def pdf_text(data: bytes) -> str:
@@ -374,7 +494,9 @@ def parse_statement_text(text: str, url: str, date: pd.Timestamp | None = None) 
     action, change, level = decision
     unanimous, dissent = parse_vote(" ".join(decision_block), change)
     reasoning = [x for x in rest[len(decision_block):] if not any(w in _fold(x) for w in BOILERPLATE)]
-    return Statement(url, date, action, change, level, unanimous, dissent, reasoning)
+    votes = parse_votes(text, change)
+    unanimous, dissent = _split(votes, change, unanimous, dissent)
+    return Statement(url, date, action, change, level, unanimous, dissent, reasoning, votes, minutes_time(text))
 
 
 def minutes_sentences(text: str) -> list[str]:

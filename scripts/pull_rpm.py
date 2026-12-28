@@ -58,6 +58,7 @@ from chilometro.rpm import (
     statement_url,
     theme,
     tone,
+    vote_text,
 )
 from chilometro.vintage import VintageStore
 from chilometro.web import Fetched, _decode, fetch
@@ -66,12 +67,12 @@ OUT = ROOT / "data" / "bcch" / "rpm.csv"
 TERMS = ROOT / "data" / "bcch" / "rpm_terms.csv"
 QUOTES = ROOT / "data" / "bcch" / "rpm_phrases.csv"  # every scored word as the words of the text it was read from
 STATE = ROOT / "data" / "bcch" / "rpm_source.json"
-FORMAT = 4  # bump when the reader or the dictionary changes: every document is read again (or --rescore)
+FORMAT = 5  # bump when the reader or the dictionary changes: every document is read again (or --rescore)
 READER = 2  # bump when only the statement's parser learns a new layout: statements it failed on are tried again
 CHALLENGE = b"_Incapsula_Resource"  # the bot check's script, in place of the document
 COLUMNS = ["date", "action", "change_bp", "level", "unanimous", "dissent_bp", "hawkish", "dovish", "tone",
            "tone_inflation", "tone_activity", "tone_slack", "tone_policy", "url", "minutes_hawkish", "minutes_dovish",
-           "minutes_tone", "minutes_url", "options"]
+           "minutes_tone", "minutes_url", "options", "votes", "minutes_at"]
 TERM_COLUMNS = ["date", "source", "word", "topic", "theme", "sign", "count"]
 QUOTE_COLUMNS = ["date", "source", "sign", "phrase"]
 
@@ -384,7 +385,9 @@ def keep_statement(key: str, statement, content: bytes, link: str, rows: dict, t
                  "unanimous": {True: "yes", False: "no", None: ""}[statement.unanimous],
                  "dissent_bp": statement.dissent_bp, "hawkish": hawkish, "dovish": dovish, "tone": round(score, 4),
                  **{f"tone_{t}": round(v, 4) for t, v in themes.items()}, "url": link,
-                 **{k: old.get(k) for k in ("minutes_hawkish", "minutes_dovish", "minutes_tone", "minutes_url", "options")}}
+                 **{k: old.get(k) for k in ("minutes_hawkish", "minutes_dovish", "minutes_tone", "minutes_url", "options")},
+                 "votes": vote_text(statement.votes),
+                 "minutes_at": statement.minutes_at.strftime("%Y-%m-%d %H:%M") if statement.minutes_at is not None else ""}
     terms[(day, "statement")] = counted(found)
     terms[(day, "statement", "phrases")] = quoted(statement.paragraphs)
     state["statements"][key] = {"link": link, "sha256": hashlib.sha256(content).hexdigest(),
