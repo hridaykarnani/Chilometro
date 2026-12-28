@@ -81,7 +81,7 @@ To update the stack after the template changes, run `git -C Chilometro pull` in 
 4. Production access is requested in the SES console (Get set up, Request production access). The form has five
    parts and no use-case field: mail type Marketing, website `https://chilometro.cl/correo/?lang=en` (the home page
    does not mention the emails while sign-up is closed), no more contacts, English and the acknowledgement. The `mail-api` notice gives the request's
-   status.
+   status. AWS granted it on December 27, 2026, minutes after it was filed: 50,000 emails a day, 14 a second.
 5. After AWS grants production access, `signup: true` opens the form to everyone and `sending: true` lets the `mail`
    workflow's `send: all` reach every reader.
 

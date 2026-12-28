@@ -165,9 +165,8 @@ def subscribe_page(f: F, settings: Settings, lists: dict, emails_root: Path, gro
         "trap": t("No completes este campo", "Leave this field empty"),
         "issues": t("Números anteriores de Datos de la semana", "Past issues of This week's data"),
         "none": t("Todavía no se ha publicado ningún número.", "No issue has been published yet."),
-        "test": t("Formulario de prueba: mientras el envío no esté abierto, solo las direcciones verificadas reciben la "
-                  "confirmación.",
-                  "Test form: until sending opens, only verified addresses receive the confirmation."),
+        "test": t("Formulario de prueba: la suscripción todavía no está abierta al público.",
+                  "Test form: sign-up is not open to the public yet."),
     }
     messages = {
         "revisa": t("Revisa tu correo: te enviamos un enlace para confirmar. Si no llega en unos minutos, mira en la "
