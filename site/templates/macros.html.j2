@@ -32,7 +32,7 @@
    remove button, and a list to add another. charts.js shows it and does the rest. Without scripts the charts show the
    default economies, named in their legends. #}
 {% macro picker(c, v) %}
-<div class="picker" data-key="{{ c.key }}" data-target="{{ c.target }}" data-max="{{ c.max }}" data-default="{{ c.default }}" data-add="{{ c.add }}" data-full="{{ c.full }}" data-remove="{{ c.remove }}" hidden>
+<div class="picker" data-key="{{ c.key }}" data-target="{{ c.target }}" data-max="{{ c.max }}" data-default="{{ c.default }}" data-add="{{ c.add }}" data-full="{{ c.full }}" data-remove="{{ c.remove }}"{% if c.slots %} data-slots="{{ c.slot_map }}"{% endif %} hidden>
   <p class="picker-label" id="{{ v.anchor }}picker-{{ c.key }}">{{ c.legend }} <span class="picker-hint">{{ c.hint }}</span></p>
   <div class="picker-row">
     <ul class="picks" aria-labelledby="{{ v.anchor }}picker-{{ c.key }}">

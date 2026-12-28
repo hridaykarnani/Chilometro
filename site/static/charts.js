@@ -1064,7 +1064,8 @@
   // Pickers (Internacional, Comparar países, and the regions on Actividad and Empleo): chips name what the charts of
   // a switch draw, each with a remove button, and a list adds another, up to four. Each chart's spec carries all of
   // them in "pool". The chosen ones become its series, each keeping its color (slot) while it stays chosen, so a change
-  // never repaints the others, and a new one takes the color that was freed. A chart's "fixed" series (a gray
+  // never repaints the others, and a new one takes the color that was freed, or its own when the picker gives each
+  // series one (data-slots: copper, the dollar and the real exchange rate on Mercados). A chart's "fixed" series (a gray
   // reference such as the national figure) stay drawn, under the chosen ones. Both language versions share the
   // choice, which this browser remembers for every page with a picker of the same key. The data table and the CSV
   // link follow it.
@@ -1075,7 +1076,12 @@
       if (PICKS[key].targets.indexOf(target) < 0) PICKS[key].targets.push(target);
       return PICKS[key];
     }
-    var max = +box.getAttribute("data-max") || 4, valid = {}, picks = [];
+    var max = +box.getAttribute("data-max") || 4, valid = {}, picks = [], prefer = {};
+    // A picker of a few fixed series gives each its own color ("usd:1,copper:2"): one put back takes it again.
+    (box.getAttribute("data-slots") || "").split(",").forEach(function (pair) {
+      var bits = pair.split(":"), slot = +bits[1];
+      if (bits[0] && slot >= 1 && slot <= max) prefer[bits[0]] = slot;
+    });
     var options = box.querySelectorAll("select.picker-add option");
     for (var i = 0; i < options.length; i++) if (options[i].value) valid[options[i].value] = true;
     try {
@@ -1095,12 +1101,14 @@
       picks = (box.getAttribute("data-default") || "").split(",").filter(function (c) { return valid[c]; })
         .slice(0, max).map(function (c, n) { return [c, n + 1]; });
     }
-    PICKS[key] = { key: key, max: max, picks: picks.slice(0, max), targets: [target] };
+    PICKS[key] = { key: key, max: max, picks: picks.slice(0, max), targets: [target], prefer: prefer };
     return PICKS[key];
   }
-  function freeSlot(state) {
+  function freeSlot(state, code) {
     var used = {};
     state.picks.forEach(function (p) { used[p[1]] = true; });
+    var own = state.prefer && state.prefer[code];
+    if (own && !used[own]) return own;
     for (var n = 1; n <= state.max; n++) if (!used[n]) return n;
     return 0;
   }
@@ -1226,7 +1234,7 @@
         var select = ev.target;
         if (!select || !select.classList || !select.classList.contains("picker-add") || !select.value) return;
         var code = select.value, known = state.picks.some(function (p) { return p[0] === code; });
-        if (!known && state.picks.length < state.max) state.picks.push([code, freeSlot(state)]);
+        if (!known && state.picks.length < state.max) state.picks.push([code, freeSlot(state, code)]);
         applyPicks(state);
         select.focus();
       });

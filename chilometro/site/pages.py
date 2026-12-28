@@ -1341,6 +1341,25 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "three-year windows its estimated weekly effect has the unexpected sign, because rates move with the "
               "peso rather than ahead of it."),
         ]),
+        Topic("cobre-tipo-cambio", t("Cobre y tipo de cambio desde 1990", "Copper and the exchange rate since 1990"), [
+            t("El gráfico de Mercados, Cobre y tipo de cambio, junta tres series en promedios mensuales desde 1990. El "
+              "cobre es el precio contado de la Bolsa de Metales de Londres: el promedio mensual que publica el Banco "
+              "Central, cuya serie parte en 1960, y después de su último mes el promedio de los precios diarios de "
+              "Cochilco, iguales hasta el cuarto decimal en los meses que comparten. El dólar es el promedio mensual del "
+              "dólar observado, fechado por el día en que rige, como lo calculan el Banco Central y el SII. El tipo de "
+              "cambio real es el índice del Banco Central (1986 = 100). En nivel, cada serie se divide por su promedio de "
+              "2019. La variación en 12 meses compara cada mes con el mismo mes del año anterior. Las correlaciones de la "
+              "lectura usan esas variaciones desde 1990, sin un mes que no ha terminado. Se puede quitar una serie y "
+              "volver a agregarla, y cada una mantiene su color.",
+              "The chart on Markets, Copper and the exchange rate, puts three series together as monthly averages since "
+              "1990. Copper is the London Metal Exchange's cash price: the monthly average the Banco Central publishes, "
+              "whose series starts in 1960, and after its last month the average of Cochilco's daily prices, equal to the "
+              "fourth decimal in the months both have. The dollar is the monthly average of the observed dollar, dated by "
+              "the day it applies, as the Banco Central and the SII compute it. The real exchange rate is the Banco "
+              "Central's index (1986 = 100). In levels, each series is divided by its 2019 average. The 12-month change "
+              "compares each month with the same month a year earlier. The reading's correlations use those changes since "
+              "1990, leaving out a month not yet over. A series can be removed and added back, and each keeps its color."),
+        ]),
         Topic("tendencia", t("Tendencia de la inflación", "Inflation trend"), [
             t("Con los índices por producto del IPC que publica el INE (canasta 2023, unos 300 productos) se calcula la variación "
               "en 12 meses de cada producto. Cada uno pesa su ponderación en la canasta por su índice de hace un año: con esos "

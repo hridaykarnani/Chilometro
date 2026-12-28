@@ -102,7 +102,8 @@ chilometro/site/   fmt.py (languages and formats), data.py (reads the data), cha
                     forms whose arithmetic runs in the browser, in site/static/tools.js), debt_simulator.py (the
                     debt simulator, a tool of the same kind), regions.py (the region picker of the regional
                     charts on Actividad and Empleo), sector_spread.py (the breadth and dispersion of employment
-                    across sectors)
+                    across sectors), copper_fx.py (copper, the dollar and the real exchange rate since 1990,
+                    with a picker)
 chilometro/mail/   weekly.py (the weekly email's figures), render.py (HTML and text), images.py (charts as PNG),
                     guard.py (checks before sending), archive.py (issues in emails/, web copies in correo/),
                     readers.py (the reader API: sign-up, confirmation, preferences, unsubscribing, bounces),

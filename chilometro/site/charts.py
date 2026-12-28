@@ -177,10 +177,18 @@ class Picker:
     id: str = ""
     title: str = ""
     labels: list = field(default_factory=list)
+    # Each choice's own color slot, for a picker of a few fixed series: a series put back takes its own color, not the
+    # first one free. Empty: a new pick takes the color that was freed (the economies, the regions).
+    slots: dict[str, int] = field(default_factory=dict)
 
     @property
     def default(self) -> str:
         return ",".join(code for code, _, _ in self.chosen)
+
+    @property
+    def slot_map(self) -> str:
+        """``slots`` for the page: "usd:1,copper:2,rer:3"."""
+        return ",".join(f"{code}:{slot}" for code, slot in self.slots.items())
 
     @property
     def chosen_codes(self) -> set[str]:

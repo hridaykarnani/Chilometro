@@ -1430,6 +1430,19 @@ def markets_page(d: Data, f: F) -> Page:
                      "Refined copper, the Banco Central's daily reference price.")),
     ] + [panel for panel in (real_exchange_rate_panel(d, f),) if panel is not None]))
 
+    from chilometro.site.copper_fx import copper_fx_charts, note, reading
+
+    together = copper_fx_charts(d, f)
+    if together is not None:
+        sections.append(Section("cobre-dolar", t("Cobre y tipo de cambio", "Copper and the exchange rate"), t(
+            "El cobre, el dólar y el tipo de cambio real en un gráfico, en promedios mensuales desde 1990. Quite una serie "
+            "para comparar las otras dos.",
+            "Copper, the dollar and the real exchange rate on one chart, as monthly averages since 1990. Remove a series to "
+            "compare the other two."), [
+            Panel(t("Cobre, dólar y tipo de cambio real desde 1990", "Copper, the dollar and the real exchange rate since 1990"),
+                  reading(d, f), list(together), note(d, f)),
+        ]))
+
     stocks = stocks_section(d, f)
     if stocks is not None:
         sections.append(stocks)
@@ -2004,8 +2017,8 @@ SECTION_ORDER = {
                "avisos", "flujos", "regiones", "datos"],
     "inflacion": ["subyacente", "componentes", "expectativas", "sorpresas", "compuesto-inflacion", "productor",
                   "combustibles", "precios", "calculadora", "datos"],
-    "mercados": ["tpm", "tasas", "tasas-largas", "peso", "acciones", "riesgo", "credito", "encuestas", "sorpresas",
-                 "reglas", "datos"],
+    "mercados": ["tpm", "tasas", "tasas-largas", "peso", "cobre-dolar", "acciones", "riesgo", "credito", "encuestas",
+                 "sorpresas", "reglas", "datos"],
     "comercio": ["exportaciones", "importaciones", "balanza", "cobre", "cuenta-corriente", "semanal", "capitales",
                  "credito-comercial", "datos"],
     "fiscal": ["regla", "balance", "ingresos", "gastos", "deuda", "simulador", "datos"],
