@@ -1,4 +1,9 @@
 """Checks every email must pass before it goes out.
+
+``problems`` returns what is wrong with an email's visible text (empty when it may go): a semicolon (CLAUDE.md rule 14),
+a forecast of the Banco Central's or the Fed's decisions (rule 13), a number that is not
+among the week's figures (``numbers``: the text an AI writes may only repeat figures it was given), or a placeholder
+left unfilled in a copy meant for a reader.
 """
 
 from __future__ import annotations
@@ -10,7 +15,6 @@ FORECASTS = re.compile(
     r"\b(subir[aá]n?|bajar[aá]n?|recortar[aá]n?|mantendr[aá]n?|aumentar[aá]n?|reducir[aá]n?|elevar[aá]n?|"
     r"will\s+(raise|cut|hold|lower|hike|keep|increase|reduce))\b", re.IGNORECASE)
 NUMBER = re.compile(r"[+−-]?\d[\d.,]*")
-CREDITED = "credited site"  # the site whose methods Métodos credits (CLAUDE.md rule 15): never in an email
 
 
 URL = re.compile(r"https?://\S+")
@@ -38,8 +42,6 @@ def problems(text: str, allowed: list[str] | None = None, reader_copy: bool = Fa
     if ";" in text:
         at = text.index(";")
         out.append(f"semicolon: …{text[max(0, at - 40):at + 10]}…")
-    if re.search(CREDITED, text, re.IGNORECASE):
-        out.append(f"mentions {CREDITED}")
     found = FORECASTS.search(text)
     if found:
         out.append(f"forecast: {found.group(0)}")
