@@ -10,7 +10,10 @@ name: mail
 # registry/mail.json must allow ("sending"). The job assumes the role in registry/mail.json with GitHub's OIDC token:
 # no AWS keys are stored. After "all", the issue's meta.json and sent.json record the send. The log shows counts only.
 #
-# Started by hand for now (Actions > mail > Run workflow), with the issue's date or empty for the latest one.
+# Started by hand (Actions > mail > Run workflow), with the issue's date or empty for the latest one, and on business
+# days by the owner's scheduled task "Chilómetro evening close", which passes the day's news for the close as "news" (the
+# JSON of emails/cierre/<date>/news.json, chilometro/mail/news.py): the build job checks it, saves it in the issue's
+# folder and the keep step commits it with the issue.
 # The site's licensed closes (IPSA, S&P 500, VIX) come from the site workflow's cache and appear only as figures in the
 # email, never as files.
 
@@ -35,6 +38,10 @@ on:
         type: choice
         options: [none, test, all]
         default: none
+      news:
+        description: "The close only: the day's news.json as text (needs the date). Empty: the file kept, if any"
+        required: false
+        default: ""
 
 concurrency:
   group: mail
@@ -71,6 +78,26 @@ jobs:
 
       - name: Build the site (the charts are drawn from it)
         run: python scripts/build_site.py --out _site
+
+      # The news comes in as text (an input, never run as code) and is checked like the file the news step saves.
+      - name: Save the day's news (the close)
+        if: inputs.kind == 'cierre' && inputs.news != ''
+        env:
+          NEWS: ${{ inputs.news }}
+          ISSUE: ${{ inputs.date }}
+        run: |
+          if ! printf '%s' "$ISSUE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+            echo "::error title=News::the news needs the close's date (YYYY-MM-DD)"
+            exit 1
+          fi
+          printf '%s' "$NEWS" > "$RUNNER_TEMP/news.json"
+          if ! python scripts/check_news.py "$RUNNER_TEMP/news.json" > news.txt 2>&1; then
+            echo "::error title=News::$(sed 's/%/%25/g' news.txt | awk 'BEGIN{ORS="%0A"} {print}')"
+            exit 1
+          fi
+          mkdir -p "emails/cierre/$ISSUE"
+          cp "$RUNNER_TEMP/news.json" "emails/cierre/$ISSUE/news.json"
+          echo "News for $ISSUE saved."
 
       - name: Build the email
         id: email
