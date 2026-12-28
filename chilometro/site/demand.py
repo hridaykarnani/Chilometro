@@ -1,4 +1,5 @@
-""""""
+"""Domestic demand and its components on the Actividad page: the Banco Central's quarterly national accounts by
+expenditure, seasonally adjusted chained volumes (2018 reference)."""
 
 from __future__ import annotations
 

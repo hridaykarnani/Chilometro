@@ -1,4 +1,4 @@
-"""
+"""The median of nine readings of underlying inflation.
 
 Measures: INE's CPI (cpi_index) and CPI excluding food and energy (cpi_sae), and the Banco Central's CPI excluding
 volatile items (cpi_core_sv). Horizons: the last 3 and 6 months, seasonally adjusted (STL on the log index from 2005 or

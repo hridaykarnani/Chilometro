@@ -1,4 +1,7 @@
-"""The latest value of each house measure, as the site computes and shows it. Each entry is
+"""The latest value of each house measure, as the site computes and shows it.
+
+`scripts/check_measures.py` compares these numbers with independent rebuilds in
+`measures/<name>/build.py`. Each entry is
 {"date": "YYYY-MM-DD", "value": float}; a measure that cannot be computed is left out.
 """
 

@@ -1,4 +1,9 @@
-"""
+"""House trackers of GDP and of labor-market tightness:
+
+- the quarter's GDP carried by the seasonally adjusted IMACEC (the monthly GDP proxy), with the
+  months not yet published held at the latest level, against the official GDP of past quarters,
+  and its 12-month change from the original IMACEC, the missing months carrying the latest month's
+  12-month change (published quarters match official GDP's 12-month change);
 - the IMACEC's growth by sector (the Banco Central's own contributions to 12-month growth);
 - job ads per unemployed person (INE's IALI over the seasonally adjusted number of unemployed).
 """

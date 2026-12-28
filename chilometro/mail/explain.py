@@ -1,8 +1,12 @@
-"""The note under each chart the weekly email can draw: what is plotted, in a sentence or two, in small type. What the figures say goes in the bullets
-from the site's reading, never here. No "this chart shows", no lessons in economics ("import prices rise with the
-dollar"), no figures that change (fixed parameters such as 3% or 2019 = 100 are fine). ``WHAT`` holds the notes in
-Spanish and English, written by hand, one per chart in ``chilometro.mail.weekly``'s lists (tests/test_mail.py fails
-if a chart has none or one the guard refuses: no semicolons, no forecast of a decision).
+"""The note under each chart the weekly email can draw: what is plotted, in a sentence or two, in small type.
+
+Every chart says what it is ("mediana de nueve lecturas" means nothing without a definition), in a short note under the
+plot that only says what is in it: the lines or bars, their unit and where they come from. What the figures say goes in
+the bullets from the site's reading, never here. No "this chart shows", no lessons in economics ("import prices rise
+with the dollar"), no figures that change (fixed parameters such as 3% or 2019 = 100 are fine). ``WHAT`` holds the notes
+in Spanish and English, written by hand, one per chart in ``chilometro.mail.weekly``'s lists (tests/test_mail.py fails
+if a chart has none or one the guard refuses: no semicolons, no forecast of a decision, no mention of the site whose
+methods Métodos credits).
 
 ``METHODS`` names the Métodos topic that explains a chart computed by the site (the peso's split, the financial
 conditions index...): the note then ends with a link to it.

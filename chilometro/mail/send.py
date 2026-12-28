@@ -6,7 +6,7 @@ builds the message with the List-Unsubscribe headers of RFC 2369 and RFC 8058, a
 the account allows. Modes:
 
 - ``dry`` sends nothing and counts who would get it;
-- ``test`` sends only to readers marked as testers,
+- ``test`` sends only to readers marked as testers (the owner's address, which works while SES is in its sandbox),
   every time it runs, and marks nothing: it is a preview, so a rebuilt issue can be tested again and the real send
   still reaches the testers;
 - ``all`` sends to every confirmed reader of the list, only when registry/mail.json says ``sending``, the issue's
@@ -41,9 +41,9 @@ STOP = {"SendingPausedException", "AccountSuspendedException", "MailFromDomainNo
 
 @dataclass
 class Settings:
-    """"""
+    """registry/mail.json: where the AWS side is (the template's ForClaude output) and two switches the owner turns on."""
 
-    region: str = "us-east-2"  
+    region: str = "us-east-2"  # US East (Ohio): AWS fixed the owner's account to it, there is no region picker
     api: str = ""  # the reader API, the function URL with its final slash
     role: str = ""  # the role GitHub's workflows assume
     domain: str = ""  # the sending domain

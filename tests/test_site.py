@@ -81,9 +81,8 @@ def test_menu_items_carry_their_pages_sections():
 
 
 def test_pages_set_their_sections_in_the_agreed_order():
-    """Each page's sections follow SECTION_ORDER, most important first, and the
-    list places every section a page builds. The financial conditions index and the stress and uncertainty indices are
-    on Riesgos, not Mercados."""
+    """Each page's sections follow SECTION_ORDER, most important first, and the list places every section a page
+    builds. The financial conditions index and the stress and uncertainty indices are on Riesgos, not Mercados."""
     from pathlib import Path
 
     from chilometro.site.data import Data
@@ -102,7 +101,7 @@ def test_pages_set_their_sections_in_the_agreed_order():
         assert "datos" not in ids or ids[-1] == "datos", slug
     assert "condiciones" in pages["riesgos"] and "estres" in pages["riesgos"]
     assert "condiciones" not in pages["mercados"] and "estres" not in pages["mercados"]
-    assert pages["internacional"][0] == "mercados-globales"  
+    assert pages["internacional"][0] == "mercados-globales"  # world markets first
 
 
 def test_every_dropdown_link_reaches_a_section_in_its_language(tmp_path):

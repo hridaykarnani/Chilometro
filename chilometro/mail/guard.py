@@ -10,6 +10,7 @@ FORECASTS = re.compile(
     r"\b(subir[aá]n?|bajar[aá]n?|recortar[aá]n?|mantendr[aá]n?|aumentar[aá]n?|reducir[aá]n?|elevar[aá]n?|"
     r"will\s+(raise|cut|hold|lower|hike|keep|increase|reduce))\b", re.IGNORECASE)
 NUMBER = re.compile(r"[+−-]?\d[\d.,]*")
+CREDITED = "credited site"  # the site whose methods Métodos credits (CLAUDE.md rule 15): never in an email
 
 
 URL = re.compile(r"https?://\S+")
@@ -37,8 +38,8 @@ def problems(text: str, allowed: list[str] | None = None, reader_copy: bool = Fa
     if ";" in text:
         at = text.index(";")
         out.append(f"semicolon: …{text[max(0, at - 40):at + 10]}…")
-    if re.search(r"credited site", text, re.IGNORECASE):
-        out.append("mentions credited site")
+    if re.search(CREDITED, text, re.IGNORECASE):
+        out.append(f"mentions {CREDITED}")
     found = FORECASTS.search(text)
     if found:
         out.append(f"forecast: {found.group(0)}")

@@ -4,7 +4,8 @@ The picks live in registry/research_picks.csv, one row per pick: the Saturday it
 document (its kind, institution, in English too where its name differs, publication date and address in Spanish and,
 where there is one, in English), a
 headline and a short summary in both languages, chosen and written with AI from the document itself, and the site's
-chart it relates to.
+chart it relates to. Only "approved" rows reach an email: "proposed" rows wait for the owner's go-ahead, "dropped" ones
+stay in the file as a record.
 
 A summary says what the authors found, in their terms, and never forecasts a policy decision (the guard refuses the
 verbs). Every number in a headline or a summary must be among the row's ``figures``, copied from the document: the

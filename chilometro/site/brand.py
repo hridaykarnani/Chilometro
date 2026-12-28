@@ -1,9 +1,14 @@
-"""The site's name, subtitle and mark, in one place: the masthead, the footer, page titles, the tab icon. Everywhere a reader sees it, it is Chilómetro, with the accent.
+"""The site's name, subtitle and mark, in one place: the masthead, the footer, page titles, the tab icon.
+
+Where the name has to be plain ASCII it is written Chilometro: the repository (hridaykarnani/Chilometro), the site's
+address (https://chilometro.cl/), the Python package (chilometro), file names, browser storage keys,
+the calendar's PRODID and the User-Agent of the readers. Everywhere a reader sees it, it is Chilómetro, with the accent.
 
 The mark is a ruler, the country drawn with one: a thin bar graduated like a scale (long ticks at the ends, medium at
 the quarters) with the flag's lone star at the middle tick, today's reading. It also reads as a chart's axis with one
 data point. Drawn inline in the wordmark's color (white), sized in em so it follows the type. The tab icon puts it on a
-burnished-copper square. The palettes tried are in research/brand/palettes.md.
+burnished-copper square. Colors: burnished copper, chosen among six palettes (December 26, 2026) after a lapis blue
+and a calmer flag red. The palettes tried are in research/brand/palettes.md.
 """
 
 from __future__ import annotations

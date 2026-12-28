@@ -1,5 +1,6 @@
 # House measures
 
+One folder per measure that Chilómetro computes itself rather than copying from a source:
 
 - `build.py` rebuilds the measure from the data the pipeline commits (`data/series`, `data/sp`)
   with plain pandas and the shared readers in `_common.py`, without using the site's code.

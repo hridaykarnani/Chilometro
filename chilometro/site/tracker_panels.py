@@ -456,7 +456,7 @@ def homes_to_wages(d: Data) -> pd.Series | None:
 
 
 def house_price_panel(d: Data, f: F) -> Panel | None:
-    """"""
+    """House prices against wages (`homes_to_wages`): the IPV in pesos over INE's nominal wage index, 2019 = 100."""
     t = f.t
     index = homes_to_wages(d)
     if index is None:

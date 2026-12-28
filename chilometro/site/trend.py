@@ -189,8 +189,7 @@ def trend_section(d: Data, f: F) -> Section | None:
     wages = by.get("real_wages")
     w_when, w_growth = real_wage_growth(d)
     if wages is not None and wages.gap < 0 and w_when is not None and w_growth > wages.growth:
-
-        # can be below trend after growing so much, December 27, 2026).
+        # Real wages below their trend while growing faster than it: the gap is closing.
         path = (wages.actual / wages.trend.reindex(wages.actual.index) - 1).dropna() * 100
         path = path[path.index > END["MONTHLY"]]
         if len(path) and path.min() < wages.gap - 0.5:

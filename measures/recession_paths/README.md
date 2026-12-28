@@ -1,5 +1,6 @@
 # Past recessions (Recesiones anteriores)
 
+The latest fall in GDP beside the deepest recessions since 1996, each series measured from the GDP peak.
 
 - Chile has no official committee that dates its cycles. A recession here is two or more quarters in a row of falling
   seasonally adjusted GDP (`gdp_sa`), and its peak is the quarter before the first fall. The rule finds 1998, 2008-2009,

@@ -3,7 +3,9 @@
 The Banco Central publishes the IPSA in its statistical database only as a monthly average. The daily closes come from
 the index's owner, the Santiago exchange, which prints each day's official close in its daily bulletin
 (chilometro.bolsa; scripts/pull_ipsa.py reads them). Index data are licensed (MSCI calculates the IPSA since
-September 1, 2026;
+September 1, 2026; S&P Dow Jones Indices did before), so Chilómetro shows the closes on
+the site and does not commit or publish the file: it lives in data/licensed/ (gitignored) and, in GitHub Actions, in
+the site workflow's cache.
 
 Earlier sources, given up: Yahoo Finance answers HTTP 429 to GitHub's runners, and making the request look like a
 browser to get past that was blocked by a safety check; findic.cl republished the exchange's closes without naming its

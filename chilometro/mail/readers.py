@@ -65,7 +65,7 @@ class Config:
     reply_to: str = ""
     config_set: str = ""
     site: str = SITE
-    tester: str = ""  
+    tester: str = ""  # the owner's test address: marked as a tester when it confirms (the sending step's test mode)
     daily_cap: int = 300  # emails the form may send in a day, all addresses together
 
     @classmethod

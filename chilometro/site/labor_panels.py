@@ -519,7 +519,7 @@ def prime_age_rate(d: Data) -> pd.Series:
 
 
 def prime_age_panel(d: Data, f: F) -> Panel | None:
-    """"""
+    """The employment rate of people aged 25 to 54, little affected by aging or schooling."""
     t = f.t
     rate = prime_age_rate(d)
     if len(rate) < 25:

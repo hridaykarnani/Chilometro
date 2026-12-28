@@ -231,7 +231,7 @@ def interest_burden(d: Data) -> tuple[pd.Series | None, pd.Series | None]:
 
 
 def interest_panel(d: Data, f: F) -> Panel | None:
-    """"""
+    """Interest on the public debt: what servicing it costs, as a share of GDP and of revenue."""
     t = f.t
     of_gdp, of_revenue = interest_burden(d)
     if of_gdp is None or len(of_gdp) < 13:

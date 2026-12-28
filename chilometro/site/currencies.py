@@ -105,8 +105,7 @@ def currencies_section(d: Data, f: F) -> Section | None:
         reading_en += f" The euro {moved_en(changes['fx_eur'])}."
 
     # Value in dollars, indexed to 100 on the first day all the region's currencies share in the last two years. The
-    # chart opens there, and its range bar reaches back to the first day the four share, against the same base day (the
-    # user asked for the earlier years, December 27, 2026).
+    # chart opens there, and its range bar reaches back to the first day the four share, against the same base day.
     history = pd.concat({k: 1 / quotes[k].loc[:when] for k in CHARTED}, axis=1).dropna()
     recent = history.loc[when - pd.DateOffset(years=2):]
     if recent.empty:

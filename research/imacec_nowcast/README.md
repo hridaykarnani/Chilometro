@@ -1,6 +1,6 @@
 # Próximo Imacec (next IMACEC): off the site
 
-The code
+Kept off the site since December 24, 2026: the estimate is not good enough yet. The code
 stays here and in `chilometro/site/nowcast.py` (with `tests/test_nowcast.py`) for the next attempt.
 
 The site's estimate of the IMACEC's 12-month change for the first month the Banco Central has not published yet,

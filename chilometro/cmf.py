@@ -6,8 +6,7 @@ mutual fund's daily value of a share ("valor cuota": Estadísticas > Fondos Mutu
 rentabilidad, partícipes y valor de la cuota), and its site allows reproducing its information
 with the source named. The "ETF IT NOW MSCI IPSA" fund (Itaú, RUN 9019-0) follows the IPSA, so its
 daily value, scaled each month so that its average equals the Banco Central's monthly IPSA, is a
-daily estimate of the index built from official public data (
-which moves with an index fund between official quarter-end values).
+daily estimate of the index built from official public data.
 
 The query page (fm.fm_bpr_dia.php, "Periodos por Fondo Mutuo") carries the numbers in its script:
 obj_columns (dates, dd/mm/yyyy, every calendar day), obj_myrows (row labels, among them

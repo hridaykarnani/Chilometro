@@ -1,7 +1,7 @@
 # Gap to the trend (Frente a la tendencia)
 
-Trend: how far each series is from the path it was on in the five years before the
-social unrest of October 2019 and the pandemic.
+How far each series is from the path it was on in the five years before the social unrest of October 2019 and the
+pandemic.
 
 - For each series, a straight line through its logarithm over the five years to September 2019 (monthly series) or the
   third quarter of 2019 (quarterly series), carried forward to today. Time is year + (month − 1)/12.

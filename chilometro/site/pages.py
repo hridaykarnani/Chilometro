@@ -1789,7 +1789,7 @@ AUTHOR_PAGE = "https://hridaykarnani.com"
 
 DATA_FOLDER = REPO + "/tree/main/data"
 CONTACT_EMAIL = "datos@chilometro.cl"  # where the suggestions form's answers go: Cloudflare's Email Routing forwards
-
+# it to the owner's inbox, whose address appears nowhere on the site
 FORM_ACTION = "https://formsubmit.co/" + CONTACT_EMAIL
 
 
@@ -1819,7 +1819,7 @@ def suggestions_form(f: F) -> ContactForm:
 
 def about_page(f: F) -> MethodsPage:
     """Acerca de: what the site is, who makes it and where its code and data are. The site's name stays out of the
-    text."""
+    text: it is not repeated everywhere."""
     t = f.t
     link = lambda url, text: Markup('<a href="{}">{}</a>').format(url, text)  # noqa: E731
     author = link(AUTHOR_PAGE, "Hriday Karnani")

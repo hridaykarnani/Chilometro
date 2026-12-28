@@ -1,11 +1,12 @@
 # The masthead's colors
 
-Before Chilómetro the site had a lapis-blue masthead. Each palette below was drawn on the real masthead and menu (white type unless noted). Contrast is for the
-masthead's text on its band.
+Before Chilómetro the site had a lapis-blue masthead. On December 26, 2026 it was redrawn: first nearer the Chilean flag
+without a loud red, then, the red still too loud, in other colors. Each palette below was drawn on the real masthead and
+menu (white type unless noted). Contrast is for the masthead's text on its band.
 
 | Palette | Band | Footer | Secondary text | Accent (menu, badges) | Star | Notes |
 |---|---|---|---|---|---|---|
-| Flag red, calmer | #9B2630 | #7A1E27 | #F2D2CE | #9B2630 | white | contrast 7.8; |
+| Flag red, calmer | #9B2630 | #7A1E27 | #F2D2CE | #9B2630 | white | contrast 7.8; still too loud |
 | 1. Vino (carménère) | #5A1F2C | #43161F | #EDCDD3 | #8A2C41 | white | |
 | 2. Cobre bruñido | #7B3F22 | #5D2F19 | #F2D6C6 | #A5532A | white | **chosen** (December 26, 2026); contrast 8.2 |
 | 3. Bosque de araucarias | #1F4737 | #163528 | #CDE4D8 | #2F6D55 | white | |

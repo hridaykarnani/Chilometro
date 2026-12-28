@@ -1,6 +1,8 @@
 # Labor market slack (Holgura)
 
-Positive always means a tighter market.
+Labor market tightness: four gauges on one axis, each as the number of standard deviations it sits from its average of
+the twelve months to September 2019, before the social unrest of October 2019 and the pandemic. Positive always means a
+tighter market.
 
 - The standard deviation is that of each gauge's monthly values since 2010 (2017 for job ads) leaving out March 2020 to
   December 2021. Job ads start in 2017, too short for a standard deviation of their own before 2019.

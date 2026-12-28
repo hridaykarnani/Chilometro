@@ -72,10 +72,10 @@ TOGETHER = 2.0  # index points: the two four-quarter sums count as moving togeth
 
 
 def divergence(d: Data) -> tuple | None:
-    """When national income parted from GDP: the run of whole years ending before the split in which the two four-quarter indices (BASE_YEAR = 100)
-    stayed within TOGETHER points, the widest gap in it, the first year after it, the latest gap and how far the terms
-    of trade (four-quarter average) stood above their BASE_YEAR average. None when the run is under five years or
-    income has not stayed above GDP since."""
+    """When national income parted from GDP: the run of whole years ending before the split in which the two
+    four-quarter indices (BASE_YEAR = 100) stayed within TOGETHER points, the widest gap in it, the first year after
+    it, the latest gap and how far the terms of trade (four-quarter average) stood above their BASE_YEAR average. None
+    when the run is under five years or income has not stayed above GDP since."""
     income, gdp = four_quarter_index(d("gndi_real")), four_quarter_index(d("gdp_q"))
     terms = d("terms_of_trade")
     if income is None or gdp is None or terms is None:

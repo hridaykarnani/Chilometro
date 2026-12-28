@@ -74,8 +74,7 @@ def draw(site_dir: str | Path, charts: list[tuple[str, str, str]], out_dir: str 
             page.wait_for_selector(f"#{target} svg", state="attached", timeout=timeout_ms)
             page.evaluate("id => document.getElementById(id).scrollIntoView()", target)
             address = (SITE + (f"{slug}/" if slug else "")).split("://", 1)[1]
-
-            # repeat the title of the plot twice").
+            # No panel title in the image: the email prints it right above.
             data = page.evaluate("([id, where]) => window.chilometroChartImage(id, where, {title: false})",
                                  [target, address])
             if not data or "," not in data:

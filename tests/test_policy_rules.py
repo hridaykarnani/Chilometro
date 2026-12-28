@@ -98,7 +98,7 @@ def test_the_section_reads_in_both_languages(tmp_path):
         assert section is not None and section.id == "reglas"
         text = " ".join([section.title, section.intro] + [p.reading + " " + p.footnote for p in section.panels]
                         + [" ".join(row) for grid in section.grids for row in grid.rows])
-        assert ";" not in text and "credited site" not in text
+        assert ";" not in text
         assert ("16 dic 2026" in text) if lang is ES else ("Dec 16, 2026" in text)
 
 

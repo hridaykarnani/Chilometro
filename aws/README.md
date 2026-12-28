@@ -1,6 +1,7 @@
 # AWS: Chilómetro's emails
 
-`chilometro-mail.yaml``us-east-2`, US East (Ohio).
+`chilometro-mail.yaml` is a CloudFormation template with everything Chilómetro's emails need in the owner's AWS account, in
+`us-east-2`, US East (Ohio).
 
 The account (opened December 27, 2026) was made through AWS's newer sign-up: it is reached from settings.aws.com,
 Projects, AWS Console, signs in with an AWS Builder ID and has no root user. Such an account runs in one region that
@@ -80,7 +81,9 @@ To update the stack after the template changes, run `git -C Chilometro pull` in 
    `mail` runs with `send: test`.
 4. Production access is requested in the SES console (Get set up, Request production access). The form has five
    parts and no use-case field: mail type Marketing, website `https://chilometro.cl/correo/?lang=en` (the home page
-   does not mention the emails while sign-up is closed), no more contacts, English and the acknowledgement. The `mail-api` notice gives the request's
+   does not mention the emails while sign-up is closed), no more contacts, English and the acknowledgement. AWS
+   answers within 96 hours through a support case, and if it asks how the emails work, the use-case text in the owner's
+   guide (the Claude Doc "Chilómetro emails: Amazon SES setup") answers. The `mail-api` notice gives the request's
    status. AWS granted it on December 27, 2026, minutes after it was filed: 50,000 emails a day, 14 a second.
 5. After AWS grants production access, `signup: true` opens the form to everyone and `sending: true` lets the `mail`
    workflow's `send: all` reach every reader.

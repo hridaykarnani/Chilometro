@@ -1,7 +1,7 @@
-"""The economists' survey (EEE) is monthly and dated by survey month; the financial traders' survey (EOF) has a
-round before and one after each policy meeting, 16 a year (two a month until 2017), and is dated by the day of each round
-(CLAUDE.md rule 9). Each row gives the latest median, the round before and, where there is one, today's figure to read it
-against."""
+"""Mercados, Encuestas: what the Banco Central's surveys expect, in one table. The economists' survey (EEE) is monthly
+and dated by survey month; the financial traders' survey (EOF) has a round before and one after each policy meeting, 16
+a year (two a month until 2017), and is dated by the day of each round (CLAUDE.md rule 9). Each row gives the latest
+median, the round before and, where there is one, today's figure to read it against."""
 
 from __future__ import annotations
 

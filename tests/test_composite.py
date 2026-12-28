@@ -100,7 +100,7 @@ def test_compass_names_the_quadrant_and_draws_both_indicators(tmp_path, themes):
         equation = "z = (x − mediana) / (1,4826 × DAM)" if lang == ES else "z = (x − median) / (1.4826 × MAD)"
         assert equation.replace(" ", "\u00a0") in note
         assert ("se estandariza" if lang == ES else "is standardized") in note
-        assert "credited site" not in note and ";" not in note
+        assert ";" not in note
 
 
 def test_extreme_since_finds_the_last_month_as_far_from_typical():

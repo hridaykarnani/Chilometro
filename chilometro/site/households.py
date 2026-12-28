@@ -1,4 +1,5 @@
-""""""
+"""Households on the Actividad page: real disposable income, saving and debt, from the Banco Central's national
+accounts by institutional sector (households and non-profit institutions serving them)."""
 
 from __future__ import annotations
 

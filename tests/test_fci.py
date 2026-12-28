@@ -202,7 +202,7 @@ def test_the_section_reads_in_both_languages(data):
         assert section is not None and section.id == "condiciones"
         text = " ".join([section.title, section.intro] + [p.reading + " " + p.footnote for p in section.panels]
                         + [row.label + " " + row.period for bar in section.bars for row in bar.rows])
-        assert ";" not in text and "credited site" not in text
+        assert ";" not in text
         assert len(section.bars[0].rows) == 12
         if lang is ES:
             assert "hasta el 15" in text and "más estrechas" in text

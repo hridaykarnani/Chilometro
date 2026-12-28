@@ -1,5 +1,7 @@
-"""Zero is a typical month since 2013; one is a month as far above typical as a one-standard-deviation
-month would be.
+"""Composite activity and inflation indicators: each series is read as a robust z-score against its own history since
+2013 (its median, and 1.4826 times its median absolute deviation, which is the standard deviation for normal data but
+ignores outliers such as 2020), capped at ±4, and the scores are averaged by theme. Zero is a typical month since 2013;
+one is a month as far above typical as a one-standard-deviation month would be.
 
 A month's composite needs at least MIN_SHARE of its series to have their own reading for that month; a series that is
 released later than the others carries its latest reading forward for up to CARRY months. A series that almost never

@@ -1,7 +1,8 @@
-"""Three measures (INE's CPI and CPI excluding food and energy, SAE, and the Banco Central's CPI excluding volatile
-items) at three horizons (the last 3 and 6 months, seasonally adjusted and annualized, and the last 12 months). Each
-measure is first shifted by its average gap to the CPI's 12-month change in 2010-2019, so that each reads as an estimate
-of headline inflation's trend; the reading is the median of the nine numbers."""
+"""Inflación, IPC y subyacente: the median of nine readings of underlying inflation. Three measures (INE's CPI and CPI
+excluding food and energy, SAE, and the Banco Central's CPI excluding volatile items) at three horizons (the last 3 and
+6 months, seasonally adjusted and annualized, and the last 12 months). Each measure is first shifted by its average gap
+to the CPI's 12-month change in 2010-2019, so that each reads as an estimate of headline inflation's trend; the reading
+is the median of the nine numbers."""
 
 from __future__ import annotations
 

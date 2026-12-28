@@ -1,6 +1,6 @@
-"""Wage growth (the average of
-INE's wage index, IR, and labor cost index, ICL, over 12 months) less trend productivity growth: GDP per hour worked
-(chilometro.site.productivity) from 2010 to 2019, the decade before the pandemic, at an annual rate.
+"""Empleo, Salarios: trend unit labor costs. Wage growth (the average of INE's wage index, IR, and labor cost index,
+ICL, over 12 months) less trend productivity growth: GDP per hour worked (chilometro.site.productivity) from 2010 to
+2019, the decade before the pandemic, at an annual rate.
 
 With a steady labor share, unit labor costs growing at 3% a year are consistent with the inflation target; the chart
 marks 3% for that reading, not as a forecast."""

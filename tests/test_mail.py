@@ -185,7 +185,7 @@ def test_the_guard_refuses_what_the_site_refuses():
     allowed = ["+19,7% a/a", "jueves 24 dic, 9:00"]
     assert guard.problems("Los precios subieron 19,7% el jueves 24 a las 9:00.", allowed) == []
     assert any("semicolon" in p for p in guard.problems("Uno; dos.", allowed))
-    assert any("credited site" in p for p in guard.problems("Como en credited site.", allowed))
+    assert any(guard.CREDITED in p for p in guard.problems(f"Como en {guard.CREDITED}.", allowed))
     assert any("forecast" in p for p in guard.problems("El Banco Central subirá la tasa.", allowed))
     assert any("forecast" in p for p in guard.problems("The Fed will cut rates.", allowed))
     assert guard.unknown_numbers("Subieron 19,7% y luego 3,1%.", allowed) == {"3,1"}
@@ -292,7 +292,8 @@ def test_a_chart_takes_its_panels_title_and_reading_from_the_built_site(tmp_path
 
 
 def test_every_chart_the_email_can_draw_says_what_it_shows():
-    """"""
+    """Each chart in the weekly's lists has a plain-words description in both languages (chilometro.mail.explain),
+    which the guard accepts: no semicolon, no forecast of a decision, no mention of the credited site."""
     from chilometro.mail.explain import WHAT, what
     from chilometro.mail.weekly import FEATURED, RELEASE_FIGURES
 
@@ -302,8 +303,7 @@ def test_every_chart_the_email_can_draw_says_what_it_shows():
         for lang in (ES, EN):
             text = what(F(lang), cid)
             assert text and guard.problems(text) == [], (cid, lang.code)
-
-            # 27, 2026: "Que muestra should only explain what is in the plot, not interpreting it").
+            # A note says what is plotted, short, and never how to read it: that is the bullets' job.
             assert len(text) <= 300, (cid, lang.code, len(text))
             assert not re.search(r"\b(muestra|sirve|suelen?|shows|tends? to)\b", text, re.I), (cid, lang.code)
     assert what(F(ES), "chart-unknown") == ""

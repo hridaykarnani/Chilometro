@@ -1,6 +1,7 @@
 # The Consejo's tone: off the site
 
-The reader (`chilometro/rpm.py`, `scripts/pull_rpm.py`) keeps collecting each meeting's statement and minutes
+Parked on December 25, 2026: it was on Mercados, Tono del Consejo, from that morning until that
+night. The reader (`chilometro/rpm.py`, `scripts/pull_rpm.py`) keeps collecting each meeting's statement and minutes
 with the morning pull, so the record stays current. The section's code stays in `chilometro/site/tone.py` (tests in
 `tests/test_risk.py` and `tests/test_rpm.py`), and `build.py` here rebuilds the figures from the committed data. Last
 figures, 99 meetings, January 2015 to December 2026, against the change at the next meeting: statements 0.50 and the

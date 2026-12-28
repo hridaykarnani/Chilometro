@@ -1,5 +1,7 @@
 # Tasas ajustadas por edad / Age-adjusted rates
 
+The participation and employment rates with the age structure of 2019 held fixed, so that the aging of the
+population does not move them.
 
 - Data: INE's ENE table "Indicadores principales de empleo por tramo etario" (six groups: 15–24, 25–34, 35–44, 45–54,
   55–64, 65 and over), which `scripts/pull_ine_ene.py` writes to `data/ine/ene_ages.csv`.

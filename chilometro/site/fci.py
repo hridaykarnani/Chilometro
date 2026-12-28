@@ -27,7 +27,7 @@ indicator not yet published for the latest months carries its last value (CARRY:
 survey). The indicators' averages and standard deviations use the full months and no carried values, and the
 channels' and the index's scales use the full months.
 
-Why equal weights (research/fci/README.md and research/fci/weights.py, 2026): estimated
+Why equal weights (research/fci/README.md and research/fci/weights.py): estimated
 weights either measure what the indicators have in common, which in Chile is market stress (a one-factor model gives
 monetary policy 5% of the weight and the EMBIG alone 33%), or their effect on activity, which Chilean data cannot pin
 down (the external channel gets the wrong sign, and credit's weight moves between 12% and 49% with the sample's end),

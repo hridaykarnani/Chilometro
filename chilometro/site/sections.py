@@ -289,7 +289,7 @@ def activity_page(d: Data, f: F) -> Page:
           f"at an annualized rate). Seasonally adjusted non-mining GDP {f.moved(nm_q, grow_es, grow_en)} "
           f"({f.pct(nm_v, signed=True)} annualized)."),
         [gdp_chart],
-
+        # The difference between the two measures, in plain words.
         t("Barras: variación trimestral anualizada. Compara el trimestre con el anterior, sin efectos estacionales, "
           "llevada a ritmo de un año (0,5% en un trimestre es cerca de 2% anualizado). Muestra la velocidad actual, pero "
           "salta más. Línea: variación en 12 meses. Compara el trimestre con el mismo de un año antes: resume el último año, "
@@ -950,14 +950,16 @@ def import_prices_in_pesos(d: Data) -> tuple[pd.Series, pd.Series, pd.Series] | 
 
 def mid_quarter(quarterly: pd.Series) -> pd.Series:
     """Each quarter's value dated by its middle month, for a quarterly line beside monthly data (chart kind
-    "quarter"): the point sits in the middle of the three months it covers."""
+    "quarter"): the point sits in the middle of the three months it covers. The quarter's value is not repeated as
+    a step over its three months."""
     s = quarterly.dropna().astype(float)
     return pd.Series(s.to_numpy(), index=pd.DatetimeIndex(s.index) + pd.DateOffset(months=1)).sort_index()
 
 
 def import_costs_panel(d: Data, f: F) -> Panel | None:
     """What firms pay for the goods they bring in, in pesos, against what manufacturers charge: import prices move costs
-    first, and the manufacturing PPI shows how much of that reaches producers' prices. The manufacturing PPI and not the industries PPI, which includes mining and so tracks copper."""
+    first, and the manufacturing PPI shows how much of that reaches producers' prices. The manufacturing PPI and not
+    the industries PPI, which includes mining and so tracks copper."""
     t = f.t
     built = import_prices_in_pesos(d)
     ppi = d("ppi_manufacturing")

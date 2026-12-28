@@ -14,7 +14,7 @@ mining (IMCE), consumer confidence (IPEC), internet job ads (12-month change), t
 (inverted, the difference of INE's published rates, to one decimal), employment, power generation and IMACON construction (12-month changes), and capital goods imports (3 months
 against a year earlier, in current dollars: the BDE has no monthly volume of them).
 
-Checked on December 27, 2026, input by input: every
+Checked on December 27, 2026, input by input, after the house-price error in the risk monitor: every
 level series is a level and every 12-month change is one, retail sales are deflated once (the Banco Central's IVDCM is
 nominal), wages enter the inflation side in nominal terms on purpose, and only capital goods imports stay in dollars.
 Real retail sales start in 2019, so their scale is set mostly by 2020–2022 and their score moves less than the others.
@@ -25,6 +25,8 @@ inflation 11 months ahead (EEE), 2-year inflation compensation from swaps (month
 (IMCE, commerce and manufacturing averaged) and nominal wages (IR, 12-month change). The EEE's 23-month expectation is
 left out: it sits at 3% nearly every month, so its median absolute deviation is zero.
 
+There is no second version scored against forecasts: Chile's consensus forecasts are the Banco
+Central's surveys, which cover only the CPI and the IMACEC (see the Sorpresas section).
 
 - `build.py` rebuilds the indicators from the committed data with plain pandas (shared readers in `../_common.py`).
 - `check.json` lists the values compared with the site (`chilometro/site/measures.py`) and the tolerance.
