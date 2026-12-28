@@ -1,11 +1,12 @@
-"""The note under each chart the weekly email can draw: what is plotted, in a sentence or two, in small type.
+"""The note under each chart the emails can draw: what is plotted, in a sentence or two, in small type.
 
 Every chart says what it is ("mediana de nueve lecturas" means nothing without a definition), in a short note under the
 plot that only says what is in it: the lines or bars, their unit and where they come from. What the figures say goes in
 the bullets from the site's reading, never here. No "this chart shows", no lessons in economics ("import prices rise
 with the dollar"), no figures that change (fixed parameters such as 3% or 2019 = 100 are fine). ``WHAT`` holds the notes
-in Spanish and English, written by hand, one per chart in ``chilometro.mail.weekly``'s lists (tests/test_mail.py fails
-if a chart has none or one the guard refuses: no semicolons, no forecast of a decision).
+in Spanish and English, written by hand, one per chart in ``chilometro.mail.weekly``'s lists, the evening close's and
+the release emails' (``chilometro.mail.release.KINDS``). tests/test_mail.py fails if a chart has none or one the guard
+refuses: no semicolons, no forecast of a decision.
 
 ``METHODS`` names the Métodos topic that explains a chart computed by the site (the peso's split, the financial
 conditions index...): the note then ends with a link to it.
@@ -89,6 +90,9 @@ WHAT: dict[str, tuple[str, str]] = {
         "publicados, con los que faltan en el último nivel conocido.",
         "Annualized quarterly change in seasonally adjusted GDP: the official one and the one the IMACEC months already "
         "out give, the missing months held at the latest level."),
+    "chart-imacec-levels": (
+        "Imacec no minero, total y minero desestacionalizados por el Banco Central, como índice con 2018 = 100.",
+        "Non-mining, total and mining IMACEC, seasonally adjusted by the Banco Central, as an index with 2018 = 100."),
     "chart-gdp-contributions": (
         "Lo que aporta cada componente del gasto a la variación del PIB frente a un año antes, en puntos porcentuales, "
         "según el Banco Central. Exportaciones netas: exportaciones menos importaciones.",

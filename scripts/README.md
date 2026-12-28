@@ -47,7 +47,7 @@ fails if a script is missing here.
 |---|---|
 | `check_measures.py` | Rebuilds each house measure in `measures/` and compares it with the site and the benchmarks. |
 | `build_site.py` | Builds the site into a folder (`_site/` by default), with the web copies of the issued emails. |
-| `build_email.py` | Builds an email into `emails/<kind>/<date>/` (workflow `mail`): the weekly, "Datos de la semana" (`--kind semana`, the default), or the evening close, "Cierre de mercados" (`--kind cierre`, a business day). Sends nothing. |
+| `build_email.py` | Builds an email into `emails/<kind>/<date>/` (workflow `mail`): the weekly, "Datos de la semana" (`--kind semana`, the default), the evening close, "Cierre de mercados" (`--kind cierre`, a business day), or a release email, "Al publicarse" (`--kind ipc`, `imacec`, `empleo`, `pib` or `rpm`: the latest release of that kind, or the one out on `--date`). Sends nothing. |
 | `check_news.py` | Checks the evening close's news file before it is saved (`chilometro/mail/news.py`): three to five items, both languages, an https link of a listed outlet, no semicolon or forecast, every number declared. |
 | `simulate_bounces.py` | Signs up the SES mailbox simulator's bounce and complaint addresses through the reader API and checks that the API takes both off every list (the `mail-api` workflow with `simulate`). Prints outcomes by kind, never addresses. |
 | `send_email.py` | Sends an issue through Amazon SES to the reader list (`--mode dry`, `test` for testers, `all` once `registry/mail.json` allows it), workflow `mail`. Prints counts, never addresses. |

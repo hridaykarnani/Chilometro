@@ -1,11 +1,14 @@
-"""Build an email from the site's data: the weekly, "Datos de la semana", or the evening close, "Cierre de mercados".
+"""Build an email from the site's data: the weekly, "Datos de la semana", the evening close, "Cierre de mercados", or
+one of the release emails, "Al publicarse".
 
-Usage:  python scripts/build_email.py [--kind semana|cierre] [--date YYYY-MM-DD] [--out emails] [--site _site]
-                                      [--no-images] [--force]
+Usage:  python scripts/build_email.py [--kind semana|cierre|ipc|imacec|empleo|pib|rpm] [--date YYYY-MM-DD]
+                                      [--out emails] [--site _site] [--no-images] [--force]
 
---kind is the email: "semana" (default), the weekly, or "cierre", the evening close. --date is the Saturday the weekly
-goes out (default: the Saturday on or before today in Santiago) or the business day the close is about (default: the
-business day on or before today in Santiago; a weekend or a Chilean holiday writes nothing). The issue is written to
+--kind is the email: "semana" (default), the weekly, "cierre", the evening close, or a release email (ipc, imacec,
+empleo, pib, rpm: chilometro.mail.release). --date is the Saturday the weekly goes out (default: the Saturday on or
+before today in Santiago), the business day the close is about (default: the business day on or before today in
+Santiago; a weekend or a Chilean holiday writes nothing) or the day of the release (default: the latest release of
+that kind the data have; a day with no such release writes nothing). The issue is written to
 <out>/<kind>/<date>/ (chilometro.mail.archive): the web copies, the emails with each reader's links as placeholders,
 the charts as PNG and meta.json. A close reads the day's news from news.json in that folder when the news step wrote
 one (chilometro.mail.close). The charts are drawn from the built site in --site (scripts/build_site.py) by headless
@@ -27,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from chilometro.mail import archive, close, guard, weekly
+from chilometro.mail import archive, close, guard, release, weekly
 from chilometro.mail.render import render, visible_text
 from chilometro.site.data import Data
 from chilometro.site.pages import santiago
@@ -35,9 +38,9 @@ from chilometro.site.pages import santiago
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--kind", choices=["semana", "cierre"], default="semana",
-                        help="semana (the weekly) or cierre (the evening close)")
-    parser.add_argument("--date", help="the weekly's Saturday or the close's business day, YYYY-MM-DD")
+    parser.add_argument("--kind", choices=["semana", "cierre", *release.KINDS], default="semana",
+                        help="semana (the weekly), cierre (the evening close) or a release email")
+    parser.add_argument("--date", help="the weekly's Saturday, the close's business day or the release's day, YYYY-MM-DD")
     parser.add_argument("--out", default=str(archive.EMAILS))
     parser.add_argument("--series-dir", default=str(ROOT / "data" / "series"))
     parser.add_argument("--calendar", default=str(ROOT / "registry" / "calendar.csv"))
@@ -55,16 +58,27 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{issue} is not a business day in Chile: no close.")
             return 0
         web = close.WEB
+    elif kind in release.KINDS:
+        issue = date.fromisoformat(args.date) if args.date else None  # the latest release: found from the data below
+        web = release.web(kind)
     else:
         issue = date.fromisoformat(args.date) if args.date else weekly.latest_issue(today).date()
         web = weekly.WEB
     d = Data(args.series_dir, args.calendar, today=today)
+    if kind in release.KINDS:
+        found = release.release_of(d, kind, issue)
+        if found is None:
+            print(f"No {kind} release {'on ' + str(issue) if issue else 'in the data'}: no email.")
+            return 0
+        issue = found[1].date()
     site = Path(args.site)
     # The built site gives each chart its panel's title and reading, and the issues kept so far say when each chart
     # last went out, so the charts take turns (chilometro.mail.weekly.picks, chilometro.mail.close.chart_of_the_day).
     built = site if (site / "index.html").exists() else None
     if kind == "cierre":
         letters = {lang: close.build_close(d, lang, issue, site=built, emails_dir=Path(args.out)) for lang in ("es", "en")}
+    elif kind in release.KINDS:
+        letters = {lang: release.build_release(d, lang, kind, issue, site=built) for lang in ("es", "en")}
     else:
         letters = {lang: weekly.build_weekly(d, lang, issue, site=built, emails_dir=Path(args.out))
                    for lang in ("es", "en")}
@@ -123,8 +137,11 @@ def main(argv: list[str] | None = None) -> int:
             fh.write(f"issue={stamp}\n")
     print(f"Subject (es): {meta['subject']['es']}")
     print(f"Subject (en): {meta['subject']['en']}")
-    print(f"Releases: {len(letters['es'].releases)}, charts: {len(meta['charts']['es'])}, "
-          f"coming: {len(letters['es'].coming)}" + (f", news: {meta['news']['es']}" if kind == "cierre" else ""))
+    if kind in release.KINDS:
+        print(f"Release: {letters['es'].title} ({stamp}), charts: {len(meta['charts']['es'])}")
+    else:
+        print(f"Releases: {len(letters['es'].releases)}, charts: {len(meta['charts']['es'])}, "
+              f"coming: {len(letters['es'].coming)}" + (f", news: {meta['news']['es']}" if kind == "cierre" else ""))
     if kind == "cierre":
         older = [f"{r.label} {r.dated}" for g in letters["es"].chile + letters["es"].world for r in g.rows if r.dated]
         print("Rows not from the day's official data: " + (", ".join(older) if older else "none"))

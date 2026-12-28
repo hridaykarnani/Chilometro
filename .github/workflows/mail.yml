@@ -1,9 +1,11 @@
 name: mail
 
-# Builds an email (scripts/build_email.py): the weekly, "Datos de la semana" (kind semana), or the evening close,
-# "Cierre de mercados" (kind cierre). It saves the issue to the mail-preview branch for review and, with "keep", keeps it
-# in the repository under emails/<kind>/<date>/ (the web copies, the emails with each reader's links as placeholders,
-# the charts as PNG and meta.json) and calls the site workflow, which publishes the web copy at correo/<kind>/<date>/.
+# Builds an email (scripts/build_email.py): the weekly, "Datos de la semana" (kind semana), the evening close, "Cierre
+# de mercados" (kind cierre), or a release email, "Al publicarse" (kinds ipc, imacec, empleo, pib and rpm, the latest
+# release of that kind or the one out on the date given). It saves the issue to the mail-preview branch for review and,
+# with "keep", keeps it in the repository under emails/<kind>/<date>/ (the web copies, the emails with each reader's
+# links as placeholders, the charts as PNG and meta.json) and calls the site workflow, which publishes the web copy at
+# correo/<kind>/<date>/.
 #
 # "send" then sends the kept issue through Amazon SES (scripts/send_email.py, aws/chilometro-mail.yaml) once the site has
 # published its charts: "test" to the readers marked as testers, "all" to every confirmed reader, which
@@ -21,12 +23,12 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: "semana (the weekly) or cierre (the evening close)"
+        description: "semana (the weekly), cierre (the evening close) or a release email (ipc, imacec, empleo, pib, rpm)"
         type: choice
-        options: [semana, cierre]
+        options: [semana, cierre, ipc, imacec, empleo, pib, rpm]
         default: semana
       date:
-        description: "The weekly's Saturday or the close's business day (YYYY-MM-DD). Empty: the latest, Santiago time."
+        description: "The weekly's Saturday, the close's business day or the release's day (YYYY-MM-DD). Empty: the latest."
         required: false
         default: ""
       keep:

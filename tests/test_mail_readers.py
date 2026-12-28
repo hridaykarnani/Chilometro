@@ -78,7 +78,7 @@ def test_the_repositorys_lists_and_their_groups():
             assert bool(row[f"{field}_es"]) == bool(row[f"{field}_en"]), (row["key"], field)
             assert ";" not in row[f"{field}_es"] + row[f"{field}_en"]
     assert readers.names(lists, ["ipc", "semana", "imacec"], "es") == "Datos de la semana y Al publicarse (IPC e Imacec)"
-    assert readers.names(lists, ["ipc", "semana", "imacec"], "en") == "This week's data and On release (CPI and Imacec)"
+    assert readers.names(lists, ["ipc", "semana", "imacec"], "en") == "This week's data and On release (CPI and IMACEC)"
     assert readers.names(lists, ["cierre", "imacec", "ipc"], "es") == "Al publicarse (IPC e Imacec) y Cierre de mercados"
     assert readers.names(lists, ["rpm"], "es") == "Al publicarse (Reunión de Política Monetaria)"
     assert readers.joined(["A", "IPC"], "es") == "A e IPC" and readers.joined(["A", "hielo"], "es") == "A y hielo"
