@@ -6,10 +6,9 @@ The account (opened December 27, 2026) was made through AWS's newer sign-up: it 
 Projects, AWS Console, signs in with an AWS Builder ID and has no root user. Such an account runs in one region that
 AWS picks from the country of the contact address, us-east-2 for a US address, and its console has no region picker.
 People sign in with Builder IDs, and IAM users and roles there serve programmatic access only, which is all the template
-needs: GitHub's workflows assume the role `chilometro-github`. The account is on AWS's Free plan until June 27, 2027 or until its credits run out, whichever
-comes first. AWS then suspends it, which would stop the emails, so it has to move to the Paid plan before then
-(settings.aws.com, Billing, Upgrade: one way only, and unused credits keep paying for the first year). Nothing here
-needs "Activate advanced features", which is one way too.
+needs: GitHub's workflows assume the role `chilometro-github`. The account is on AWS's Paid plan: on
+December 27, 2026, `aws freetier get-account-plan-state` read PAID and ACTIVE, with US$160 of credits, which pay for
+usage until December 27, 2027. Nothing here needs "Activate advanced features", which is one way only.
 
 The template:
 
@@ -79,12 +78,16 @@ To update the stack after the template changes, run `git -C Chilometro pull` in 
    (hidden until `signup` is true, reachable with `?prueba=1`).
 3. While SES is in its sandbox, only verified addresses get email: the test address can sign up, confirm and receive
    `mail` runs with `send: test`.
-4. After AWS grants production access, `signup: true` opens the form to everyone and `sending: true` lets the `mail`
+4. Production access is requested in the SES console (Get set up, Request production access). The form has five
+   parts and no use-case field: mail type Marketing, website `https://chilometro.cl/correo/?lang=en` (the home page
+   does not mention the emails while sign-up is closed), no more contacts, English and the acknowledgement. The `mail-api` notice gives the request's
+   status.
+5. After AWS grants production access, `signup: true` opens the form to everyone and `sending: true` lets the `mail`
    workflow's `send: all` reach every reader.
 
 ## Cost
 
 SES at its à la carte price, $0.10 per 1,000 emails (new accounts start on the Essentials plan at $0.16: switch on the
 SES console's Pricing plan page). Lambda, DynamoDB and SNS at this volume cost cents a month at most. The account
-started with $100 in AWS credits, which SES can use until December 27, 2027, the account's first year. The domain is the one fixed cost: a `.cl` is
+had US$160 in AWS credits on December 27, 2026, which pay for usage until December 27, 2027, the account's first year. The domain is the one fixed cost: a `.cl` is
 US$11.50 a year at NIC Chile (VAT included, its rates since November 2023), and forwarding `datos@` costs nothing.
