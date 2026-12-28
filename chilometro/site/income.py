@@ -100,7 +100,8 @@ def income_section(d: Data, f: F) -> Section | None:
                   [(t("Ingreso nacional bruto disponible", "Gross national disposable income"),
                     four_quarter_index(d("gndi_real")), 1),
                    (t("PIB", "GDP"), four_quarter_index(d("gdp_q")), 2)],
-                  since="2010-01-01", unit="", decimals=1, xfmt="quarter", frequency="QUARTERLY")
+                  since="2010-01-01", unit="", decimals=1, xfmt="quarter", frequency="QUARTERLY",
+                  ytitle=f.t(f"Índice, {BASE_YEAR} = 100", f"Index, {BASE_YEAR} = 100"))
     change = chart(f, "chart-national-income",
                    t("Ingreso nacional y PIB reales, variación frente al mismo trimestre del año anterior, %",
                      "Real national income and GDP, change from the same quarter a year earlier, %"),

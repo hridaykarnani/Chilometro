@@ -283,6 +283,7 @@ def chart(
     signed: bool = False,
     download: bool = True,
     view_years: int | None = None,
+    ytitle: str = "",
 ) -> Chart:
     """A chart from (name, series, slot[, kind]) tuples; kind is line (default), dashed (a dotted line, for a trend),
     step, bars, dots (each with its value as a label), points (dots without labels), stack and total:
@@ -297,7 +298,8 @@ def chart(
     ``unit`` follows each value ("%", " pp" or nothing); ``signed`` puts a plus on positive values in the
     tooltip and labels (never on the axis). ``download`` offers the plotted data as a CSV file; turn it off for
     data that may be shown but not redistributed (licensed market data). ``view_years`` sets the shortest window the
-    chart opens on, in place of MIN_VIEW_YEARS.
+    chart opens on, in place of MIN_VIEW_YEARS. ``ytitle`` names what the y-axis measures ("Variación en 12 meses, %",
+    "Puntos porcentuales"), drawn in a line above the plot at the left, as newspapers label their axes.
     """
     kinds = {item[3] if len(item) > 3 else "line" for item in lines}
     fixed = bool(kinds & {"dots", "points", "segments"})  # a policy path, survey dots or yearly points: the window is the point
@@ -335,6 +337,8 @@ def chart(
     y = {"unit": unit, "decimals": decimals}
     if signed:
         y["signed"] = True
+    if ytitle:
+        y["title"] = ytitle
     parts = {"y": y, "xfmt": xfmt, "series": series_spec}
     data_first = min((w.index.min() for w in frames.values() if w is not None and not w.empty), default=None)
     if data_first is not None and not fixed:
@@ -365,10 +369,11 @@ def event_chart(
     signed: bool = False,
     refs: list[dict] | None = None,
     fmt=None,
+    ytitle: str = "",
 ) -> Chart:
     """Paths against quarters from an event (a recession comparison): ``paths`` are (name, series, slot) tuples, each
     series indexed by the quarter k (0 at the event). charts.js labels the axis with k and names it ``xname``. The data
-    table and CSV list every quarter with each path's value."""
+    table and CSV list every quarter with each path's value. ``ytitle`` names the y-axis, as in ``chart``."""
     series_spec, frames = [], {}
     for name, data, slot in paths:
         if slot not in SLOTS:
@@ -380,6 +385,8 @@ def event_chart(
     y = {"unit": unit, "decimals": decimals}
     if signed:
         y["signed"] = True
+    if ytitle:
+        y["title"] = ytitle
     parts = {"y": y, "xfmt": "event", "xname": xname, "series": series_spec}
     if refs:
         parts["refs"] = refs

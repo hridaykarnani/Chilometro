@@ -124,7 +124,8 @@ def spread_panel(d: Data, f: F) -> Panel | None:
                       frame["breadth"].rolling(3).mean().dropna(), 1),
                      (t("Sectores que crecieron, % de los veinte", "Sectors that grew, % of the twenty"),
                       share.rolling(3).mean().dropna(), 2)],
-                    since="2014-01-01", decimals=0, refs=[{"name": "", "value": 50}])
+                    since="2014-01-01", decimals=0, refs=[{"name": "", "value": 50}],
+                    ytitle=f.t("Porcentaje", "Percent"))
     spread_chart = chart(f, "chart-sector-dispersion", t("Dispersión del crecimiento del empleo entre sectores, puntos",
                                                           "Dispersion of employment growth across sectors, points"),
                          [(t("Dispersión", "Dispersion"), frame["dispersion"], 1)],

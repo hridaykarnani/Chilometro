@@ -48,7 +48,8 @@ def ine_production_panel(d: Data, f: F) -> Panel | None:
     return Panel(
         t("Producción y comercio del INE", "INE's production and commerce"), reading,
         [chart(f, "chart-ine-production", t("Variación en 12 meses, %", "12-month change, %"), lines, since="2019-01-01",
-               signed=True, refs=[{"name": "", "value": 0}])],
+               signed=True, refs=[{"name": "", "value": 0}],
+               ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))],
         t("Índices del INE, base 2018 = 100, series originales: producción minera y manufacturera, que con la de "
           "electricidad, gas y agua forman el Índice de Producción Industrial (IPI), y actividad del comercio a precios "
           "constantes (IAC). Se publican a fines del mes siguiente, unos días antes del Imacec del mismo mes.",

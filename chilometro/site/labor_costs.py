@@ -74,7 +74,8 @@ def ulc_panel(d: Data, f: F):
         [chart(f, "chart-ulc", t("Variación en 12 meses, %", "12-month change, %"),
                [(t("Costo laboral unitario de tendencia", "Trend unit labor costs"), frame["ulc"], 1),
                 (t("Salarios (IR e ICL)", "Wages (IR and ICL)"), frame["wages"], 2)],
-               since="2012-01-01", start="2011-01-01", refs=[{"name": t("Meta de inflación", "Inflation target"), "value": 3}])],
+               since="2012-01-01", start="2011-01-01", refs=[{"name": t("Meta de inflación", "Inflation target"), "value": 3}],
+               ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))],
         t("Es el crecimiento de los salarios menos el de la productividad de tendencia. Con una participación del trabajo "
           "estable, un costo laboral unitario que crece 3% al año es coherente con la meta de inflación. La línea de 3% sirve "
           "de referencia, no de pronóstico. La productividad usa el PIB trimestral y las horas efectivas de la Encuesta "

@@ -234,7 +234,8 @@ def rules_chart(f: F, r: Rules, measure: str, cid: str):
                   (t("Regla que pesa más la actividad", "Rule weighing activity more"), frame[f"balanced_{measure}"], 3),
                   (t("TPM neutral (Banco Central)", "Neutral TPM (Banco Central)"), frame["neutral"], 4, "dashed")],
                  since=frame.index[0].strftime("%Y-%m-%d"), start=frame.index[0].strftime("%Y-%m-%d"), decimals=2,
-                 refs=[{"name": "", "value": 0}])
+                 refs=[{"name": "", "value": 0}],
+                 ytitle=f.t("Tasa anual, %", "Annual rate, %"))
 
 
 def inputs_grid(f: F, r: Rules) -> Grid:

@@ -160,7 +160,8 @@ def trade_page(d: Data, f: F) -> Page:
               f"{f.pct(yoy1(x['total'], when), 1, signed=True)} from the same month a year earlier. Copper was "
               f"{f.pct(copper_share, 0)} of the total."),
             [chart(f, "chart-exports-sector", t(f"Exportaciones por sector, {months_label}", f"Exports by sector, {months_label}"),
-                   lines, since="2015-01-01", unit="", decimals=1),
+                   lines, since="2015-01-01", unit="", decimals=1,
+                   ytitle=f.t("US$ miles de millones", "US$ billions")),
              chart(f, "chart-exports-growth", t("Variación de los últimos 3 meses frente a un año antes y aporte de cada "
                                                  "sector, puntos porcentuales",
                                                  "Last 3 months against a year earlier and each sector's contribution, "
@@ -284,7 +285,8 @@ def trade_page(d: Data, f: F) -> Page:
                 f,
                 chart(f, "chart-copper-volume", t("Suma de 12 meses, miles de toneladas", "12-month sum, thousand tonnes"),
                       [(t("Producción", "Output"), p12, 1), (t("Exportaciones", "Exports"), e12, 2)], since="2015-01-01",
-                      unit="", decimals=0),
+                      unit="", decimals=0,
+                      ytitle=f.t("Miles de toneladas", "Thousand tonnes")),
                 chart(f, "chart-copper-volume-change", t("Suma de 12 meses frente a la de un año antes, %",
                                                          "12-month sum against a year earlier, %"),
                       [(t("Producción", "Output"), year_change(p12, "MONTHLY"), 1),
@@ -521,7 +523,8 @@ def lithium_panel(d: Data, f: F) -> Panel | None:
         [level_change(
             f,
             chart(f, "chart-lithium-exports", t("Suma de 12 meses, US$ millones", "12-month sum, US$ million"),
-                  lines, since="2018-01-01", unit="", decimals=0),
+                  lines, since="2018-01-01", unit="", decimals=0,
+                  ytitle=f.t("US$ millones", "US$ million")),
             chart(f, "chart-lithium-exports-change", t("Suma de 12 meses frente a la de un año antes, %",
                                                        "12-month sum against a year earlier, %"),
                   changes, since="2018-01-01", decimals=0, signed=True))],

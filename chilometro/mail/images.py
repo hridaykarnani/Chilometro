@@ -67,6 +67,9 @@ def draw(site_dir: str | Path, charts: list[tuple[str, str, str]], out_dir: str 
             target = f"{lang}-{cid}"
             if not page.locator(f"#{target}").count():
                 continue  # the chart is not on the page (its data are missing): no image
+            # The address's hash shows the chart's view, as a reader's link to it does (charts.js, goToHash): a chart
+            # that is not a switch's first view is drawn only once shown.
+            page.evaluate("id => { location.hash = id; }", target)
             page.wait_for_selector(f"#{target} svg", state="attached", timeout=timeout_ms)
             page.evaluate("id => document.getElementById(id).scrollIntoView()", target)
             address = (SITE + (f"{slug}/" if slug else "")).split("://", 1)[1]

@@ -73,7 +73,8 @@ def momentum_panel(d: Data, f: F):
         t("Ritmo de los últimos tres meses", "The last three months' pace"), reading,
         [chart(f, "chart-inflation-pace", t("Variación de 3 meses, desestacionalizada, anualizada, %",
                                             "3-month change, seasonally adjusted, annualized, %"),
-               lines, since="2018-01-01", start="2006-01-01", refs=[{"name": t("Meta", "Target"), "value": 3}])],
+               lines, since="2018-01-01", start="2006-01-01", refs=[{"name": t("Meta", "Target"), "value": 3}],
+               ytitle=f.t("Variación anualizada, %", "Annualized change, %"))],
         t("Empalme de la canasta 2023 del Banco Central. Ni el INE ni el Banco Central publican un IPC desestacionalizado "
           "en la BDE, así que el ajuste estacional es propio: STL robusto sobre el logaritmo del índice. Los últimos meses "
           "se revisan con cada dato nuevo. Métodos explica el cálculo.",

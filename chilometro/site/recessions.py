@@ -231,7 +231,10 @@ def recession_section(d: Data, f: F) -> Section | None:
             f, f"chart-recession-{key.replace('_', '-')}", t(*TITLES[key]), lines,
             xname=t("trimestres desde el máximo del PIB", "quarters from the GDP peak"), unit=unit, decimals=1,
             signed=how != "index",
-            refs=[{"name": "", "value": 100 if how == "index" else 0}]))
+            refs=[{"name": "", "value": 100 if how == "index" else 0}],
+            ytitle=(t("Índice, máximo del PIB = 100", "Index, GDP peak = 100") if how == "index"
+                    else t("Puntos porcentuales desde el máximo", "Percentage points from the peak") if how == "points"
+                    else t("Variación en 12 meses, %", "12-month change, %"))))
         labels.append(t(es, en))
     if not views:
         return None

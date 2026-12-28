@@ -77,7 +77,8 @@ def flows_panel(d: Data, f: F) -> Panel | None:
         t("Inversión extranjera y de cartera", "Foreign and portfolio investment"),
         t(reading_es, reading_en),
         [chart(f, "chart-capital-flows", t("Suma de 12 meses, US$ miles de millones", "12-month sum, US$ billions"),
-               lines, since="2012-01-01", refs=[{"name": "", "value": 0}], unit="", decimals=1, rows=12)],
+               lines, since="2012-01-01", refs=[{"name": "", "value": 0}], unit="", decimals=1, rows=12,
+               ytitle=f.t("US$ miles de millones", "US$ billions"))],
         t("Cuenta financiera de la balanza de pagos del Banco Central, mensual. Para los pasivos, un valor positivo es "
           "dinero que entra a Chile. Para los activos de los fondos de pensiones, dinero que sale. La inversión directa "
           "incluye las utilidades que las empresas extranjeras reinvierten en el país, que suben y bajan con sus ganancias "
@@ -128,7 +129,8 @@ def position_panel(d: Data, f: F) -> Panel | None:
                [(t("Posición neta", "Net position"), ratio, 1)]
                + ([(t("Deuda externa bruta", "Gross external debt"), debt, 4)] if debt is not None else []),
                since="2008-01-01", xfmt="quarter", frequency="QUARTERLY", refs=[{"name": "", "value": 0}],
-               fmt=lambda v: f.pct(v, 1, signed=True), rows=12)]
+               fmt=lambda v: f.pct(v, 1, signed=True), rows=12,
+               ytitle=f.t("% del PIB", "% of GDP"))]
         + ([chart(f, "chart-iip-holders", t("Activos en el exterior, US$ miles de millones", "Assets abroad, US$ billions"),
                   [(t("Fondos de pensiones", "Pension funds"), pensions / 1000, 2),
                    (t("Reservas del Banco Central", "Banco Central reserves"), reserves / 1000, 3)],

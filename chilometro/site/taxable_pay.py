@@ -61,7 +61,8 @@ def taxable_pay_panel(d: Data, f: F) -> Panel | None:
         f"{pesos(float(median[when]))} a month, {f.pct(abs(med_change))} {'more' if med_change >= 0 else 'less'} than a year "
         f"earlier. The average, {pesos(float(average[when]))} ({f.pct(avg_change, signed=True)}).") + ir_text
     charts = [chart(f, "chart-taxable-pay", t("Remuneración mensual, variación en 12 meses, %", "Monthly pay, 12-month change, %"),
-                    lines, since="2016-01-01", start="2016-01-01", signed=True)]
+                    lines, since="2016-01-01", start="2016-01-01", signed=True,
+                    ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))]
     return Panel(
         t("Remuneración imponible", "Taxable pay"), reading, charts,
         t("Superintendencia de Pensiones: remuneración imponible de los asalariados privados con contrato que cotizan en el "

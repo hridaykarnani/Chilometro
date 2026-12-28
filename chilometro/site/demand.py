@@ -108,7 +108,8 @@ def gdp_contributions_panel(d: Data, f: F) -> Panel | None:
                                                "GDP's change against a year earlier and each expenditure component's "
                                                "contribution, percentage points"),
                lines, since="2022-01-01", start="2014-01-01", unit=" pp", decimals=1, signed=True, xfmt="quarter",
-               frequency="QUARTERLY", rows=12, fmt=lambda v: f.pp(v), refs=[{"name": "", "value": 0}])],
+               frequency="QUARTERLY", rows=12, fmt=lambda v: f.pp(v), refs=[{"name": "", "value": 0}],
+               ytitle=f.t("Puntos porcentuales", "Percentage points"))],
         t("Contribuciones publicadas por el Banco Central (series originales, referencia 2018, desde 2014). Las barras "
           "apiladas suman la variación del PIB (la línea). Exportaciones netas: el aporte de las exportaciones menos el de "
           "las importaciones, que el Banco Central publica con el signo de su crecimiento.",
@@ -242,7 +243,8 @@ def growth_expectations_panel(d: Data, f: F) -> Panel | None:
         t("Crecimiento esperado", "Expected growth"), t(reading_es, reading_en),
         [chart(f, "chart-gdp-expectations", t("Crecimiento esperado del PIB en cada año, mediana de la EEE, %",
                                               "Expected GDP growth in each year, EEE median, %"),
-               lines, since=f"{current - 2}-01-01", rows=12, fmt=lambda x: f.pct(x, 1))],
+               lines, since=f"{current - 2}-01-01", rows=12, fmt=lambda x: f.pct(x, 1),
+               ytitle=f.t("Crecimiento esperado, %", "Expected growth, %"))],
         t("Cada línea es un año. El eje muestra el mes de la encuesta. La EEE consulta a académicos, consultores y "
           "ejecutivos o asesores de instituciones financieras, y se publica alrededor del día 10 de cada mes.",
           "Each line is a year. The axis shows the survey month. The EEE asks academics, consultants and executives or "

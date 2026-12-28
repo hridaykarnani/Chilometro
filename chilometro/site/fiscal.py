@@ -425,7 +425,8 @@ def lending_survey_panel(d: Data, f: F) -> Panel | None:
                                                "Approval standards, net % of banks (positive: easier)"),
                [(t(es.capitalize(), en.capitalize()), standards[g], i + 1) for i, (g, es, en) in enumerate(SURVEY_GROUPS)],
                since="2015-01-01", xfmt="quarter", frequency="QUARTERLY", unit="", decimals=0, rows=12, signed=True,
-               refs=[{"name": "", "value": 0}])],
+               refs=[{"name": "", "value": 0}],
+               ytitle=f.t("% neto de bancos", "Net % of banks"))],
         t("Encuesta de Crédito Bancario del Banco Central, trimestral: el porcentaje de bancos que reporta estándares más "
           "flexibles menos el que los reporta más restrictivos frente al trimestre anterior (en la demanda, más fuerte menos "
           "más débil).",
@@ -469,7 +470,8 @@ def bank_delinquency_panel(d: Data, f: F) -> Panel | None:
                                               "Loans 90 days or more overdue, % of each portfolio"),
                [(t("Total", "Total"), frame["total"], 1), (t("Consumo", "Consumer"), frame["consumer"], 2),
                 (t("Vivienda", "Housing"), frame["housing"], 3), (t("Comerciales", "Commercial"), frame["commercial"], 4)],
-               since=f"{frame.index[0].year}-01-01", decimals=2)],
+               since=f"{frame.index[0].year}-01-01", decimals=2,
+               ytitle=f.t("% de las colocaciones", "% of loans"))],
         t("Comisión para el Mercado Financiero, indicador de morosidad de 90 días o más del sistema bancario (balances "
           "individuales, operaciones en Chile): el monto total de los créditos con alguna cuota impaga por 90 días o más, "
           "como porcentaje de cada cartera. El informe mensual de desempeño de la CMF destaca una cifra algo menor, "

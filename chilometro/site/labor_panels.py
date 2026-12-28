@@ -86,7 +86,8 @@ def underutilization_section(d: Data, f: F) -> Section | None:
           f"With both, total underutilization was {f.pct(row['su4'])} (SU4), {su4_change} over the year."),
         [chart(f, "chart-underutilization", t("% de la fuerza de trabajo (SU3 y SU4: de la fuerza de trabajo ampliada), sin desestacionalizar",
                                               "% of the labor force (SU3 and SU4: of the extended labor force), unadjusted"),
-               [(t(es, en), table[key], i + 1) for i, (key, es, en) in enumerate(UNDERUTILIZATION_LINES)], since="2018-01-01")],
+               [(t(es, en), table[key], i + 1) for i, (key, es, en) in enumerate(UNDERUTILIZATION_LINES)], since="2018-01-01",
+               ytitle=f.t("% de la fuerza de trabajo", "% of the labor force"))],
         t("Indicadores complementarios del INE (resolución de la OIT de 2013). Todos suman a los iniciadores disponibles, que "
           "empezarán a trabajar pronto. SU2 agrega a los ocupados a tiempo parcial involuntario. SU3, a la fuerza de trabajo "
           "potencial y se mide sobre la fuerza de trabajo ampliada (fuerza de trabajo, iniciadores y fuerza potencial). SU4 "
@@ -326,7 +327,8 @@ def unemployment_rise_panel(d: Data, f: F) -> Panel | None:
                                                "Seasonally adjusted unemployment minus its 12-month low, points"),
                [(t("Alza desde el mínimo", "Rise from the low"), rise, 1)], since="2011-01-01", unit=" pp", rows=24,
                refs=[{"name": t("Umbral de Sahm", "Sahm threshold"), "value": SAHM_THRESHOLD}],
-               fmt=lambda x: f.pp(x))],
+               fmt=lambda x: f.pp(x),
+               ytitle=f.t("Puntos porcentuales", "Percentage points"))],
         t("Cálculo de Chilómetro con la tasa desestacionalizada que publica el INE, a un decimal (trimestres móviles). La "
           "regla de Sahm promedia tres tasas mensuales. La ENE ya promedia tres meses, así que se usa la tasa publicada. "
           "El umbral se calibró con datos de Estados Unidos.",
@@ -410,7 +412,8 @@ def groups_section(d: Data, f: F) -> Section | None:
             [chart(f, "chart-employment-category", t("Cambio en 12 meses de los ocupados y de cada categoría, miles de personas",
                                                      "12-month change in employment and in each category, thousands of people"),
                    lines, since="2022-01-01", unit="", decimals=0, signed=True,
-                   fmt=lambda x: thousands(f, x), refs=[{"name": "", "value": 0}])],
+                   fmt=lambda x: thousands(f, x), refs=[{"name": "", "value": 0}],
+                   ytitle=f.t("Miles de personas", "Thousands of people"))],
             t("Encuesta Nacional de Empleo del INE (categoría en la ocupación), trimestres móviles sin desestacionalizar. "
               "Las barras apiladas suman el cambio de los ocupados (la línea), salvo por el redondeo de cada categoría "
               "en la BDE, de menos de mil personas.",
@@ -490,7 +493,8 @@ def age_chart(f: F, rates: pd.DataFrame, cid: str):
     if "25-54" in rates:
         lines.append((t("25 a 54 años", "25 to 54"), rates["25-54"], 2))
     return chart(f, cid, t("Tasa de desocupación por edad, %, sin desestacionalizar", "Unemployment rate by age, %, unadjusted"),
-                 lines, since="2018-01-01")
+                 lines, since="2018-01-01",
+                 ytitle=f.t("% de la fuerza de trabajo", "% of the labor force"))
 
 
 PRIME_AGES = ["25-34", "35-44", "45-54"]
@@ -615,7 +619,8 @@ def flows_section(d: Data, f: F) -> Section | None:
                loss, since="2019-01-01", rows=12),
          chart(f, "chart-flows-finding", t("Desocupados e inactivos que tres meses después tenían empleo, %",
                                            "Unemployed and inactive people who had a job three months later, %"),
-               finding, since="2019-01-01", rows=12)]
+               finding, since="2019-01-01", rows=12,
+               ytitle=f.t("% que tenía empleo", "% with a job"))]
         + ([chart(f, "chart-flows-sex", t("Desocupados que tres meses después tenían empleo, por sexo, %",
                                           "Unemployed people who had a job three months later, by sex, %"),
                   [(t("Mujeres", "Women"), calendar["u_to_e_women"].dropna(), 2),

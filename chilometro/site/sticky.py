@@ -90,7 +90,8 @@ def sticky_panel(d: Data, f: F) -> Panel | None:
           + rest_en),
         [chart(f, "chart-sticky-flexible", t("Variación en 12 meses, %", "12-month change, %"),
                [(t("Rígidos", "Sticky"), changes["sticky"], 1), (t("Flexibles", "Flexible"), changes["flexible"], 2)],
-               since="2025-01-01", rows=24, refs=[{"name": t("Meta", "Target"), "value": 3}])],
+               since="2025-01-01", rows=24, refs=[{"name": t("Meta", "Target"), "value": 3}],
+               ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))],
         t("Cálculo de Chilómetro, como el IPC de precios rígidos de la Fed de Atlanta: cada producto se clasifica por la "
           "frecuencia con que cambió su precio en los microdatos del INE (cotizaciones comparables desde 2024. Duración "
           "implícita −1/ln(1 − frecuencia)), y cada grupo se agrega con las ponderaciones de la canasta 2023. Los productos "

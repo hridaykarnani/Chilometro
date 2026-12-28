@@ -90,7 +90,8 @@ def households_section(d: Data, f: F) -> Section | None:
           f"In {f.period(d_when, 'QUARTERLY')}, household debt was {f.pct(d_value, 1)} of annual disposable income"
           f"{before_en}" + (f" ({split_en})." if split_en else ".")),
         [chart(f, "chart-household-debt", t("Deuda de los hogares, % del ingreso disponible", "Household debt, % of disposable income"),
-               lines, since="2010-01-01", xfmt="quarter", frequency="QUARTERLY", rows=8)],
+               lines, since="2010-01-01", xfmt="quarter", frequency="QUARTERLY", rows=8,
+               ytitle=f.t("% del ingreso disponible", "% of disposable income"))],
         t("Banco Central de Chile, cuentas nacionales por sector institucional: deuda al cierre del trimestre sobre el "
           "ingreso disponible de los últimos cuatro trimestres. Se publica unos tres meses después de cada trimestre.",
           "Banco Central de Chile, national accounts by institutional sector: debt at the end of the quarter over disposable "

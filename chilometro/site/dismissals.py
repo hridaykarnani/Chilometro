@@ -66,7 +66,8 @@ def dismissals_panel(d: Data, f: F) -> Panel | None:
                                              "Workers in dismissal notices, 12-month change, %"),
                     [(t("Necesidades de la empresa", "Firm's needs"), frame["art161_yoy"], 1),
                      (t("Todas las causales", "Every cause"), frame["total_yoy"], 2)],
-                    since=f"{frame.index[0].year}-01-01", signed=True, decimals=1)
+                    since=f"{frame.index[0].year}-01-01", signed=True, decimals=1,
+                    ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))
     return Panel(
         t("Cartas de despido", "Dismissal notices"), reading, [level_change(f, levels, changes, default="change")],
         t("Dirección del Trabajo, informe mensual de cartas de aviso de término de contrato. Necesidades de la empresa: "

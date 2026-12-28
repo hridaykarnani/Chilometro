@@ -215,7 +215,8 @@ def peso_panel(d: Data, f: F) -> Panel | None:
         [chart(f, "chart-peso-drivers", t("Variación del peso en dólares en 52 semanas y sus partes, %",
                                           "Change in the peso's value in dollars over 52 weeks and its parts, %"),
                lines, since=f"{s.end.year - 3}-01-01", start="2010-01-01", xfmt="day", frequency="MONTHLY",
-               refs=[{"name": "", "value": 0}], signed=True, rows=13)],
+               refs=[{"name": "", "value": 0}], signed=True, rows=13,
+               ytitle=f.t("Puntos porcentuales", "Percentage points"))],
         t("Estimación del sitio: las variaciones semanales del valor del peso en dólares (dólar observado) se explican "
           "con las del índice amplio del dólar de la Reserva Federal y del precio del cobre (el contado de la Bolsa de "
           "Metales de Londres, de Cochilco, desde 2024), en los tres años previos a cada fecha. Cada barra reparte la "

@@ -105,6 +105,7 @@ def underlying_panel(d: Data, f: F):
         [chart(f, "chart-underlying-median", t("Variación anual o anualizada, %", "Annual or annualized change, %"),
                [(t("Mediana de las nueve lecturas", "Median of the nine readings"), median, 1),
                 (t("IPC, 12 meses", "CPI, 12 months"), cpi[cpi.index >= median.index[0]], 2)],
-               since="2016-01-01", start="2011-01-01", refs=[{"name": t("Meta", "Target"), "value": 3}])],
+               since="2016-01-01", start="2011-01-01", refs=[{"name": t("Meta", "Target"), "value": 3}],
+               ytitle=f.t("Variación anual o anualizada, %", "Annual or annualized change, %"))],
         note,
     )

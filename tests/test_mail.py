@@ -1,6 +1,7 @@
 """Offline tests for the weekly email (chilometro.mail). Every series and calendar row in the synthetic setups is made
 up for the tests. The last tests build the weekly from the committed data, when the repository has them."""
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -230,3 +231,51 @@ def test_the_weekly_builds_from_the_committed_data():
     es, en = build_weekly(d, "es", issue), build_weekly(d, "en", issue)
     assert len(es.releases) == len(en.releases) and len(es.coming) == len(en.coming)
     assert [len(g.rows) for g in es.chile + es.world] == [len(g.rows) for g in en.chile + en.world]
+
+
+def test_the_charts_take_turns_and_two_never_share_a_topic(tmp_path):
+    from chilometro.mail.weekly import FEATURED, RELEASE_FIGURES, WAIT_ISSUES, Figure, _turn, chart_history
+
+    options = (Figure("p", "chart-a", "x"), Figure("p", "chart-b", "x"), Figure("p", "chart-c", "y"))
+    issue = pd.Timestamp("2027-03-06")
+    # Never drawn first, in the list's order, then the one drawn longest ago.
+    assert _turn(options, {}, issue, set(), set()).chart == "chart-a"
+    history = {"chart-a": "2026-01-03", "chart-b": "2025-06-07"}
+    assert _turn(options, history, issue, set(), set()).chart == "chart-c"
+    assert _turn(options[:2], history, issue, set(), set()).chart == "chart-b"
+    # A chart drawn within WAIT_ISSUES issues waits while another can go, and a topic already drawn is skipped.
+    recent = (issue - pd.Timedelta(weeks=WAIT_ISSUES - 1)).strftime("%Y-%m-%d")
+    assert _turn(options[:2], {"chart-a": recent, "chart-b": recent[:-2] + "01"}, issue, set(), set()) is not None
+    assert _turn(options, {}, issue, {"chart-a"}, {"y"}).chart == "chart-b"
+    assert _turn(options, {}, issue, set(), {"x", "y"}) is None
+    # The lists hold no plain composite indicator and no chart twice.
+    every = [fg.chart for _, figs in RELEASE_FIGURES.values() for fg in figs] + [fg.chart for fg in FEATURED]
+    assert not [c for c in every if "composite" in c]
+    assert len({fg.chart for fg in FEATURED}) == len(FEATURED)
+    # The history is read from the issues kept before this one (emails/semana/<date>/meta.json).
+    for day, charts in (("2026-12-19", ["chart-ppi"]), ("2026-12-26", ["chart-cpi-contributions"]),
+                        ("2027-01-02", ["chart-ppi", "chart-peso-drivers"])):
+        folder = tmp_path / "semana" / day
+        folder.mkdir(parents=True)
+        (folder / "meta.json").write_text(json.dumps({"charts": {"es": charts, "en": charts}}))
+    assert chart_history("2027-01-02", tmp_path) == {"chart-ppi": "2026-12-19", "chart-cpi-contributions": "2026-12-26"}
+
+
+def test_a_chart_takes_its_panels_title_and_reading_from_the_built_site(tmp_path):
+    from chilometro.mail.weekly import panel_text
+
+    page = tmp_path / "internacional"
+    page.mkdir()
+    sentences = " ".join(f"Frase número {i} con algo de texto para llenar la lectura del panel." for i in range(1, 9))
+    page.joinpath("index.html").write_text(  # synthetic page, built here for the test
+        '<article class="q-card" id="monedas-2"><h3>Qué movió el peso</h3><p class="reading">' + sentences +
+        '</p><figure class="chart"><div class="chart-body" id="es-chart-peso-drivers"></div></figure></article>'
+        '<article class="q-card" id="en-monedas-2"><h3>What moved the peso</h3><p class="reading">One &amp; two.</p>'
+        '<figure class="chart"><div class="chart-body" id="en-chart-peso-drivers"></div></figure></article>',
+        encoding="utf-8")
+    title, reading = panel_text(tmp_path, F(ES), "internacional", "chart-peso-drivers")
+    assert title == "Qué movió el peso" and reading.startswith("Frase número 1 ") and reading.endswith(".")
+    assert len(reading) <= 360 and "Frase número 8" not in reading
+    assert panel_text(tmp_path, F(EN), "internacional", "chart-peso-drivers") == ("What moved the peso", "One & two.")
+    assert panel_text(tmp_path, F(ES), "internacional", "chart-missing") == ("", "")
+    assert panel_text(None, F(ES), "internacional", "chart-peso-drivers") == ("", "")

@@ -22,6 +22,7 @@
   function signedInt(k) { return k > 0 ? "+" + k : k < 0 ? "\u2212" + (-k) : "0"; }
   var HEIGHT = 220;
   var M = { top: 14, right: 70, bottom: 24, left: 46 };
+  var TITLE_H = 18;  // the line a y-axis title takes above the plot
 
   function parse(d) {
     var p = d.split("-");
@@ -352,9 +353,12 @@
     if (!series.length) return;
     var lang = spec.lang || "en";
     var y = spec.y || { unit: "", decimals: 1 };
+    // A title over the y-axis (spec.y.title, "Variación en 12 meses, %") takes a line above the plot, at the left.
+    var m = y.title ? { top: M.top + TITLE_H, right: M.right, bottom: M.bottom, left: M.left } : M;
+    var H = HEIGHT + (y.title ? TITLE_H : 0);
     var refs = spec.refs || [];
     var width = Math.max(body.clientWidth, 260);
-    var plotW = width - M.left - M.right, plotH = HEIGHT - M.top - M.bottom;
+    var plotW = width - m.left - m.right, plotH = H - m.top - m.bottom;
     var hasBars = series.some(function (s) { return s.kind === "bars" || s.kind === "stack"; });
     // Stacked bars (contributions): each period's positive parts pile up from zero and its negative parts down.
     var stacked = series.filter(function (s) { return s.kind === "stack"; });
@@ -412,27 +416,31 @@
       if (reach < y0) y0 = reach;
     }
     ticksY = ticksY.filter(function (v) { return v >= y0 - 1e-9 && v <= y1 + 1e-9; });
-    function X(t) { return M.left + (t - x0) / (x1 - x0 || 1) * plotW; }
-    function Y(v) { return M.top + (y1 - v) / (y1 - y0 || 1) * plotH; }
+    function X(t) { return m.left + (t - x0) / (x1 - x0 || 1) * plotW; }
+    function Y(v) { return m.top + (y1 - v) / (y1 - y0 || 1) * plotH; }
 
-    var svg = el("svg", { viewBox: "0 0 " + width + " " + HEIGHT, height: HEIGHT, "aria-hidden": "true" }, body);
+    var svg = el("svg", { viewBox: "0 0 " + width + " " + H, height: H, "aria-hidden": "true" }, body);
+    if (y.title) {
+      var yt = el("text", { x: 0, y: 12, "text-anchor": "start", "class": "axis-title" }, svg);
+      yt.textContent = y.title;
+    }
 
     // Grid and y labels.
     var axisY = { unit: y.unit, decimals: niceDecimals(ticksY) };
     ticksY.forEach(function (v) {
-      el("line", { x1: M.left, x2: M.left + plotW, y1: Y(v), y2: Y(v), "class": v === 0 ? "base-line" : "grid-line" }, svg);
-      var label = el("text", { x: M.left - 8, y: Y(v) + 4, "text-anchor": "end" }, svg);
+      el("line", { x1: m.left, x2: m.left + plotW, y1: Y(v), y2: Y(v), "class": v === 0 ? "base-line" : "grid-line" }, svg);
+      var label = el("text", { x: m.left - 8, y: Y(v) + 4, "text-anchor": "end" }, svg);
       label.textContent = fmtVal(v, axisY, lang, true).replace(/\s+pp$/, "");
     });
     if (y0 > 0 || y1 < 0) {
-      el("line", { x1: M.left, x2: M.left + plotW, y1: M.top + plotH, y2: M.top + plotH, "class": "base-line" }, svg);
+      el("line", { x1: m.left, x2: m.left + plotW, y1: m.top + plotH, y2: m.top + plotH, "class": "base-line" }, svg);
     }
 
     // Labels on the x-axis: years, or months when the window is short (as after zooming in with the range bar).
     var maxLabels = Math.max(2, Math.floor(plotW / 56));
     function tick(t, text) {
-      el("line", { x1: X(t), x2: X(t), y1: M.top + plotH, y2: M.top + plotH + 4, "class": "base-line" }, svg);
-      var xl = el("text", { x: X(t), y: HEIGHT - 6, "text-anchor": "middle" }, svg);
+      el("line", { x1: X(t), x2: X(t), y1: m.top + plotH, y2: m.top + plotH + 4, "class": "base-line" }, svg);
+      var xl = el("text", { x: X(t), y: H - 6, "text-anchor": "middle" }, svg);
       xl.textContent = text;
     }
     var months = (x1 - x0) / (30.44 * DAY);
@@ -441,9 +449,9 @@
       var k0 = Math.ceil(eventK(x0) - 1e-9), k1 = Math.floor(eventK(x1) + 1e-9);
       var everyK = [1, 2, 4, 8].filter(function (n) { return (k1 - k0) / n <= maxLabels; })[0] || 8;
       for (var k = k0; k <= k1; k++) if (k % everyK === 0) tick(EVENT_ZERO + k * EVENT_STEP, signedInt(k));
-      el("line", { x1: X(EVENT_ZERO), x2: X(EVENT_ZERO), y1: M.top, y2: M.top + plotH, "class": "ref-line" }, svg);
+      el("line", { x1: X(EVENT_ZERO), x2: X(EVENT_ZERO), y1: m.top, y2: m.top + plotH, "class": "ref-line" }, svg);
       if (spec.xname) {
-        var xn = el("text", { x: M.left + 6, y: M.top + 12, "text-anchor": "start", "class": "axis-name" }, svg);
+        var xn = el("text", { x: m.left + 6, y: m.top + 12, "text-anchor": "start", "class": "axis-name" }, svg);
         xn.textContent = spec.xname;
       }
     } else if (months <= 30 && !hasBars) {
@@ -470,7 +478,7 @@
     // Reference lines: under the data, named with their number (the names are drawn after the series, so the
     // data never covers them). Over a stack, a named line (a target) goes on top of the bars, which would hide it.
     function refLine(r) {
-      el("line", { x1: M.left, x2: M.left + plotW, y1: Y(r.value), y2: Y(r.value), "class": "ref-line" }, svg);
+      el("line", { x1: m.left, x2: m.left + plotW, y1: Y(r.value), y2: Y(r.value), "class": "ref-line" }, svg);
     }
     refs.forEach(function (r) { if (!(stacked.length && r.name)) refLine(r); });
 
@@ -565,7 +573,7 @@
           for (var k = 0; k < spots.length; k++) {
             // A label under a dot at the bottom of the plot would sit on the dates, and one over a dot at the top would
             // be cut off: those spots are taken too.
-            var inside = spots[k] <= M.top + plotH + 3 && spots[k] >= 12;
+            var inside = spots[k] <= m.top + plotH + 3 && spots[k] >= m.top - 2;
             var free = inside && dotLabels.every(function (b) { return Math.abs(b.x - x) > 34 || Math.abs(b.y - spots[k]) > 13; });
             if (free) {
               var text = fmtVal(p.v, y, lang);
@@ -586,7 +594,7 @@
 
     refs.forEach(function (r) {
       if (!r.name) return;  // an unnamed line (such as zero) needs no label: the axis gives its value
-      var rl = el("text", { x: M.left + 6, y: Y(r.value) - 6, "class": "ref-label" }, svg);
+      var rl = el("text", { x: m.left + 6, y: Y(r.value) - 6, "class": "ref-label" }, svg);
       // A line can carry its own label, when the chart's unit does not fit it (a 3% target on a chart in points).
       rl.textContent = r.label || (r.name + " " + fmtVal(r.value, { unit: y.unit, decimals: r.value % 1 ? 1 : 0 }, lang, true));
     });
@@ -595,7 +603,7 @@
     ends.sort(function (a, b) { return a.slot - b.slot; });
     var placed = [];
     ends.forEach(function (e) {
-      if (!e.force && e.x < M.left + plotW - 2) return; // ends before the right edge: the tooltip carries it
+      if (!e.force && e.x < m.left + plotW - 2) return; // ends before the right edge: the tooltip carries it
       for (var i = 0; i < placed.length; i++) if (Math.abs(placed[i] - e.y) < 13) return;
       var lx = e.x + (e.bar ? 4 : 8);
       // The last bar's value yields to a dot's value it would cover, and is not repeated when the dot on the same bar
@@ -641,8 +649,8 @@
     });
     stops = stops.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
     var tol = spec.xfmt === "month" ? 20 * DAY : spec.xfmt === "quarter" || spec.xfmt === "event" ? 40 * DAY : spec.xfmt === "year" ? 200 * DAY : 45 * DAY;
-    var cross = el("line", { y1: M.top, y2: M.top + plotH, "class": "crosshair", visibility: "hidden" }, svg);
-    var hit = el("rect", { x: M.left, y: M.top, width: plotW, height: plotH, fill: "transparent" }, svg);
+    var cross = el("line", { y1: m.top, y2: m.top + plotH, "class": "crosshair", visibility: "hidden" }, svg);
+    var hit = el("rect", { x: m.left, y: m.top, width: plotW, height: plotH, fill: "transparent" }, svg);
     var tip = document.createElement("div");
     tip.className = "tooltip";
     tip.hidden = true;
@@ -687,7 +695,7 @@
       var tipW = tip.offsetWidth || 180;
       if (left + tipW > width) left = Math.max(0, (px === undefined ? cx : px) - tipW - 14);
       tip.style.left = left + "px";
-      tip.style.top = M.top + "px";
+      tip.style.top = m.top + "px";
     }
     function hide() {
       cross.setAttribute("visibility", "hidden");
@@ -701,7 +709,7 @@
     hit.addEventListener("pointermove", function (ev) {
       var box = svg.getBoundingClientRect();
       var px = (ev.clientX - box.left) * (width / box.width);
-      show(nearest(x0 + (px - M.left) / plotW * (x1 - x0)), px);
+      show(nearest(x0 + (px - m.left) / plotW * (x1 - x0)), px);
     });
     hit.addEventListener("pointerleave", hide);
     body.onfocus = function () { show(current >= 0 ? current : stops.length - 1); };

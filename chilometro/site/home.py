@@ -347,7 +347,8 @@ def price_setting_chart(d: Data, f: F, cid: str = "chart-price-setting") -> Char
                              "(microdatos INE)",
                              "Prices that changed, rose and fell each month, % of comparable quotes (INE microdata)"),
                  [(changed, frame["share_changed"], 3), (up, frame["share_up"], 1), (down, frame["share_down"], 2)],
-                 since="2024-01-01", rows=36)
+                 since="2024-01-01", rows=36,
+                 ytitle=f.t("% de las cotizaciones", "% of quotes"))
 
 
 PRICE_SETTING_NOTE = (
@@ -412,7 +413,8 @@ def policy_chart(d: Data, f: F, cid: str = "chart-policy", since: str = "2024-01
                  [f.t("Mediana EEE, 23 meses", "Economists' median, 23 months"), f.pct(e23, 2)]]
     rows += swap_rows
     c = Chart(f"{f.lang.code}-{cid}", f.t("TPM y trayectoria esperada, %", "Policy rate and the priced path, %"),
-              spec(f, y={"unit": "%", "decimals": 2}, xfmt="day", series=series),
+              spec(f, y={"unit": "%", "decimals": 2, "title": f.t("Tasa anual, %", "Annual rate, %")}, xfmt="day",
+                   series=series),
               [f.t("Medida", "Measure"), f.t("Tasa", "Rate")], rows)
     return c, {"t12": t12, "v12": v12, "v24": v24, "avg_next_year": avg_next_year, "swap_day": swap_day}
 

@@ -47,12 +47,15 @@ def main(argv: list[str] | None = None) -> int:
     today = santiago(now).date()
     issue = date.fromisoformat(args.date) if args.date else latest_issue(today).date()
     d = Data(args.series_dir, args.calendar, today=today)
-    letters = {lang: build_weekly(d, lang, issue) for lang in ("es", "en")}
+    site = Path(args.site)
+    # The built site gives each chart its panel's title and reading, and the issues kept so far say when each chart
+    # last went out, so the charts take turns (chilometro.mail.weekly.picks).
+    built = site if (site / "index.html").exists() else None
+    letters = {lang: build_weekly(d, lang, issue, site=built, emails_dir=Path(args.out)) for lang in ("es", "en")}
     stamp = issue.strftime("%Y-%m-%d")
     folder = archive.issue_dir(Path(args.out), KIND, stamp)
 
     drawn = {}
-    site = Path(args.site)
     wanted = [(lang, p.page, p.cid) for lang, w in letters.items() for p in w.picks]
     if wanted and not args.no_images:
         if not (site / "index.html").exists():

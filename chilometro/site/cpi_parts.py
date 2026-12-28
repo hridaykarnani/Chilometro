@@ -171,7 +171,8 @@ def contribution_chart(f: F, parts: pd.DataFrame, cid: str):
     return chart(f, cid, t("Inflación en 12 meses y aporte de cada componente, puntos porcentuales",
                            "12-month inflation and each component's contribution, percentage points"),
                  lines, since="2021-01-01", start="2009-01-01", unit=" pp", decimals=1, signed=True,
-                 fmt=lambda v: f.pp(v), refs=[{"name": t("Meta", "Target"), "value": 3, "label": t("Meta 3%", "Target 3%")}])
+                 fmt=lambda v: f.pp(v), refs=[{"name": t("Meta", "Target"), "value": 3, "label": t("Meta 3%", "Target 3%")}],
+                 ytitle=f.t("Puntos porcentuales", "Percentage points"))
 
 
 VOLATILE = ["cpi_food_volatile_index", "cpi_energy_volatile_index", "cpi_rest_volatile_index"]

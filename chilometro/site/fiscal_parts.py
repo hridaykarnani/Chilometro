@@ -195,7 +195,8 @@ def contributions_panel(d: Data, f: F, parts: list, cid: str, which: str) -> Pan
                   "Real change of 12 months against the 12 before and each part's contribution, percentage points"),
         lines, since=(table.index[-1] - pd.DateOffset(years=2)).strftime("%Y-%m-01"), start="2006-01-01", unit=" pp",
         decimals=1, signed=True, rows=12,
-        fmt=lambda v: f.pp(v), refs=[{"name": "", "value": 0}])], note)
+        fmt=lambda v: f.pp(v), refs=[{"name": "", "value": 0}],
+        ytitle=f.t("Puntos porcentuales", "Percentage points"))], note)
 
 
 def transfers_share(d: Data) -> tuple[pd.Timestamp | None, float]:
@@ -337,7 +338,8 @@ def rule_panel(d: Data, f: F) -> Panel | None:
         [chart(f, "chart-structural-balance", t("Balance del Gobierno Central, % del PIB", "Central government balance, % of GDP"),
                lines, since=f"{int(history.index[0])}-01-01", start=f"{int(history.index[0])}-01-01", decimals=1, signed=True,
                xfmt="year", frequency="ANNUAL", rows=30, fmt=lambda v: f.pct(v, 1, signed=True),
-               refs=[{"name": "", "value": 0}])],
+               refs=[{"name": "", "value": 0}],
+               ytitle=f.t("% del PIB", "% of GDP"))],
         t("El balance estructural (o cíclicamente ajustado) es el que tendría el fisco con el PIB en su tendencia y el "
           "cobre y el litio a sus precios de referencia. Desde 2001 la política fiscal se fija una meta para él. Cifras de "
           "cierre del informe anual de la Dirección de Presupuestos sobre el balance cíclicamente ajustado, cada una con "
@@ -449,7 +451,8 @@ def debt_anchor_panel(d: Data, f: F) -> Panel | None:
         [chart(f, "chart-debt-anchor", t("Deuda del Gobierno Central, % del PIB", "Central government debt, % of GDP"),
                lines, since="2006-01-01", start="2006-01-01", xfmt="quarter", frequency="QUARTERLY",
                refs=[{"name": t("Ancla de deuda bruta (45%)", "Gross debt anchor (45%)"), "value": DEBT_ANCHOR,
-                      "label": t("Ancla, 45%", "Anchor, 45%")}])],
+                      "label": t("Ancla, 45%", "Anchor, 45%")}],
+                      ytitle=f.t("% del PIB", "% of GDP"))],
         t(f"Deuda bruta: Dirección de Presupuestos, publicada por el Banco Central. El Decreto de Política Fiscal "
           f"{decree_es} fija como ancla de mediano plazo una deuda bruta del Gobierno Central de 45% del PIB, el mismo "
           f"nivel prudente de los decretos desde 2022. Deuda neta: la del Informe de Estadísticas de la Deuda Pública del "

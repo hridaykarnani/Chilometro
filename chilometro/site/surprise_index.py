@@ -301,7 +301,8 @@ def surprises_section(d: Data, f: F) -> Section | None:
                                                    "Policy rate set less the median of the EOF before it, bp"),
                      [(t("Sorpresa", "Surprise"), policy.frame["surprise_bp"], 1, "bars")], since=first, start=first,
                      unit=t(" pb", " bp"), decimals=0, signed=True, xfmt="day", frequency="DAILY",
-                     fmt=lambda x: bp_text(f, x))
+                     fmt=lambda x: bp_text(f, x),
+                     ytitle=f.t("Puntos base", "Basis points"))
         panels.append(Panel(t("Decisiones frente a la EOF", "Decisions against the EOF"), policy_reading(f, policy),
                             [bars], policy_note(f, d, policy)))
     return Section("sorpresas", t("Sorpresas", "Surprises"), t(

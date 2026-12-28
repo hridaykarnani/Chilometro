@@ -150,7 +150,8 @@ def long_rates_section(d: Data, f: F) -> Section | None:
                [(t("Tasa real (UF)", "Real yield (UF)"), r.parts["real"], 1, "stack"),
                 (t("Compensación inflacionaria", "Inflation compensation"), r.parts["compensation"], 2, "stack"),
                 (t("Tasa en pesos", "Yield in pesos"), r.parts["nominal"], 0, "total")],
-               since=f"{since}-01-01", start="2005-01-01", decimals=2, rows=13)],
+               since=f"{since}-01-01", start="2005-01-01", decimals=2, rows=13,
+               ytitle=f.t("Tasa anual, %", "Annual rate, %"))],
         t("BCP/BTP en pesos y BCU/BTU en UF a 10 años, promedio diario de transacciones del Banco Central, solo los días en "
           "que se transaron ambos. La compensación es la diferencia entre las dos tasas e incluye premios por plazo y "
           "liquidez. El rezago de la UF frente al IPC la mueve en pocos puntos básicos a este plazo.",

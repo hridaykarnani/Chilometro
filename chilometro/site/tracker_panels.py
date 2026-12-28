@@ -46,7 +46,8 @@ def sectors_section(d: Data, f: F) -> Section | None:
         [chart(f, "chart-imacec-sectors", t("Variación del Imacec en 12 meses y aporte de cada sector, puntos porcentuales",
                                             "IMACEC's 12-month change and each sector's contribution, percentage points"),
                history, since="2023-01-01", start="2014-01-01", unit=" pp", decimals=1, signed=True,
-               fmt=lambda v: f.pp(v), refs=[{"name": "", "value": 0}])],
+               fmt=lambda v: f.pp(v), refs=[{"name": "", "value": 0}],
+               ytitle=f.t("Puntos porcentuales", "Percentage points"))],
         t("Las barras apiladas suman la variación del Imacec (la línea). En gris, el resto de bienes y los impuestos "
           "sobre los productos, juntos. La tabla los muestra por separado.",
           "The stacked bars add up to the IMACEC's change (the line). In gray, other goods and taxes on products "
@@ -136,7 +137,8 @@ def gdp_tracker_panel(d: Data, f: F) -> Panel | None:
                 f"and official GDP was {f.num(gap, 1)} points." if _ok(gap) else ""))
     charts = [chart(f, "chart-gdp-tracker", t("PIB desestacionalizado, variación trimestral anualizada, %",
                                               "Seasonally adjusted GDP, quarterly change at an annual rate, %"),
-                    lines, since="2022-01-01", xfmt="quarter", frequency="QUARTERLY", fmt=lambda v: f.pct(v, signed=True))]
+                    lines, since="2022-01-01", xfmt="quarter", frequency="QUARTERLY", fmt=lambda v: f.pct(v, signed=True),
+                    ytitle=f.t("Variación trimestral anualizada, %", "Quarterly change at an annual rate, %"))]
     yearly = []
     if track.get("official_yoy") is not None:
         yearly.append((t("PIB oficial", "Official GDP"), track["official_yoy"], 1, "bars"))
@@ -164,7 +166,8 @@ def tightness_panel(d: Data, f: F) -> Panel | None:
           f"{'higher' if value > before else 'lower'} than a year earlier ({f.num(before, 0)})."),
         [chart(f, "chart-tightness", t("Avisos por desocupado, índice 2019 = 100", "Job ads per unemployed person, index 2019 = 100"),
                [(t("Avisos por desocupado", "Ads per unemployed"), ratio, 1)], since="2015-01-01", unit="", decimals=0,
-               refs=[{"name": "2019", "value": 100}])],
+               refs=[{"name": "2019", "value": 100}],
+               ytitle=f.t("Índice, 2019 = 100", "Index, 2019 = 100"))],
         t("Una medida de holgura parecida a la razón entre vacantes y desocupados: el índice de avisos laborales "
           "de internet (promedio de 3 meses) dividido por los desocupados desestacionalizados (ocupados por tasa de "
           "desocupación). Más alto, mercado laboral más estrecho.",
@@ -469,7 +472,8 @@ def house_price_panel(d: Data, f: F) -> Panel | None:
         [chart(f, "chart-house-wages", t("Precio de la vivienda sobre salarios, índice 2019 = 100",
                                          "House prices over wages, index 2019 = 100"),
                [(t("Vivienda / salarios", "Homes / wages"), index, 1)], since="2012-01-01", xfmt="quarter",
-               frequency="QUARTERLY", unit="", decimals=0, refs=[{"name": "2019", "value": 100}])],
+               frequency="QUARTERLY", unit="", decimals=0, refs=[{"name": "2019", "value": 100}],
+               ytitle=f.t("Índice, 2019 = 100", "Index, 2019 = 100"))],
         t("El índice de precios de vivienda del Banco Central se calcula con precios en UF: aquí se lleva a pesos con la UF "
           "promedio del trimestre y se divide por el índice de remuneraciones nominales del INE (promedio del trimestre). "
           "Mide cómo cambian los meses de salario que cuesta una vivienda tipo frente a 2019 (un índice, no el número de "
@@ -618,7 +622,8 @@ def permits_panel(d: Data, f: F) -> Panel | None:
               [(dwelling_name, dwellings / 1000, 1)], since="2010-01-01", unit="", decimals=1, rows=24),
         chart(f, "chart-permits-dwellings-change", t("Viviendas autorizadas, suma de 12 meses frente a la de un año antes, %",
                                                      "Dwellings authorized, 12-month sum against a year earlier, %"),
-              [(dwelling_name, year_change(dwellings, "MONTHLY"), 1)], since="2010-01-01", rows=24, signed=True))]
+              [(dwelling_name, year_change(dwellings, "MONTHLY"), 1)], since="2010-01-01", rows=24, signed=True,
+              ytitle=f.t("Frente a un año antes, %", "Against a year earlier, %")))]
     if areas:
         charts.append(level_change(
             f,
