@@ -1470,7 +1470,8 @@
     return h ? h.textContent.trim() : "";
   }
 
-  function figureImage(figure, address) {
+  // options.title false leaves the panel's title out: the email prints it above the image (no title twice).
+  function figureImage(figure, address, options) {
     var body = figure.querySelector(".chart-body");
     var svg = body ? body.querySelector("svg") : null;
     if (!svg) return null;
@@ -1485,7 +1486,8 @@
     var pad = 24, width = Math.round(w + 2 * pad);
     var measure = document.createElement("canvas").getContext("2d");
     var parts = [], y = pad;
-    var title = panelTitle(figure), caption = (figure.querySelector("figcaption") || {}).textContent || "";
+    var title = options && options.title === false ? "" : panelTitle(figure);
+    var caption = (figure.querySelector("figcaption") || {}).textContent || "";
     measure.font = "650 19px " + family;
     wrap(measure, title, w).forEach(function (line) {
       y += 21;
@@ -1542,8 +1544,8 @@
              parts.join("") + chart, family: family };
   }
 
-  function png(figure, address) {
-    var image = figureImage(figure, address);
+  function png(figure, address, options) {
+    var image = figureImage(figure, address, options);
     if (!image) return Promise.reject(new Error("no chart"));
     return fontFace().then(function (face) {
       var svgText = '<svg xmlns="' + NS + '" width="' + image.width + '" height="' + image.height + '" viewBox="0 0 ' +
@@ -1630,11 +1632,11 @@
 
   // For the emails (chilometro/mail/images.py): the chart with this id as the PNG the download button makes, as a
   // data URL, with the published page's address in its footer.
-  window.chilometroChartImage = function (id, address) {
+  window.chilometroChartImage = function (id, address, options) {
     var body = document.getElementById(id);
     var figure = body ? body.closest("figure.chart") : null;
     if (!figure) return Promise.reject(new Error("no chart " + id));
-    return png(figure, address).then(function (blob) {
+    return png(figure, address, options).then(function (blob) {
       return new Promise(function (resolve, reject) {
         var reader = new FileReader();
         reader.onload = function () { resolve(reader.result); };

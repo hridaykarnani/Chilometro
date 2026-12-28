@@ -1,5 +1,6 @@
 """The email's charts as PNG files, drawn by the site's own export (site/static/charts.js, ``chilometroChartImage``): the
-chart as the page shows it, with its title, caption, legend and the site's name and address, at twice the size.
+chart as the page shows it, with its caption, legend and the site's name and address, at twice the size. The panel's title
+is left out of the image, since the email prints it as text right above.
 
 The built site (scripts/build_site.py) is served from a local address and opened in headless Chrome or Chromium through
 Playwright, which the mail workflow installs. GitHub's runners come with Google Chrome, so no browser is downloaded.
@@ -73,7 +74,10 @@ def draw(site_dir: str | Path, charts: list[tuple[str, str, str]], out_dir: str 
             page.wait_for_selector(f"#{target} svg", state="attached", timeout=timeout_ms)
             page.evaluate("id => document.getElementById(id).scrollIntoView()", target)
             address = (SITE + (f"{slug}/" if slug else "")).split("://", 1)[1]
-            data = page.evaluate("([id, where]) => window.chilometroChartImage(id, where)", [target, address])
+
+            # repeat the title of the plot twice").
+            data = page.evaluate("([id, where]) => window.chilometroChartImage(id, where, {title: false})",
+                                 [target, address])
             if not data or "," not in data:
                 continue
             path = out_dir / f"{cid}-{lang}.png"
