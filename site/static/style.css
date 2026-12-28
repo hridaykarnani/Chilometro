@@ -23,6 +23,9 @@
   --band-ink: #ffffff;
   --band-soft: #f2d6c6;
   --band-rule: rgba(255, 255, 255, 0.24);
+  --subscribe-bg: #ffffff;   /* the masthead's subscribe button */
+  --subscribe-ink: #7b3f22;
+  --subscribe-hover: #f2d6c6;
   --accent: #a5532a;        /* copper: the menu's current page and the calendar's marks */
   --mark-star: #ffffff;     /* the mark's star, on the copper */
   --bar-highlight: #3a3e44; /* the highlighted bar in bar tables (Chile, the Metropolitan Region) */
@@ -59,6 +62,9 @@
     --band: #5a2e18;
     --band-deep: #43220f;
     --band-soft: #ecd0c0;
+    --subscribe-bg: #ecd0c0;
+    --subscribe-ink: #43220f;
+    --subscribe-hover: #ffffff;
     --accent: #dc7840;
     --bar-highlight: #d5d9de;
     --lapis: #6690e8;
@@ -88,6 +94,9 @@
   --band: #5a2e18;
   --band-deep: #43220f;
   --band-soft: #ecd0c0;
+  --subscribe-bg: #ecd0c0;
+  --subscribe-ink: #43220f;
+  --subscribe-hover: #ffffff;
   --accent: #dc7840;
   --bar-highlight: #d5d9de;
   --lapis: #6690e8;
@@ -153,8 +162,23 @@ h3 { font-size: 17px; font-weight: 640; line-height: 1.3; margin: 0 0 6px; }
 .mast-sub { margin: 8px 0 0; font-size: 18px; font-weight: 450; color: var(--band-ink); }
 .mast-date { margin: 4px 0 0; font-size: 14px; color: var(--band-soft); }
 .masthead a:focus-visible, .masthead button:focus-visible { outline-color: var(--band-ink); }
+/* The band's right side: the date on section pages and the button to the emails' page (pages.py, mail_live), a
+   white button in the copper's own ink on the band, pale copper in dark mode, so it reads as the band's one action. */
+.mast-side { display: flex; align-items: center; gap: 10px 20px; flex-wrap: wrap; justify-content: flex-end; }
+.masthead:not(.slim) .mast-side { align-self: flex-start; }
+.mast-subscribe { display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px 10px 15px;
+  background: var(--subscribe-bg); color: var(--subscribe-ink); border-radius: 3px; font-size: 16px; font-weight: 680;
+  font-stretch: 87.5%; letter-spacing: 0.01em; line-height: 1; text-decoration: none; white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.15s ease; }
+.mast-subscribe:hover { background: var(--subscribe-hover); text-decoration: none; }
+.mast-subscribe:active { transform: translateY(1px); }
+.masthead .mast-subscribe:focus-visible { outline: 2px solid var(--band-ink); outline-offset: 3px; }
+.mast-subscribe-icon { flex: none; width: 1.15em; height: 0.92em; fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round; }
 /* Section pages carry a slimmer band: the name and subtitle on one line, the date on the right. */
 .masthead.slim .mast-top { align-items: baseline; padding-top: 14px; padding-bottom: 13px; }
+.masthead.slim .mast-side { align-self: center; }
+.masthead.slim .mast-subscribe { font-size: 14px; padding: 8px 14px 8px 12px; gap: 8px; }
 .masthead.slim .mast-brand { display: flex; align-items: baseline; gap: 2px 16px; flex-wrap: wrap; }
 .masthead.slim .wordmark { font-size: 36px; }
 .masthead.slim .mast-sub { margin: 0; font-size: 15px; color: var(--band-soft); }
@@ -734,6 +758,15 @@ main:focus { outline: none; }
   .masthead.slim .wordmark { font-size: 30px; }
   .masthead.slim .mast-sub { font-size: 13.5px; }
   .masthead.slim .mast-date { display: none; }
+  /* The button stays at the band's top right: beside the name on section pages, and on the front page above the
+     subtitle's line, so the subtitle and the date keep the band's full width. */
+  .mast-top { position: relative; }
+  .masthead.slim .mast-top { flex-wrap: nowrap; gap: 12px; }
+  .masthead:not(.slim) .mast-side { position: absolute; top: 18px; right: 16px; }
+  .mast-subscribe, .masthead.slim .mast-subscribe { font-size: 13.5px; padding: 8px 12px 8px 10px; gap: 7px; }
+}
+@media (max-width: 380px) {
+  .wordmark { font-size: 46px; }
   .navbar .wrap { gap: 8px; min-height: 48px; }
   .site-nav.scrolls { -webkit-mask-image: linear-gradient(to right, #000 86%, transparent); mask-image: linear-gradient(to right, #000 86%, transparent); }
   .site-nav > ul { gap: 0 18px; }
@@ -782,6 +815,6 @@ main:focus { outline: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 @media print {
-  .navbar, .range, .chart-download, .chart-tools, .view-buttons, .site-search, .lang-toggle { display: none !important; }
+  .navbar, .range, .chart-download, .chart-tools, .view-buttons, .site-search, .lang-toggle, .mast-subscribe { display: none !important; }
   .masthead, .site-footer { background: none; color: #000; }
 }

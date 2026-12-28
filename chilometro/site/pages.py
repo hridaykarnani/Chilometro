@@ -313,6 +313,9 @@ def strings(f: F, as_of: datetime | None, now: datetime) -> dict:
         "footer_mail": f.t("Recibe Datos de la semana por correo los sábados en la mañana:",
                            "Get This week's data by email on Saturday mornings:"),
         "footer_mail_link": f.t("suscríbete", "subscribe"),
+        "subscribe": f.t("Suscríbete", "Subscribe"),
+        "subscribe_title": f.t("Recibe los correos de Chilómetro: los datos de la semana, cada sábado",
+                               "Get Chilómetro's emails: the week's data, every Saturday"),
         "built": f.t(f"Página generada el {stamp(now)}", f"Page built {stamp(now)}"),
         "key_release": f.t("Principal", "Key"),
     }
@@ -1962,6 +1965,7 @@ def build(
         page_assets = assets | ({"js": Markup(str(assets["js"]) + "\n" + js)} if js else {})  # str: Markup + str escapes
         html = env.get_template(template).render(versions=vs, title=title, description=description,
                                                  prefix=depth(slug), canonical=canonical, front=not slug,
+                                                 page_slug=slug,
                                                  chart_data=chart_data, tool_data=safe_json(tools) if tools else "",
                                                  noindex=noindex, brand=brand_context(), **page_assets)
         if not noindex:
