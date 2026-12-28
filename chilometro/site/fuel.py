@@ -79,11 +79,13 @@ def fuel_section(d: Data, f: F):
     level = chart(f, "chart-fuel-level", t("Precio en las estaciones de la Región Metropolitana, $ por litro",
                                            "Price at the pump in the Región Metropolitana, pesos per liter"),
                   [(name, rm[key], i + 1) for i, (key, name) in enumerate(names)],
-                  since="2019-01-01", start=SINCE_SYSTEM, unit="", decimals=0)
+                  since="2019-01-01", start=SINCE_SYSTEM, unit="", decimals=0,
+        ytitle=f.t("Pesos por litro", "Pesos per liter"))
     changes = chart(f, "chart-fuel", t("Precio en las estaciones de la Región Metropolitana, variación en 12 meses, %",
                                        "Price at the pump in the Región Metropolitana, 12-month change, %"),
                     [(name, year_change(rm[key], "MONTHLY"), i + 1) for i, (key, name) in enumerate(names)],
-                    since="2019-01-01", start=SINCE_SYSTEM, signed=True, refs=[{"name": "", "value": 0}])
+                    since="2019-01-01", start=SINCE_SYSTEM, signed=True, refs=[{"name": "", "value": 0}],
+        ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))
     year_ago = regions.loc[when - pd.DateOffset(years=1)] if when - pd.DateOffset(years=1) in regions.index else None
     items = []
     for code in regions.columns:

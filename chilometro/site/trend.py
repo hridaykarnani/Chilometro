@@ -220,7 +220,8 @@ def trend_section(d: Data, f: F) -> Section | None:
                            [(t("Observado", "Actual"), g.actual / base * 100, 1),
                             (t("Tendencia", "Trend"), g.trend / base * 100, 2, "dashed")],
                            since="2012-01-01", unit="", decimals=1,
-                           xfmt="quarter" if g.frequency == "QUARTERLY" else "month", frequency=g.frequency))
+                           xfmt="quarter" if g.frequency == "QUARTERLY" else "month", frequency=g.frequency,
+            ytitle=f.t(f"Índice, {when_base} = 100", f"Index, {when_base} = 100")))
         labels.append(t(g.es, g.en))
     table = bar_table(
         f, t("Distancia a la tendencia previa a octubre de 2019, %", "Gap to the trend before October 2019, %"),

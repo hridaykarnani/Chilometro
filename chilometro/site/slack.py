@@ -136,7 +136,8 @@ def slack_section(d: Data, f: F) -> Section | None:
                  "(positivo: menos holgura)",
                  "Labor market gauges, standard deviations from their Oct 2018 to Sep 2019 average (positive: less slack)"),
                lines, since="2022-01-01", start="2010-01-01", view_years=4, unit="", decimals=1, signed=True,
-               refs=[{"name": "", "value": 0}])],
+               refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Desviaciones estándar", "Standard deviations"))],
         t("Cada indicador se mide como el número de desviaciones estándar que lo separan de su promedio de los doce meses "
           "a septiembre de 2019, antes del estallido social y la pandemia. La desviación estándar es la de sus valores "
           "mensuales desde 2010 (desde 2017 para los avisos, que parten ese año), sin marzo de 2020 a diciembre de 2021. La "

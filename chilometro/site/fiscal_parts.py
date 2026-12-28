@@ -508,7 +508,8 @@ def funds_panel(d: Data, f: F) -> Panel | None:
         t("Fondos soberanos y activos del Tesoro", "Sovereign funds and Treasury assets"), reading,
         [chart(f, "chart-sovereign-funds", t("Fondos soberanos, valor de mercado a fin de mes, millones de dólares",
                                              "Sovereign funds, market value at each month's end, US$ millions"),
-               lines, since="2007-03-01", start="2007-03-01", unit="", decimals=0, fmt=lambda v: money(v))],
+               lines, since="2007-03-01", start="2007-03-01", unit="", decimals=0, fmt=lambda v: money(v),
+            ytitle=f.t("US$ millones", "US$ million"))],
         t("Activos consolidados del Tesoro Público (Dirección de Presupuestos), publicados por el "
           "Banco Central. El FEES financia déficits y puede usarse para pagar deuda. El FRP respalda obligaciones "
           "previsionales del Estado. Desde agosto de 2025 incluye lo traspasado al Fondo Autónomo de Protección "

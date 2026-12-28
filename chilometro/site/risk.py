@@ -539,7 +539,8 @@ def monitor_section(d: Data, f: F) -> Section | None:
         charts.append(chart(f, "chart-risk-average", t("Percentil promedio de los indicadores de riesgo",
                                                        "Average percentile of the risk indicators"),
                             [(t("Promedio", "Average"), overall, 1)], since=CHART_START, start=CHART_START, unit="",
-                            decimals=0, refs=[{"name": "", "value": 50}], view_years=8))
+                            decimals=0, refs=[{"name": "", "value": 50}], view_years=8,
+            ytitle=f.t("Percentil", "Percentile")))
         labels.append(t("Promedio", "Average"))
     for area, es, en in AREAS:
         members = [i for i in found if i.area == area]
@@ -548,7 +549,8 @@ def monitor_section(d: Data, f: F) -> Section | None:
         lines = [(t(i.es, i.en), per[i.key], slot) for slot, i in enumerate(members[:4], start=1)]
         charts.append(chart(f, f"chart-risk-{area}", t(f"{es}: percentil de cada indicador", f"{en}: each indicator's percentile"),
                             lines, since=CHART_START, start=CHART_START, unit="", decimals=0,
-                            refs=[{"name": "", "value": 50}], view_years=8))
+                            refs=[{"name": "", "value": 50}], view_years=8,
+            ytitle=f.t("Percentil", "Percentile")))
         labels.append(t(es, en))
     if not charts:
         return None

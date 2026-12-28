@@ -54,9 +54,11 @@ def confidence_section(d: Data, f: F) -> Section | None:
               f"{f.num(nm)}.") + extremes,
             [chart(f, "chart-imce", t("IMCE, puntos (50 = neutral)", "IMCE, points (50 = neutral)"),
                    [(t("Total", "Total"), imce, 1), (t("Sin minería", "Excluding mining"), nonmining, 2)],
-                   since="2018-01-01", unit="", refs=neutral),
+                   since="2018-01-01", unit="", refs=neutral,
+                ytitle=f.t("Puntos (50 = neutral)", "Points (50 = neutral)")),
              chart(f, "chart-imce-sectors", t("IMCE por sector, puntos", "IMCE by sector, points"),
-                   [(name, s, i + 1) for i, (name, s) in enumerate(sectors)], since="2018-01-01", unit="", refs=neutral)],
+                   [(name, s, i + 1) for i, (name, s) in enumerate(sectors)], since="2018-01-01", unit="", refs=neutral,
+                 ytitle=f.t("Puntos (50 = neutral)", "Points (50 = neutral)"))],
             t("Encuesta mensual a empresas de ICARE y la Universidad Adolfo Ibáñez, que la BDE del Banco Central reproduce. "
               "Sobre 50, las respuestas optimistas superan a las pesimistas.",
               "A monthly survey of firms by ICARE and Universidad Adolfo Ibáñez, republished in the Banco Central's BDE. Above "
@@ -71,7 +73,8 @@ def confidence_section(d: Data, f: F) -> Section | None:
               f"NielsenIQ's consumer perceptions index (IPEC) stood at {f.num(value)} points in {f.period(when, 'MONTHLY')}, "
               f"{f.updown(year_change(ipec, when))} from a year earlier."),
             [chart(f, "chart-ipec", t("IPEC, puntos (50 = neutral)", "IPEC, points (50 = neutral)"), [("IPEC", ipec, 1)],
-                   since="2018-01-01", unit="", refs=neutral)],
+                   since="2018-01-01", unit="", refs=neutral,
+                ytitle=f.t("Puntos (50 = neutral)", "Points (50 = neutral)"))],
             t("Publicado por NielsenIQ (antes GfK Adimark), que desde marzo de 2022 levanta la encuesta por internet en "
               "vez de por teléfono (un estudio en paralelo en noviembre y diciembre de 2021 no encontró diferencias "
               "significativas). La BDE del Banco Central lo reproduce.",
@@ -101,7 +104,8 @@ def firms_inflation_panel(d: Data, f: F) -> Panel | None:
           f"manufacturers {f.pct(i)}."),
         [chart(f, "chart-firms-inflation", t("Inflación esperada a 12 meses, %", "Expected inflation over 12 months, %"),
                [(t("Comercio", "Commerce"), commerce, 1), (t("Industria", "Manufacturing"), industry, 2)],
-               since="2019-01-01", refs=[{"name": t("Meta", "Target"), "value": 3}])],
+               since="2019-01-01", refs=[{"name": t("Meta", "Target"), "value": 3}],
+            ytitle=f.t("Inflación esperada, %", "Expected inflation, %"))],
         t("Pregunta del IMCE (ICARE y Universidad Adolfo Ibáñez) sobre la inflación de los próximos 12 meses, por sector. La BDE "
           "del Banco Central la reproduce.",
           "The IMCE's question (ICARE and Universidad Adolfo Ibáñez) on inflation over the next 12 months, by sector. The Banco "

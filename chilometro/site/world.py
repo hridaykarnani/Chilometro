@@ -47,13 +47,15 @@ def world_series(d: Data) -> dict:
 
 
 def prices_switch(f: F, cid: str, title: str, change_title: str, name: str, series: pd.Series, when, *, decimals: int,
-                  start: str | None = None, download: bool = True):
-    """A daily price with Nivel and Variación en 12 meses views (the change matched to the same day a year earlier)."""
+                  start: str | None = None, download: bool = True, ytitle: str = ""):
+    """A daily price with Nivel and Variación en 12 meses views (the change matched to the same day a year earlier).
+    ``ytitle`` names the level's axis (its unit), the change's axis is the 12-month change."""
     since = f"{when.year - 4}-01-01"
     level = chart(f, cid, title, [(name, series, 1)], since=since, start=start, xfmt="day", frequency="DAILY", unit="",
-                  decimals=decimals, download=download)
+                  decimals=decimals, download=download, ytitle=ytitle)
     change = chart(f, cid + "-change", change_title, [(name, year_change(series, "DAILY"), 1)], since=since, start=start,
-                   xfmt="day", frequency="DAILY", refs=[{"name": "", "value": 0}], signed=True, download=download)
+                   xfmt="day", frequency="DAILY", refs=[{"name": "", "value": 0}], signed=True, download=download,
+                   ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))
     return level_change(f, level, change)
 
 
@@ -72,7 +74,8 @@ def risk_panel(f: F, vix: pd.Series | None, sp: pd.Series | None) -> Panel | Non
         charts.append(chart(f, "chart-vix", t("VIX, puntos, cierre diario", "VIX, points, daily close"),
                             [("VIX", vix, 1)], since=f"{when.year - 4}-01-01", xfmt="day", frequency="DAILY", unit="",
                             decimals=1, refs=[{"name": t("Promedio desde 1990", "Average since 1990"),
-                                               "value": round(average, 1)}], download=False))
+                                               "value": round(average, 1)}], download=False,
+            ytitle=f.t("Puntos", "Points")))
     if sp is not None:
         when, value = last(sp)
         change = pct_year(sp)
@@ -82,7 +85,7 @@ def risk_panel(f: F, vix: pd.Series | None, sp: pd.Series | None) -> Panel | Non
                         + (f", {f.pct(change, 1, signed=True)} over a year." if _ok(change) else "."))
         charts.append(prices_switch(f, "chart-sp500", t("S&P 500, puntos, cierre diario", "S&P 500, points, daily close"),
                                     t("S&P 500, variación en 12 meses, %", "S&P 500, 12-month change, %"), "S&P 500", sp,
-                                    when, decimals=0, download=False))
+                                    when, decimals=0, download=False, ytitle=t("Puntos", "Points")))
     notes = ([t("VIX: Cboe.", "VIX: Cboe.")] if vix is not None else []) + (
         [t("S&P 500: S&P Dow Jones Indices, por medio de FRED, del Banco de la Reserva Federal de St. Louis, que publica "
            "los últimos diez años.", "S&P 500: S&P Dow Jones Indices, through the St. Louis Fed's FRED, which publishes "
@@ -126,7 +129,8 @@ def us_rates_panel(f: F, yield10: pd.Series | None, dollar: pd.Series | None,
                  else t("Bono del Tesoro a 10 años, %", "10-year Treasury yield, %") if yield10 is not None
                  else t("Bono del Tesoro a 2 años, %", "2-year Treasury yield, %"))
         charts.append(chart(f, "chart-us-10y", title, lines, since=f"{newest.year - 4}-01-01",
-                            xfmt="day", frequency="DAILY", decimals=2))
+                            xfmt="day", frequency="DAILY", decimals=2,
+            ytitle=f.t("Tasa anual, %", "Annual rate, %")))
     if dollar is not None:
         when, value = last(dollar)
         change = pct_year(dollar)
@@ -140,7 +144,8 @@ def us_rates_panel(f: F, yield10: pd.Series | None, dollar: pd.Series | None,
         charts.append(chart(f, "chart-usd-broad", t("Índice amplio del dólar, enero de 2006 = 100",
                                                     "Broad dollar index, January 2006 = 100"),
                             [(t("Dólar amplio", "Broad dollar"), dollar, 1)], since=f"{when.year - 4}-01-01",
-                            xfmt="day", frequency="DAILY", unit="", decimals=1))
+                            xfmt="day", frequency="DAILY", unit="", decimals=1,
+            ytitle=f.t("Índice, enero de 2006 = 100", "Index, January 2006 = 100")))
     carried_es = carried_en = ""
     if dollar is not None and fed_end is not None and last(dollar)[0] > fed_end:
         carried_es = (f" La Reserva Federal publica el índice los lunes. Después del {f.day(fed_end)}, Chilómetro lo lleva día a "
@@ -174,7 +179,7 @@ def gold_panel(f: F, gold: pd.Series | None) -> Panel | None:
     return Panel(t("Oro", "Gold"), reading, [
         prices_switch(f, "chart-gold", t("Oro, US$ por onza troy", "Gold, US$ per troy ounce"),
                       t("Oro, variación en 12 meses, %", "Gold, 12-month change, %"), t("Oro", "Gold"), gold, when,
-                      decimals=0, start="2008-12-01")],
+                      decimals=0, start="2008-12-01", ytitle=t("US$ por onza troy", "US$ per troy ounce"))],
         t("Precio que publica el Banco Central de Chile. El Banco Central lo fecha por el día hábil en que rige, el "
           "siguiente al del mercado, y aquí va en el día del mercado.",
           "The price the Banco Central de Chile publishes. The Banco Central dates it by the business day it applies to, "
@@ -194,7 +199,7 @@ def bitcoin_panel(f: F, bitcoin: pd.Series | None) -> Panel | None:
     return Panel("Bitcoin", reading, [
         prices_switch(f, "chart-bitcoin", t("Bitcoin, US$, cierre diario", "Bitcoin, US$, daily close"),
                       t("Bitcoin, variación en 12 meses, %", "Bitcoin, 12-month change, %"), "Bitcoin", bitcoin, when,
-                      decimals=0, start="2015-07-01", download=False)],
+                      decimals=0, start="2015-07-01", download=False, ytitle=t("US$", "US$"))],
         t("Coinbase, cierre a medianoche UTC. Es un dato de mercado con licencia: se muestra pero no se ofrece para "
           "descarga.", "Coinbase, close at midnight UTC. Licensed market data: shown but not offered for download."))
 

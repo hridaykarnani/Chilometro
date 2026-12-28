@@ -600,7 +600,8 @@ def fci_section(d: Data, f: F) -> Section | None:
     line = chart(f, "chart-fci", t("Índice de condiciones financieras, desviaciones estándar (positivo: más estrechas)",
                                    "Financial conditions index, standard deviations (positive: tighter)"),
                  [(t("Índice", "Index"), c.index, 1)], since=start, start=start, unit="", decimals=2, signed=True,
-                 refs=[{"name": "", "value": 0}])
+                 refs=[{"name": "", "value": 0}],
+        ytitle=f.t("Desviaciones estándar", "Standard deviations"))
     if c.partial:
         line.spec["dashFrom"] = c.latest.strftime("%Y-%m-%d")
         line.spec["projected"] = t("parcial", "partial")
@@ -614,7 +615,8 @@ def fci_section(d: Data, f: F) -> Section | None:
                                               "(positive: tighter)"),
                         [(t("Chilómetro", "Chilómetro"), c.index, 1), (t("FMI", "IMF"), series, 2)],
                         since=series.index[0].strftime("%Y-%m-%d"), start=start, unit="", decimals=2, signed=True,
-                        refs=[{"name": "", "value": 0}])
+                        refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Desviaciones estándar", "Standard deviations"))
         if c.partial:
             compare.spec["dashFrom"] = c.latest.strftime("%Y-%m-%d")
             compare.spec["projected"] = t("parcial", "partial")
@@ -633,7 +635,8 @@ def fci_section(d: Data, f: F) -> Section | None:
                   [(t(es, en), c.channels[k], slot, "stack") for k, es, en, slot in CHANNELS]
                   + [(t("Índice", "Index"), c.index, 0, "total")],
                   since=(c.latest - pd.DateOffset(years=3)).strftime("%Y-%m-%d"), start=start, unit="", decimals=2,
-                  signed=True)
+                  signed=True,
+        ytitle=f.t("Desviaciones estándar", "Standard deviations"))
     if c.partial:
         stack.spec["dashFrom"] = c.latest.strftime("%Y-%m-%d")
         stack.spec["projected"] = t("parcial", "partial")

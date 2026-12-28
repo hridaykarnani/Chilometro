@@ -41,11 +41,13 @@ def supermarket_panel(d: Data, f: F) -> Panel | None:
                                                    "índice 2018 = 100",
                                                    "Supermarket sales at constant prices, seasonally adjusted, index 2018 = 100"),
                   [(t("Ventas de supermercados (ISUP)", "Supermarket sales (ISUP)"), adjusted, 1)],
-                  since="2015-01-01", unit="", decimals=1)
+                  since="2015-01-01", unit="", decimals=1,
+        ytitle=f.t("Índice, 2018 = 100", "Index, 2018 = 100"))
     change = chart(f, "chart-supermarkets", t("Ventas de supermercados a precios constantes, variación en 12 meses, %",
                                               "Supermarket sales at constant prices, 12-month change, %"),
                    [(t("Ventas de supermercados (ISUP)", "Supermarket sales (ISUP)"), yoy, 1)],
-                   since="2015-01-01", signed=True, refs=[{"name": "", "value": 0}])
+                   since="2015-01-01", signed=True, refs=[{"name": "", "value": 0}],
+        ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))
     return Panel(
         t("Ventas de supermercados", "Supermarket sales"), reading, [level_change(f, level, change)],
         t("Índice de Ventas de Supermercados (ISUP) del INE, base 2018 = 100, deflactado por el INE. Nivel: la serie "
@@ -106,12 +108,14 @@ def tourism_section(d: Data, f: F):
                      f"million in {PRE_PANDEMIC}, the year before the pandemic.")
     level = chart(f, "chart-tourism-level", t("Pernoctaciones en los últimos 12 meses, millones",
                                              "Overnight stays in the last 12 months, millions"),
-                  [(t("Pernoctaciones", "Overnight stays"), total / 1e6, 1)], since="2017-06-01", unit="", decimals=1)
+                  [(t("Pernoctaciones", "Overnight stays"), total / 1e6, 1)], since="2017-06-01", unit="", decimals=1,
+        ytitle=f.t("Millones de pernoctaciones", "Millions of overnight stays"))
     change_chart = chart(f, "chart-tourism", t("Pernoctaciones, variación en 12 meses, %", "Overnight stays, 12-month change, %"),
                          [(t("Mes frente al mismo mes de un año antes", "Month against the same month a year earlier"),
                            monthly, 1, "bars"),
                           (t("Últimos 12 meses frente a los 12 anteriores", "Last 12 months against the 12 before"), yearly, 2)],
-                         since="2022-01-01", signed=True, rows=24)
+                         since="2022-01-01", signed=True, rows=24,
+        ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))
     panels = [Panel(
         t("Pernoctaciones", "Overnight stays"), reading, [level_change(f, level, change_chart)],
         t("Encuesta Mensual de Alojamiento Turístico (EMAT) del INE: noches que pasaron los pasajeros, residentes y "
@@ -141,7 +145,8 @@ def tourism_section(d: Data, f: F):
               f"{f.pct(last(occupancy_12)[1])} were occupied in the last 12 months.{arrivals_en}"),
             [chart(f, "chart-tourism-occupancy", t("Tasa de ocupación de habitaciones, %", "Room occupancy rate, %"),
                    [(t("Mensual", "Monthly"), occupancy, 1), (t("Promedio de 12 meses", "12-month average"), occupancy_12, 2)],
-                   since="2017-06-01", rows=24)],
+                   since="2017-06-01", rows=24,
+                ytitle=f.t("% de las habitaciones", "% of rooms"))],
             t("Habitaciones ocupadas sobre habitaciones disponibles, cada mes. La ocupación sube en el verano y en las "
               "vacaciones de invierno.",
               "Rooms occupied over rooms available, each month. Occupancy rises in the summer and in the winter holidays."),

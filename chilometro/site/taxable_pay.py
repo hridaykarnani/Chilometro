@@ -105,7 +105,8 @@ def pay_gap_panel(d: Data, f: F) -> Panel | None:
         [chart(f, "chart-pay-gap", t("Remuneración imponible mediana de las mujeres, % de la de los hombres",
                                      "Women's median taxable pay, % of men's"),
                [(t("Mensual", "Monthly"), ratio, 1), (t("Promedio de 12 meses", "12-month average"), ratio_12, 2)],
-               since="2015-01-01", start="2015-01-01")],
+               since="2015-01-01", start="2015-01-01",
+            ytitle=f.t("% de la de los hombres", "% of men's"))],
         t("Medianas de la Superintendencia de Pensiones, asalariados privados con contrato. La diferencia refleja también "
           "distintas horas, ocupaciones y sectores: no compara el mismo trabajo.",
           "Medians from the Superintendencia de Pensiones, private employees with a contract. The difference also reflects "

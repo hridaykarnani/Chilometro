@@ -381,7 +381,8 @@ def composite_section(d: Data, f, theme: str):
         [chart(f, f"chart-composite-{theme}", t("Desviaciones frente a un mes típico desde 2013",
                                                "Deviations from a typical month since 2013"),
                [(title, comp.index, 1)], since="2013-01-01", start="2013-01-01", unit="", decimals=1, signed=True,
-               fmt=lambda v: f.num(v, 1, signed=True), refs=[{"name": "", "value": 0}])],
+               fmt=lambda v: f.num(v, 1, signed=True), refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Desviaciones estándar", "Standard deviations"))],
         t(f"Cada serie se estandariza frente a su propia historia desde 2013 (o desde que existe): {equation(f)}, donde x "
           "es el dato del mes y DAM es la desviación absoluta mediana. El indicador es el promedio de los puntajes z. Un mes "
           "necesita el 60% de las series con dato propio. Una serie que se publica más tarde repite su último dato hasta "
@@ -450,7 +451,8 @@ def compass_panel(d: Data, f):
         [chart(f, "chart-compass", t("Indicadores compuestos, desviaciones frente a un mes típico desde 2013",
                                      "Composite indicators, deviations from a typical month since 2013"),
                lines, since="2013-01-01", start="2013-01-01", unit="", decimals=1, signed=True,
-               fmt=lambda v: f.num(v, 1, signed=True), refs=[{"name": "", "value": 0}])],
+               fmt=lambda v: f.num(v, 1, signed=True), refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Desviaciones estándar", "Standard deviations"))],
         t(f"Cada serie se estandariza frente a su propia historia desde 2013: {equation(f)}, donde x es el dato del mes y "
           "DAM es la desviación absoluta mediana. El denominador es una desviación estándar robusta: con datos normales es "
           "igual a la habitual, pero no la agrandan meses extremos como los de 2020. Cada indicador promedia los puntajes z "

@@ -117,11 +117,13 @@ def fiscal_page(d: Data, f: F) -> Page:
             charts.append(chart(f, "chart-fiscal-balance", t("Balance del Gobierno Central, suma de 12 meses, % del PIB",
                                                              "Central government balance, 12-month sum, % of GDP"),
                                 [(t("Balance", "Balance"), ratio, 1)], since=FLOWS_SHOWN,
-                                fmt=lambda v: f.pct(v, signed=True)))
+                                fmt=lambda v: f.pct(v, signed=True),
+                ytitle=f.t("% del PIB", "% of GDP")))
         charts.append(chart(f, "chart-fiscal-real", t("Ingresos y gastos, suma de 12 meses, variación real en un año, %",
                                                       "Revenue and spending, 12-month sums, real change over a year, %"),
                             [(t("Ingresos", "Revenue"), rev_real, 1), (t("Gastos", "Spending"), spend_real, 2)],
-                            since="2015-01-01", fmt=lambda v: f.pct(v, signed=True)))
+                            since="2015-01-01", fmt=lambda v: f.pct(v, signed=True),
+            ytitle=f.t("Variación real, %", "Real change, %")))
         sections.append(Section("balance", t("Balance", "Balance"), t(
             "Operaciones del Gobierno Central total (presupuestario y extrapresupuestario), base devengada, según la Dirección "
             "de Presupuestos, tal como las publica el Banco Central.",
@@ -151,7 +153,8 @@ def fiscal_page(d: Data, f: F) -> Page:
                   f"central government's revenue{before_en}."),
                 [chart(f, "chart-fiscal-copper", t("Aportes de Codelco, % de los ingresos totales, 12 meses",
                                                    "Codelco's contributions, % of total revenue, 12 months"),
-                       [(t("Codelco", "Codelco"), copper_share, 2)], since=FLOWS_SHOWN, start=FLOWS_SHOWN, decimals=1)],
+                       [(t("Codelco", "Codelco"), copper_share, 2)], since=FLOWS_SHOWN, start=FLOWS_SHOWN, decimals=1,
+                    ytitle=f.t("% de los ingresos", "% of revenue"))],
                 t("Cobre bruto: lo que Codelco transfiere al fisco. Los impuestos de la minería privada están dentro de los "
                   "ingresos tributarios.",
                   "Gross copper revenue: what Codelco transfers to the treasury. Taxes on private mining are part of tax revenue."),
@@ -249,7 +252,8 @@ def interest_panel(d: Data, f: F) -> Panel | None:
           f"In the 12 months to {f.period(when, 'MONTHLY')}, the central government's interest payments came to "
           f"{f.pct(value, 2)} of GDP{revenue_en}{before_en}."),
         [chart(f, "chart-fiscal-interest", t("Intereses pagados en 12 meses, % del PIB", "Interest paid over 12 months, % of GDP"),
-               lines, since=FLOWS_SHOWN, decimals=2, fmt=lambda x: f.pct(x, 2))],
+               lines, since=FLOWS_SHOWN, decimals=2, fmt=lambda x: f.pct(x, 2),
+            ytitle=f.t("% del PIB", "% of GDP"))],
         t("Dirección de Presupuestos, publicada por el Banco Central: intereses del Gobierno Central total en los últimos 12 "
           "meses sobre el PIB nominal de los últimos cuatro trimestres.",
           "Budget office (Dipres), as published by the Banco Central: the total central government's interest over the last "
@@ -333,7 +337,8 @@ def credit_section(d: Data, f: F) -> Section | None:
               [chart(f, "chart-loans", t("Colocaciones, variación real en 12 meses, %", "Loans, real 12-month change, %"),
                      [(t("Total", "Total"), growth["total"], 1), (t("Comerciales", "Commercial"), growth["business"], 2),
                       (t("Consumo", "Consumer"), growth["consumer"], 3), (t("Vivienda", "Housing"), growth["housing"], 4)],
-                     since="2015-01-01", fmt=lambda v: f.pct(v, signed=True))],
+                     since="2015-01-01", fmt=lambda v: f.pct(v, signed=True),
+                  ytitle=f.t("Variación real en 12 meses, %", "Real 12-month change, %"))],
               t("Saldos de colocaciones de los bancos (balances individuales) deflactados por el IPC.",
                 "Banks' loan stocks (individual balance sheets) deflated by the CPI.")),
         Panel(t("Tasas de los créditos nuevos", "Rates on new loans"),
@@ -344,7 +349,8 @@ def credit_section(d: Data, f: F) -> Section | None:
                 f"year, on commercial loans in pesos {f.pct(commercial_rate)}, and on housing loans, in UF, "
                 f"{f.pct(housing_rate, 2)} real."),
               [chart(f, "chart-loan-rates", t("Tasas de colocación promedio, %", "Average lending rates, %"),
-                     [r for r in rates if r[1] is not None], since="2018-01-01", decimals=1)],
+                     [r for r in rates if r[1] is not None], since="2018-01-01", decimals=1,
+                  ytitle=f.t("Tasa anual, %", "Annual rate, %"))],
               t("Promedios ponderados de las operaciones del mes, nivel nacional. La tasa de vivienda es real (UF). Las demás, "
                 "nominales en pesos.",
                 "Weighted averages of the month's operations, nationwide. The housing rate is real (UF). The others are nominal "
@@ -511,11 +517,13 @@ def delinquency_panel(d: Data, f: F) -> Panel | None:
             f,
             chart(f, "chart-delinquent-people", t("Personas con créditos impagos por 90 días o más, miles",
                                                   "People with loans 90 days or more overdue, thousands"),
-                  [(t("Personas", "People"), people / 1000, 1)], since="2016-01-01", unit="", decimals=0),
+                  [(t("Personas", "People"), people / 1000, 1)], since="2016-01-01", unit="", decimals=0,
+                ytitle=f.t("Miles de personas", "Thousands of people")),
             chart(f, "chart-delinquent-people-change", t("Personas con créditos impagos por 90 días o más, variación en 12 "
                                                          "meses, %", "People with loans 90 days or more overdue, 12-month "
                                                          "change, %"),
-                  [(t("Personas", "People"), year_change(people, "MONTHLY"), 1)], since="2016-01-01", signed=True))],
+                  [(t("Personas", "People"), year_change(people, "MONTHLY"), 1)], since="2016-01-01", signed=True,
+                ytitle=f.t("Variación en 12 meses, %", "12-month change, %")))],
         t("Comisión para el Mercado Financiero, en la base de datos del Banco Central. Personas naturales, hombres y mujeres "
           "sumados.",
           "Comisión para el Mercado Financiero, in the Banco Central's database. Individuals, men and women added."),

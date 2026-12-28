@@ -408,7 +408,8 @@ def tone_section(d: Data, f: F) -> Section | None:
     views = [chart(f, "chart-rpm-tone", t("Tono de cada reunión, de −1 (expansivo) a +1 (restrictivo)",
                                           "Tone of each meeting, from −1 (dovish) to +1 (hawkish)"),
                    lines, since=opens, start=start, unit="", decimals=2, signed=True, xfmt="day", frequency="DAILY",
-                   refs=[{"name": "", "value": 0}], view_years=OPEN_YEARS)]
+                   refs=[{"name": "", "value": 0}], view_years=OPEN_YEARS,
+        ytitle=f.t("Tono", "Tone"))]
     labels = [t("Tono", "Tone")]
     if all(col in frame for col, *_ in THEMES):
         parts = [(t(es, en), frame[col].astype(float), slot, "stack") for col, slot, es, en in THEMES]
@@ -416,7 +417,8 @@ def tone_section(d: Data, f: F) -> Section | None:
         views.append(chart(f, "chart-rpm-themes", t("Tono del comunicado por tema, aporte de cada tema",
                                                     "Statement's tone by theme, each theme's part"),
                            parts, since=opens, start=start, unit="", decimals=2, signed=True, xfmt="day",
-                           frequency="DAILY", view_years=OPEN_YEARS))
+                           frequency="DAILY", view_years=OPEN_YEARS,
+            ytitle=f.t("Tono", "Tone")))
         labels.append(t("Por tema", "By theme"))
     last = frame.iloc[-1]
     when = frame.index[-1]

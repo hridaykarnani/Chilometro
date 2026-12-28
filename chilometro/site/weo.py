@@ -25,6 +25,15 @@ KEY = "weo"  # the picker's key: both language versions share it
 MAX_PICKS = 4  # the palette's four series colors
 CountryPicker = Picker  # the economies the charts draw (chilometro.site.charts.Picker)
 SINCE = "2000-01-01"  # the opening view; the data reach back to 1980
+YTITLES = {  # each indicator's axis: Spanish, English
+    "NGDP_RPCH": ("Variación anual, %", "Annual change, %"),
+    "PCPIPCH": ("Variación anual, %", "Annual change, %"),
+    "LUR": ("% de la fuerza de trabajo", "% of the labor force"),
+    "GGXCNL_NGDP": ("% del PIB", "% of GDP"),
+    "GGXWDG_NGDP": ("% del PIB", "% of GDP"),
+    "BCA_NGDPD": ("% del PIB", "% of GDP"),
+    "PPPPC": ("Dólares internacionales", "International dollars"),
+}
 
 
 def weo_frames(d: Data) -> dict[str, pd.DataFrame]:
@@ -89,7 +98,8 @@ def compare_section(d: Data, f: F) -> Section | None:
         unit = "" if indicator == "PPPPC" else "%"
         c = chart(f, f"chart-weo-{indicator.lower()}", t(es, en), lines, since=SINCE, start="1980-01-01", xfmt="year",
                   frequency="ANNUAL", unit=unit, decimals=decimals, rows=14,
-                  refs=[{"name": "", "value": 0}] if indicator in ("NGDP_RPCH", "GGXCNL_NGDP", "BCA_NGDPD") else None)
+                  refs=[{"name": "", "value": 0}] if indicator in ("NGDP_RPCH", "GGXCNL_NGDP", "BCA_NGDPD") else None,
+                  ytitle=t(*YTITLES[indicator]) if indicator in YTITLES else "")
         c.spec["pool"] = [{"code": code, "name": named[code], **encode(s)} for code, s in pool.items()]
         c.spec["picker"] = KEY
         if first:

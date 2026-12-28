@@ -383,7 +383,8 @@ def nowcast_panel(d: Data, f: F) -> tuple[Panel, list[tuple]] | None:
                            + ([(t(f"Estimación temprana, {month}", f"Early estimate, {month}"),
                                 pd.Series({n.month: est[(target, "early")]}), 4, "points")]
                               if stage == "early" else []),
-                           since=TEST_START, signed=True, rows=24))
+                           since=TEST_START, signed=True, rows=24,
+            ytitle=f.t("Variación en 12 meses, %", "12-month change, %")))
     switch = Switch(views, [t("No minero", "Non-mining"), t("Total", "Total")])
 
     def p_value(p):

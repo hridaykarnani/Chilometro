@@ -86,7 +86,8 @@ def between_firms_panel(d: Data, f: F) -> Panel | None:
          chart(f, "chart-icce-term", t("Plazo promedio de las ventas a crédito, días, 12 meses",
                                        "Average term of sales on credit, days, 12 months"),
                [(t("Plazo promedio", "Average term"), term, 1)], since="2019-01-01", start="2018-01-01", unit="",
-               decimals=1)],
+               decimals=1,
+             ytitle=f.t("Días", "Days"))],
         t("Banco Central de Chile, indicadores de crédito comercial entre empresas (estadística experimental, basada en "
           "las facturas electrónicas de ventas en Chile, sin exportaciones ni importaciones). El plazo es el número de "
           "días entre la emisión de la factura y su vencimiento, no la fecha en que se pagó. Sumas de 12 meses. El plazo "
@@ -120,7 +121,8 @@ def banks_panel(d: Data, f: F) -> Panel | None:
     charts = [chart(f, "chart-trade-loans", t("Créditos de comercio exterior de los bancos, variación real en 12 meses, %",
                                               "Banks' foreign trade loans, real change over 12 months, %"),
                     [(t("Créditos de comercio exterior", "Foreign trade loans"), yoy, 1)], since="2015-01-01",
-                    start="1990-01-01", refs=[{"name": "", "value": 0}], signed=True)]
+                    start="1990-01-01", refs=[{"name": "", "value": 0}], signed=True,
+        ytitle=f.t("Variación real en 12 meses, %", "Real 12-month change, %"))]
     x_flow, m_flow = d("export_credit_flow"), d("import_credit_flow")
     if x_flow is not None and m_flow is not None and len(x_flow) >= 24 and len(m_flow) >= 24:
         # Pesos lent in the month (the Banco Central's table: "miles de millones de pesos"), summed over 12 months.
@@ -140,7 +142,8 @@ def banks_panel(d: Data, f: F) -> Panel | None:
                                                              "billones de pesos",
                                                              "New foreign trade credits, 12-month sum, CLP trillion"),
                             [(t("Exportación", "Exports"), x12 / 1000, 1), (t("Importación", "Imports"), m12 / 1000, 2)],
-                            since="2015-01-01", unit="", decimals=1))
+                            since="2015-01-01", unit="", decimals=1,
+            ytitle=f.t("Billones de pesos", "Trillions of pesos")))
     if exports is not None and imports is not None:
         r_when, x_rate = last(exports)
         _, m_rate = last(imports)
@@ -152,7 +155,8 @@ def banks_panel(d: Data, f: F) -> Panel | None:
                                                            "dólares, %", "Average rate on new dollar foreign trade "
                                                                          "credits, %"),
                             [(t("Exportación", "Exports"), exports, 1), (t("Importación", "Imports"), imports, 2)],
-                            since="2015-01-01", decimals=2))
+                            since="2015-01-01", decimals=2,
+            ytitle=f.t("Tasa anual, %", "Annual rate, %")))
     return Panel(
         t("Bancos y comercio exterior", "Banks and foreign trade"),
         reading, charts,
@@ -200,7 +204,8 @@ def abroad_panel(d: Data, f: F) -> Panel | None:
                                                "Short-term external debt in trade credit, non-financial firms, US$ "
                                                "billions"),
                [(t("Créditos comerciales de corto plazo", "Short-term trade credit"), debt / 1000, 1)],
-               since="2010-01-01", start="2003-01-01", unit="", decimals=1)],
+               since="2010-01-01", start="2003-01-01", unit="", decimals=1,
+            ytitle=f.t("US$ miles de millones", "US$ billions"))],
         t("Banco Central de Chile: deuda externa por sector e instrumento (saldos a fin de mes) y cuenta financiera de la "
           "balanza de pagos, otra inversión, créditos comerciales (flujos mensuales, sumas de 12 meses).",
           "Banco Central de Chile: external debt by sector and instrument (end-of-month stocks) and the balance of "

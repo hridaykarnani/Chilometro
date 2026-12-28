@@ -51,11 +51,13 @@ def households_section(d: Data, f: F) -> Section | None:
                                               "anteriores, %",
                                               "Households' real disposable income, four quarters against the four before, %"),
                [(t("Ingreso disponible real", "Real disposable income"), growth, 1)], since="2015-01-01", xfmt="quarter",
-               frequency="QUARTERLY", rows=8, fmt=lambda x: f.pct(x, 1, True), refs=[{"name": "", "value": 0}]),
+               frequency="QUARTERLY", rows=8, fmt=lambda x: f.pct(x, 1, True), refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Variación anual, %", "Year-on-year change, %")),
          chart(f, "chart-household-saving", t("Ahorro bruto, % del ingreso disponible, promedio de cuatro trimestres",
                                               "Gross saving, % of disposable income, four-quarter average"),
                [(t("Tasa de ahorro", "Saving rate"), saving, 2)], since="2015-01-01", xfmt="quarter",
-               frequency="QUARTERLY", rows=8)],
+               frequency="QUARTERLY", rows=8,
+             ytitle=f.t("% del ingreso disponible", "% of disposable income"))],
         t("Hogares e instituciones privadas sin fines de lucro. Ingreso disponible bruto nominal del Banco Central, dividido "
           "por el deflactor del consumo privado. La tasa de ahorro es la que publica el Banco Central (promedio móvil anual).",
           "Households and non-profit institutions serving households. The Banco Central's nominal gross disposable income, "

@@ -113,7 +113,8 @@ def underutilization_section(d: Data, f: F) -> Section | None:
           f"In {rq} there were {u_en}, {p_en} and {f_en}. Over the year: {en_moves}."),
         [chart(f, "chart-underutilization-people", t("Miles de personas, sin desestacionalizar", "Thousands of people, unadjusted"),
                [(t(es, en), table[key], i + 1) for i, (key, es, en) in enumerate(groups)], since="2018-01-01", unit="",
-               decimals=0)],
+               decimals=0,
+            ytitle=f.t("Miles de personas", "Thousands of people"))],
         t("Encuesta Nacional de Empleo del INE, cuadro de indicadores complementarios.",
           "INE's National Employment Survey, table of complementary indicators."),
     )
@@ -146,7 +147,8 @@ def hours_panel(d: Data, f: F) -> Panel | None:
         [chart(f, "chart-hours", t("Horas a la semana, promedio de los ocupados", "Hours a week, average of the employed"),
                [(t("Efectivas, con ausentes", "Effective, absent included"), table["hours_effective"], 1),
                 (t("Efectivas, sin ausentes", "Effective, absent excluded"), table["hours_effective_present"], 2),
-                (t("Habituales", "Usual"), table["hours_usual"], 3)], since="2018-01-01", unit="", decimals=1)],
+                (t("Habituales", "Usual"), table["hours_usual"], 3)], since="2018-01-01", unit="", decimals=1,
+            ytitle=f.t("Horas a la semana", "Hours a week"))],
         t("ENE del INE, cuadro de horas trabajadas. Las horas efectivas son las de la semana de referencia. Las habituales, "
           "las de una semana normal. Desde 2024 la jornada legal baja por etapas de 45 a 40 horas (Ley 21.561).",
           "INE's ENE, hours-worked table. Effective hours are those of the reference week. Usual hours, those of a normal "
@@ -175,11 +177,13 @@ def informality_section(d: Data, f: F) -> Section | None:
           f"formal employment {formal_en} and informal employment {informal_en}."),
         [chart(f, "chart-informality", t("% de los ocupados, sin desestacionalizar", "% of the employed, unadjusted"),
                [(t("Total", "Total"), table["informality_rate"], 1), (t("Mujeres", "Women"), table["informality_rate_women"], 2),
-                (t("Hombres", "Men"), table["informality_rate_men"], 3)], since="2018-01-01"),
+                (t("Hombres", "Men"), table["informality_rate_men"], 3)], since="2018-01-01",
+            ytitle=f.t("% de los ocupados", "% of the employed")),
          chart(f, "chart-informality-change", t("Ocupados, variación en 12 meses, miles de personas",
                                                 "Employed, 12-month change, thousands of people"),
                [(t("Formales", "Formal"), yearly["formal"], 1), (t("Informales", "Informal"), yearly["informal"], 2)],
-               since="2023-01-01", unit="", decimals=0, signed=True)],
+               since="2023-01-01", unit="", decimals=0, signed=True,
+             ytitle=f.t("Miles de personas", "Thousands of people"))],
         t("Según el INE, tiene un empleo informal quien trabaja como asalariado o en servicio doméstico sin cotizaciones de salud "
           "y pensión por ese empleo, quien trabaja por cuenta propia o es empleador en un negocio del sector informal (sin "
           "registro en el SII) y todo familiar no remunerado. Serie desde julio–septiembre de 2017. Compárense trimestres "
@@ -255,7 +259,8 @@ def age_adjusted_panel(d: Data, f: F) -> Panel | None:
                                           "% of the population aged 15 and over, unadjusted"),
                [(t("Participación observada", "Participation, actual"), rates["participation"], 1),
                 (t("Con las edades de 2019", "With 2019's ages"), rates["participation_adjusted"], 2)],
-               since="2022-01-01")],
+               since="2022-01-01",
+            ytitle=f.t("% de la población de 15 años y más", "% of the population aged 15 and over"))],
         t("Cálculo de Chilómetro con el cuadro por tramo etario de la ENE del INE (15–24, 25–34, 35–44, 45–54, 55–64 y 65 "
           "años y más): la tasa de cada tramo, ponderada por su peso promedio en la población de 15 años y más en 2019. Las "
           "personas de 65 años y más participan mucho menos que las de 25 a 54, y su peso en la población crece.",
@@ -366,7 +371,8 @@ def groups_section(d: Data, f: F) -> Section | None:
               f"In {rq}, the seasonally adjusted unemployment rate was {f.pct(w_now, 1)} for women ({f.pp_between(w_now, w_then)} over "
               f"the year) and {f.pct(m_now, 1)} for men ({f.pp_between(m_now, m_then)})."),
             [chart(f, "chart-unemployment-sex", t("Tasa de desocupación desestacionalizada, %", "Seasonally adjusted unemployment rate, %"),
-                   [(t("Mujeres", "Women"), women, 2), (t("Hombres", "Men"), men, 3)], since="2018-01-01")],
+                   [(t("Mujeres", "Women"), women, 2), (t("Hombres", "Men"), men, 3)], since="2018-01-01",
+                ytitle=f.t("% de la fuerza de trabajo", "% of the labor force"))],
             t("Encuesta Nacional de Empleo del INE, trimestres móviles desestacionalizados por el INE.",
               "INE's employment survey, moving quarters seasonally adjusted by INE."),
         ))
@@ -543,7 +549,8 @@ def prime_age_panel(d: Data, f: F) -> Panel | None:
                                        "Employed aged 25 to 54, % of the population of that age, unadjusted"),
                [(t("De 25 a 54 años", "Aged 25 to 54"), rate, 1)], since="2010-01-01",
                refs=[{"name": t("Promedio 2019", "2019 average"), "value": round(float(rate[rate.index.year == 2019].mean()), 1)}]
-               if (rate.index.year == 2019).any() else None)],
+               if (rate.index.year == 2019).any() else None,
+            ytitle=f.t("% de la población de 25 a 54 años", "% of the population aged 25 to 54"))],
         t("Cálculo de Chilómetro con el cuadro por tramo etario de la ENE del INE (tramos 25–34, 35–44 y 45–54). Compárense "
           "trimestres iguales de años distintos.",
           "Chilómetro's calculation from the age-group table of INE's ENE (groups 25–34, 35–44 and 45–54). Compare the same "
@@ -616,7 +623,8 @@ def flows_section(d: Data, f: F) -> Section | None:
           f"a job." + sex_en + before_en),
         [chart(f, "chart-flows-loss", t("Ocupados que tres meses después estaban desocupados o fuera de la fuerza de trabajo, %",
                                         "Employed who three months later were unemployed or out of the labor force, %"),
-               loss, since="2019-01-01", rows=12),
+               loss, since="2019-01-01", rows=12,
+            ytitle=f.t("% de los ocupados", "% of the employed")),
          chart(f, "chart-flows-finding", t("Desocupados e inactivos que tres meses después tenían empleo, %",
                                            "Unemployed and inactive people who had a job three months later, %"),
                finding, since="2019-01-01", rows=12,
@@ -624,7 +632,8 @@ def flows_section(d: Data, f: F) -> Section | None:
         + ([chart(f, "chart-flows-sex", t("Desocupados que tres meses después tenían empleo, por sexo, %",
                                           "Unemployed people who had a job three months later, by sex, %"),
                   [(t("Mujeres", "Women"), calendar["u_to_e_women"].dropna(), 2),
-                   (t("Hombres", "Men"), calendar["u_to_e_men"].dropna(), 3)], since="2019-01-01", rows=12)]
+                   (t("Hombres", "Men"), calendar["u_to_e_men"].dropna(), 3)], since="2019-01-01", rows=12,
+            ytitle=f.t("% que tenía empleo", "% with a job"))]
            if sex_es else []),
         t(f"Cálculo de Chilómetro con las bases de datos de la ENE del INE: las mismas personas (identificador idrph) en dos "
           f"trimestres móviles separados por tres meses, ponderadas con el factor del primero. Se encontró de nuevo a "
@@ -673,11 +682,13 @@ def claims_panel(d: Data, f: F) -> Panel | None:
             f,
             chart(f, "chart-claims", t("Solicitudes aceptadas, suma de 12 meses, miles", "Accepted claims, 12-month sum, thousands"),
                   [(t("Solicitudes aceptadas", "Accepted claims"), twelve.dropna() / 1000, 1)], since="2015-01-01", unit="",
-                  decimals=0, rows=12),
+                  decimals=0, rows=12,
+                ytitle=f.t("Miles de solicitudes", "Thousands of claims")),
             chart(f, "chart-claims-change", t("Solicitudes aceptadas, suma de 12 meses frente a la de un año antes, %",
                                               "Accepted claims, 12-month sum against a year earlier, %"),
                   [(t("Solicitudes aceptadas", "Accepted claims"), year_change(twelve, "MONTHLY"), 1)], since="2015-01-01",
-                  decimals=0, rows=12, signed=True))],
+                  decimals=0, rows=12, signed=True,
+                ytitle=f.t("Frente a un año antes, %", "Against a year earlier, %")))],
         t("Superintendencia de Pensiones: solicitudes de pago de una prestación por cesantía aceptadas en el mes, todos los "
           "tipos de contrato, con cargo a la cuenta individual o al Fondo de Cesantía Solidario. Entre septiembre de 2020 y "
           "octubre de 2021 rigieron reglas transitorias (Ley 21.263) que flexibilizaron el acceso. Es la cifra más cercana "
@@ -746,7 +757,8 @@ def extra_payments_panel(d: Data, f: F) -> Panel | None:
         [chart(f, "chart-extra-payments", t("Tasa de desocupación y tasa de activación, %", "Unemployment rate and trigger rate, %"),
                [(t("Tasa de desocupación (INE)", "Unemployment rate (INE)"), table["rate"], 1),
                 (t("Tasa de activación (promedio de 4 años + 1 punto)", "Trigger rate (4-year average + 1 point)"),
-                 table["threshold"], 2)], since="2020-01-01", decimals=2, rows=12)],
+                 table["threshold"], 2)], since="2020-01-01", decimals=2, rows=12,
+            ytitle=f.t("% de la fuerza de trabajo", "% of the labor force"))],
         t("Superintendencia de Pensiones, cálculo del artículo 25 de la Ley 19.728: cuando la tasa de desocupación "
           "nacional del INE supera en un punto su promedio de los cuatro años anteriores, quienes reciben pagos del Fondo "
           "de Cesantía Solidario tienen dos giros adicionales. Trimestres móviles sin desestacionalizar, fechados por su "

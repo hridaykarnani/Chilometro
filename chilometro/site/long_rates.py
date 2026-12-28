@@ -163,11 +163,13 @@ def long_rates_section(d: Data, f: F) -> Section | None:
     levels = chart(f, "chart-10y-us", t("Tasas a 10 años, %", "10-year yields, %"),
                    [(t("Chile, en pesos", "Chile, in pesos"), d("bcp_10y"), 1),
                     (t("Estados Unidos, Tesoro", "United States, Treasury"), d.us_yield("dgs10"), 2)],
-                   since=f"{since}-01-01", start="2005-01-01", xfmt="day", frequency="DAILY", decimals=2)
+                   since=f"{since}-01-01", start="2005-01-01", xfmt="day", frequency="DAILY", decimals=2,
+        ytitle=f.t("Tasa anual, %", "Annual rate, %"))
     spread = chart(f, "chart-10y-us-gap", t("Tasa chilena menos la de Estados Unidos, promedio mensual, pb",
                                             "Chilean yield minus the US yield, monthly average, bp"),
                    [(t("Diferencia", "Gap"), r.gap, 1)], since=f"{since}-01-01", start="2005-01-01", decimals=0,
-                   unit=t(" pb", " bp"), refs=[{"name": "", "value": 0}])
+                   unit=t(" pb", " bp"), refs=[{"name": "", "value": 0}],
+        ytitle=f.t("Puntos base", "Basis points"))
     views, labels = [levels, spread], [t("Tasas", "Yields"), t("Diferencia", "Gap")]
     corr_es = corr_en = ""
     note_es = note_en = ""
@@ -183,7 +185,8 @@ def long_rates_section(d: Data, f: F) -> Section | None:
                 "Observed dollar, 12-month change (positive: a weaker peso)"), r.together["dollar"], 2)],
             since=r.corr_span[0].strftime("%Y-%m-%d"), start=r.scales["start"].strftime("%Y-%m-%d"), unit="",
             decimals=1, signed=True,
-            refs=[{"name": "", "value": 0}]))
+            refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Desviaciones estándar", "Standard deviations")))
         labels.append(t("Diferencia y dólar", "Gap and dollar"))
         first, last_month = f.period(r.corr_span[0], "MONTHLY"), f.period(r.corr_span[1], "MONTHLY")
         c = r.correlation

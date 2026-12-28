@@ -241,7 +241,8 @@ def debt_section(d: Data, f: F) -> Section | None:
                    lines, since=opens, start=opens, decimals=1,
                    xfmt="year", frequency="ANNUAL", rows=40, fmt=lambda v: f.pct(v, 1),
                    refs=[{"name": t("Ancla (45%)", "Anchor (45%)"), "value": DEBT_ANCHOR,
-                          "label": t("Ancla, 45%", "Anchor, 45%")}])
+                          "label": t("Ancla, 45%", "Anchor, 45%")}],
+        ytitle=f.t("% del PIB", "% of GDP"))
     survey = pd.Timestamp(data["survey"] + "-01") if data["survey"] else None
     title = report_title(f, data["report"])
     past_es = past_en = ""

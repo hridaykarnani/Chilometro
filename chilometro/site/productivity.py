@@ -77,12 +77,14 @@ def productivity_section(d: Data, f: F) -> Section | None:
                   [(t("Por hora trabajada", "Per hour worked"), index_2019(four["per_hour"]), 1),
                    (t("Por persona ocupada", "Per person employed"), index_2019(four["per_worker"]), 2)],
                   since="2010-01-01", xfmt="quarter", frequency="QUARTERLY", unit="", decimals=1, rows=12,
-                  refs=[{"name": "2019", "value": 100}]),
+                  refs=[{"name": "2019", "value": 100}],
+                ytitle=f.t("Índice, 2019 = 100", "Index, 2019 = 100")),
             chart(f, "chart-productivity-yoy", t("Variación frente al mismo trimestre del año anterior, %",
                                                  "Change from the same quarter a year earlier, %"),
                   [(t("Por hora trabajada", "Per hour worked"), frame["per_hour_yoy"], 1),
                    (t("Por persona ocupada", "Per person employed"), frame["per_worker_yoy"], 2)],
-                  since="2010-01-01", xfmt="quarter", frequency="QUARTERLY", rows=12, signed=True))],
+                  since="2010-01-01", xfmt="quarter", frequency="QUARTERLY", rows=12, signed=True,
+                ytitle=f.t("Variación anual, %", "Year-on-year change, %")))],
         t("Productividad aparente del trabajo: el PIB trimestral a precios encadenados del Banco Central dividido por las horas "
           "efectivas trabajadas a la semana según la ENE del INE (ocupados que declararon horas por su promedio de horas "
           "efectivas, incluidos los ausentes) o por los ocupados, en el trimestre calendario. Sin ajustar por composición ni "
@@ -165,7 +167,8 @@ def sectors_jobs_section(d: Data, f: F) -> Section | None:
         t("Empleo por sector", "Employment by sector"),
         t(lead_es + gain_es + loss_es, lead_en + gain_en + loss_en),
         [chart(f, "chart-sector-jobs", t("Variación del empleo en 12 meses, miles de personas", "12-month change in employment, thousands"),
-               lines, since="2023-01-01", unit="", decimals=0, signed=True, refs=[{"name": "", "value": 0}])],
+               lines, since="2023-01-01", unit="", decimals=0, signed=True, refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Miles de personas", "Thousands of people"))],
         t("Cuatro sectores grandes. La tabla tiene los veinte, sin los organismos extraterritoriales.",
           "Four large sectors. The table has all twenty, leaving out extraterritorial bodies."),
     )]

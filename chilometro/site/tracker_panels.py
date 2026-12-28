@@ -147,7 +147,8 @@ def gdp_tracker_panel(d: Data, f: F) -> Panel | None:
     if yearly:  # beside it, the same quarters over 12 months
         charts.append(chart(f, "chart-gdp-tracker-yoy", t("PIB, variación en 12 meses, %", "GDP, 12-month change, %"),
                             yearly, since="2022-01-01", xfmt="quarter", frequency="QUARTERLY",
-                            fmt=lambda v: f.pct(v, signed=True)))
+                            fmt=lambda v: f.pct(v, signed=True),
+            ytitle=f.t("Variación en 12 meses, %", "12-month change, %")))
     return Panel(t(f"PIB del {quarter}", f"GDP in {quarter}"), reading, charts, note)
 
 
@@ -358,19 +359,22 @@ def regions_section(d: Data, f: F) -> Section | None:
     recent = dict(since="2022-01-01", view_years=4)
     views = [region_chart(f, d, "chart-unemployment-regions",
                           t("Tasa de desocupación, %, sin desestacionalizar", "Unemployment rate, %, unadjusted"),
-                          (gray, national), {code: d(f"unemp_r{code}") for code, _ in REGIONS}, **recent)]
+                          (gray, national), {code: d(f"unemp_r{code}") for code, _ in REGIONS}, **recent,
+        ytitle=f.t("% de la fuerza de trabajo", "% of the labor force"))]
     labels = [t("Desocupación", "Unemployment")]
     if jobs:
         views.append(region_chart(
             f, d, "chart-employment-regions", t("Ocupados, variación en 12 meses, %", "Employed persons, 12-month change, %"),
             (gray, year_change(d("employed_nsa"), "MONTHLY")),
             {code: year_change(d(f"employed_r{code}"), "MONTHLY") for code, _ in REGIONS},
-            signed=True, refs=[{"name": "", "value": 0}], **recent))
+            signed=True, refs=[{"name": "", "value": 0}], **recent,
+            ytitle=f.t("Variación en 12 meses, %", "12-month change, %")))
         labels.append(t("Empleo", "Employment"))
     if informal:
         views.append(region_chart(f, d, "chart-informality-regions",
                                   t("Tasa de ocupación informal, %", "Informal employment rate, %"),
-                                  (gray, national_informal), informal, **recent))
+                                  (gray, national_informal), informal, **recent,
+            ytitle=f.t("% de los ocupados", "% of the employed")))
         labels.append(t("Informalidad", "Informality"))
     switch = Switch(views, labels, 0)
     picker = region_picker(f, d, switch.key)
@@ -513,11 +517,13 @@ def home_sales_panel(d: Data, f: F) -> Panel | None:
             chart(f, "chart-home-sales", t("Índice de compraventas, promedio de cuatro trimestres (2008 = 100)",
                                            "Home sales index, four-quarter average (2008 = 100)"),
                   [(t("Compraventas de viviendas", "Home sales"), average, 1)], since="2012-01-01", xfmt="quarter",
-                  frequency="QUARTERLY", unit="", decimals=1, rows=12),
+                  frequency="QUARTERLY", unit="", decimals=1, rows=12,
+                ytitle=f.t("Índice, 2008 = 100", "Index, 2008 = 100")),
             chart(f, "chart-home-sales-change", t("Compraventas, últimos cuatro trimestres frente a los cuatro anteriores, %",
                                                   "Home sales, last four quarters against the four before, %"),
                   [(t("Compraventas de viviendas", "Home sales"), year_change(average, "QUARTERLY"), 1)], since="2012-01-01",
-                  xfmt="quarter", frequency="QUARTERLY", rows=12, signed=True))],
+                  xfmt="quarter", frequency="QUARTERLY", rows=12, signed=True,
+                ytitle=f.t("Variación anual, %", "Year-on-year change, %")))],
         t("Indicador de ventas efectivas de viviendas del Banco Central: compraventas de casas y departamentos, nuevos y "
           "usados, registradas por el Servicio de Impuestos Internos, como índice (promedio de 2008 = 100). Se publica con "
           "varios meses de rezago.",
@@ -619,7 +625,8 @@ def permits_panel(d: Data, f: F) -> Panel | None:
         f,
         chart(f, "chart-permits-dwellings", t("Viviendas autorizadas en obras nuevas, suma de 12 meses (miles)",
                                               "Dwellings authorized in new works, 12-month sum (thousands)"),
-              [(dwelling_name, dwellings / 1000, 1)], since="2010-01-01", unit="", decimals=1, rows=24),
+              [(dwelling_name, dwellings / 1000, 1)], since="2010-01-01", unit="", decimals=1, rows=24,
+            ytitle=f.t("Miles de viviendas", "Thousands of dwellings")),
         chart(f, "chart-permits-dwellings-change", t("Viviendas autorizadas, suma de 12 meses frente a la de un año antes, %",
                                                      "Dwellings authorized, 12-month sum against a year earlier, %"),
               [(dwelling_name, year_change(dwellings, "MONTHLY"), 1)], since="2010-01-01", rows=24, signed=True,
@@ -629,12 +636,14 @@ def permits_panel(d: Data, f: F) -> Panel | None:
             f,
             chart(f, "chart-permits-area", t("Superficie autorizada en obras nuevas por destino, suma de 12 meses (millones de "
                                              "m²)", "Floor area authorized in new works by use, 12-month sum (million m²)"),
-                  areas, since="2010-01-01", unit="", decimals=2, rows=24),
+                  areas, since="2010-01-01", unit="", decimals=2, rows=24,
+                ytitle=f.t("Millones de m²", "Million m²")),
             chart(f, "chart-permits-area-change", t("Superficie autorizada por destino, suma de 12 meses frente a la de un año "
                                                     "antes, %", "Floor area authorized by use, 12-month sum against a year "
                                                     "earlier, %"),
                   [(name, year_change(area, "MONTHLY"), slot) for name, area, slot in areas], since="2010-01-01", rows=24,
-                  signed=True)))
+                  signed=True,
+                ytitle=f.t("Frente a un año antes, %", "Against a year earlier, %"))))
     return Panel(
         t("Permisos de edificación", "Building permits"),
         t(reading_es, reading_en),
@@ -897,26 +906,30 @@ def regional_gdp_section(d: Data, f: F) -> Section | None:
     views = [region_chart(f, d, "chart-gdp-regions", t("PIB, trimestre frente al mismo de un año antes, %",
                                                         "GDP, quarter against the same one a year earlier, %"),
                           (gray, yoy("gdp_regionalized")), {code: yoy(f"gdp_r{code}") for code, _ in GDP_REGIONS},
-                          **recent, **quarterly),
+                          **recent, **quarterly,
+        ytitle=f.t("Variación anual, %", "Year-on-year change, %")),
              region_chart(f, d, "chart-gdp-regions-4q", t("PIB, últimos cuatro trimestres frente a los cuatro anteriores, %",
                                                            "GDP, last four quarters against the four before, %"),
                           (gray, four_quarter_growth(regionalized)),
                           {code: four_quarter_growth(d(f"gdp_r{code}")) for code, _ in GDP_REGIONS},
-                          since="2015-01-01", **quarterly)]
+                          since="2015-01-01", **quarterly,
+                 ytitle=f.t("Variación anual, %", "Year-on-year change, %"))]
     labels = [t("PIB", "GDP"), t("PIB en cuatro trimestres", "GDP over four quarters")]
     if consumption:
         views.append(region_chart(f, d, "chart-consumption-regions",
                                   t("Consumo de los hogares, trimestre frente al mismo de un año antes, %",
                                     "Household consumption, quarter against the same one a year earlier, %"),
                                   (gray, yoy("cons_regionalized")), {code: yoy(f"cons_r{code}") for code, _ in GDP_REGIONS},
-                                  **recent, **quarterly))
+                                  **recent, **quarterly,
+            ytitle=f.t("Variación anual, %", "Year-on-year change, %")))
         labels.append(t("Consumo", "Consumption"))
     if exports_table is not None:
         views.append(region_chart(f, d, "chart-exports-regions",
                                   t("Exportaciones de bienes, volumen, trimestre frente al mismo de un año antes, %",
                                     "Goods exports, volume, quarter against the same one a year earlier, %"),
                                   (gray, yoy("exports_regionalized")),
-                                  {code: yoy(f"exports_r{code}") for code, _ in GDP_REGIONS}, **recent, **quarterly))
+                                  {code: yoy(f"exports_r{code}") for code, _ in GDP_REGIONS}, **recent, **quarterly,
+            ytitle=f.t("Variación anual, %", "Year-on-year change, %")))
         labels.append(t("Exportaciones", "Exports"))
     switch = Switch(views, labels, 0)
     picker = region_picker(f, d, switch.key)
@@ -984,7 +997,8 @@ def power_construction_panel(d: Data, f: F) -> Panel | None:
     return Panel(
         t("Electricidad y construcción", "Power and construction"), reading,
         [chart(f, "chart-power-construction", t("Variación en 12 meses, %", "12-month change, %"), lines,
-               since="2019-01-01", fmt=lambda x: f.pct(x, 1, True), refs=[{"name": "", "value": 0}])],
+               since="2019-01-01", fmt=lambda x: f.pct(x, 1, True), refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))],
         t("Generación eléctrica total del Coordinador Eléctrico Nacional e Índice mensual de actividad de la construcción "
           "(Imacon, base 2014) de la Cámara Chilena de la Construcción, ambos publicados en la BDE del Banco Central. Cada "
           "mes se compara con el mismo mes del año anterior.",
@@ -1049,7 +1063,8 @@ def invoices_panel(d: Data, f: F):
           f"{'higher' if value >= 0 else 'lower'} than a year earlier in current pesos{cpi_en}. They are sales between "
           f"firms, so their prices are closer to producer prices than to the CPI."),
         [chart(f, "chart-invoices", t("Variación en 12 meses, %", "12-month change, %"), lines, since="2019-01-01",
-               fmt=lambda x: f.pct(x, 1, True), refs=[{"name": "", "value": 0}])],
+               fmt=lambda x: f.pct(x, 1, True), refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))],
         t("Indicador de compraventas por actividad económica (CVAE), estadística experimental del Banco Central de Chile, "
           "publicada unas tres semanas después de cada mes: antes que el Imacec del mismo mes. Puede revisarse.",
           "Purchases and sales by economic activity (CVAE), an experimental statistic of the Banco Central de Chile, "

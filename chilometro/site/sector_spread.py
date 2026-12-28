@@ -131,7 +131,8 @@ def spread_panel(d: Data, f: F) -> Panel | None:
                          [(t("Dispersión", "Dispersion"), frame["dispersion"], 1)],
                          since="2014-01-01", unit="", decimals=1,
                          refs=[{"name": t(f"Promedio {years}", f"{years} average"), "value": round(dispersion_base, 2)}]
-                         if _ok(dispersion_base) else None)
+                         if _ok(dispersion_base) else None,
+        ytitle=f.t("Puntos porcentuales", "Percentage points"))
     return Panel(
         t("Amplitud y dispersión", "Breadth and dispersion"),
         t(reading_es, reading_en),

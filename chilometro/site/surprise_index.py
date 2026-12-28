@@ -279,7 +279,8 @@ def surprises_section(d: Data, f: F) -> Section | None:
                   [(t("Inflación: IPC frente a la EOF", "Inflation: CPI against the EOF"), s.frame["cpi"], 2),
                    (t("Actividad: Imacec frente a la EEE", "Activity: IMACEC against the EEE"), s.frame["imacec"], 1)],
                   since=SHOW_FROM, start=HISTORY_FROM, unit="", decimals=2, signed=True,
-                  refs=[{"name": "", "value": 0}])
+                  refs=[{"name": "", "value": 0}],
+        ytitle=f.t("Desviaciones estándar", "Standard deviations"))
     panels = [Panel(
         t("Datos frente a las encuestas", "Data against the surveys"), data_reading(f, s), [lines],
         t(f"Cada sorpresa es la cifra publicada menos la mediana de la encuesta del Banco Central: la variación mensual "

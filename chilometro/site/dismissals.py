@@ -61,7 +61,8 @@ def dismissals_panel(d: Data, f: F) -> Panel | None:
                                                   "Workers in notices of dismissal for the firm's needs, thousands"),
                    [(t("Cada mes", "Each month"), frame["art161"] / 1e3, 1),
                     (t("Promedio de 12 meses", "12-month average"), average / 1e3, 2)],
-                   since=f"{frame.index[0].year}-01-01", unit="", decimals=1)
+                   since=f"{frame.index[0].year}-01-01", unit="", decimals=1,
+        ytitle=f.t("Miles de trabajadores", "Thousands of workers"))
     changes = chart(f, "chart-dismissals", t("Trabajadores en cartas de despido, variación en 12 meses, %",
                                              "Workers in dismissal notices, 12-month change, %"),
                     [(t("Necesidades de la empresa", "Firm's needs"), frame["art161_yoy"], 1),

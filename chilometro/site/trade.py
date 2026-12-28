@@ -167,7 +167,8 @@ def trade_page(d: Data, f: F) -> Page:
                                                  "Last 3 months against a year earlier and each sector's contribution, "
                                                  "percentage points"),
                    growth, since="2021-01-01", unit=" pp", signed=True, fmt=lambda v: f.pp(v),
-                   refs=[{"name": "", "value": 0}])],
+                   refs=[{"name": "", "value": 0}],
+                 ytitle=f.t("Puntos porcentuales", "Percentage points"))],
             t("Sumas de 12 meses para quitar la estacionalidad. La variación compara tres meses con los mismos tres de un año "
               "antes, y las barras apiladas suman la del total (la línea). Valores en dólares corrientes: mezclan precios "
               "(sobre todo el del cobre) y volúmenes.",
@@ -202,13 +203,15 @@ def trade_page(d: Data, f: F) -> Page:
               f"{f.moved(yoy1(m['capital'], when), *PLURAL)}, and consumer goods imports "
               f"{f.moved(yoy1(m['consumer'], when), *PLURAL)}."),
             [chart(f, "chart-imports-type", t(f"Importaciones por tipo, {months_label}", f"Imports by type, {months_label}"),
-                   lines, since="2015-01-01", unit="", decimals=1),
+                   lines, since="2015-01-01", unit="", decimals=1,
+                ytitle=f.t("US$ miles de millones", "US$ billions")),
              chart(f, "chart-imports-growth", t("Variación de los últimos 3 meses frente a un año antes y aporte de cada "
                                                  "tipo, puntos porcentuales",
                                                  "Last 3 months against a year earlier and each type's contribution, "
                                                  "percentage points"),
                    growth, since="2021-01-01", unit=" pp", signed=True, fmt=lambda v: f.pp(v),
-                   refs=[{"name": "", "value": 0}])],
+                   refs=[{"name": "", "value": 0}],
+                 ytitle=f.t("Puntos porcentuales", "Percentage points"))],
             t("Combustibles incluye petróleo, diésel, gas, otros energéticos y lubricantes, y forma parte de los bienes "
               "intermedios. Las barras apiladas suman la variación del total (la línea).",
               "Fuel includes oil, diesel, gas, other energy products and lubricants, and is part of intermediate goods. The "
@@ -233,7 +236,8 @@ def trade_page(d: Data, f: F) -> Page:
               + f"{month_balance(f, x['total'], fob, when, 'en')}."),
             [chart(f, "chart-trade-balance", t(f"Exportaciones menos importaciones, ambas FOB, {months_label}",
                                                f"Exports minus imports, both FOB, {months_label}"),
-                   [(t("Saldo", "Balance"), billions(balance), 1)], since="2010-01-01", unit="", decimals=1)],
+                   [(t("Saldo", "Balance"), billions(balance), 1)], since="2010-01-01", unit="", decimals=1,
+                ytitle=f.t("US$ miles de millones", "US$ billions"))],
             t("Las importaciones se miden aquí FOB, sin fletes ni seguros, como en la balanza comercial del Banco Central. "
               "En las secciones de arriba van CIF.",
               "Imports are measured FOB here, without freight and insurance, as in the Banco Central's trade balance. The "
@@ -266,7 +270,8 @@ def trade_page(d: Data, f: F) -> Page:
               f"from the same periods a year earlier."),
             [chart(f, "chart-trade-weekly", t("Suma de 4 períodos semanales, US$ millones", "Sum of 4 weekly periods, US$ million"),
                    [(t(es, en), four[key], i + 1) for i, (key, es, en, *_) in enumerate(weekly_rows)],
-                   since="2024-01-01", xfmt="day", frequency="DAILY", unit="", decimals=0)],
+                   since="2024-01-01", xfmt="day", frequency="DAILY", unit="", decimals=0,
+                ytitle=f.t("US$ millones", "US$ million"))],
             t("Las cifras semanales se revisan cuando sale el dato mensual.", "Weekly figures are revised when the monthly data come out."),
         )], [grid]))
 
@@ -290,7 +295,8 @@ def trade_page(d: Data, f: F) -> Page:
                 chart(f, "chart-copper-volume-change", t("Suma de 12 meses frente a la de un año antes, %",
                                                          "12-month sum against a year earlier, %"),
                       [(t("Producción", "Output"), year_change(p12, "MONTHLY"), 1),
-                       (t("Exportaciones", "Exports"), year_change(e12, "MONTHLY"), 2)], since="2015-01-01", signed=True))],
+                       (t("Exportaciones", "Exports"), year_change(e12, "MONTHLY"), 2)], since="2015-01-01", signed=True,
+                    ytitle=f.t("Frente a un año antes, %", "Against a year earlier, %")))],
             t("Cochilco, republicado por el Banco Central. Producción de las minas y exportaciones, en miles de toneladas "
               "de cobre fino.",
               "Cochilco, republished by the Banco Central. Mine output and exports, in thousand tonnes of fine copper."),
@@ -307,7 +313,8 @@ def trade_page(d: Data, f: F) -> Page:
               f"{'deficit' if value < 0 else 'surplus'} of {f.pct(abs(value))} of GDP."),
             [chart(f, "chart-current-account", t("Cuenta corriente, % del PIB, últimos 12 meses", "Current account, % of GDP, last 12 months"),
                    [(t("Cuenta corriente", "Current account"), ca_gdp, 1)], since="2008-01-01", xfmt="quarter",
-                   frequency="QUARTERLY", refs=[{"name": "", "value": 0}], fmt=lambda v: f.pct(v, signed=True))],
+                   frequency="QUARTERLY", refs=[{"name": "", "value": 0}], fmt=lambda v: f.pct(v, signed=True),
+                ytitle=f.t("% del PIB", "% of GDP"))],
             t("Balanza de pagos del Banco Central. Un déficit significa que el país gasta e invierte más de lo que ahorra y lo "
               "financia con el exterior.",
               "The Banco Central's balance of payments. A deficit means the country spends and invests more than it saves and "
@@ -327,12 +334,14 @@ def trade_page(d: Data, f: F) -> Page:
                     f,
                     chart(f, "chart-tot-trade", t("Términos de intercambio, índice 2018 = 100", "Terms of trade, index 2018 = 100"),
                           [(t("Términos de intercambio", "Terms of trade"), tot, 2)], since="2008-01-01", xfmt="quarter",
-                          frequency="QUARTERLY", unit="", decimals=1),
+                          frequency="QUARTERLY", unit="", decimals=1,
+                        ytitle=f.t("Índice, 2018 = 100", "Index, 2018 = 100")),
                     chart(f, "chart-tot-trade-change", t("Términos de intercambio, variación frente al mismo trimestre del año "
                                                          "anterior, %", "Terms of trade, change from the same quarter a year "
                                                          "earlier, %"),
                           [(t("Términos de intercambio", "Terms of trade"), year_change(tot, "QUARTERLY"), 2)],
-                          since="2008-01-01", xfmt="quarter", frequency="QUARTERLY", signed=True))],
+                          since="2008-01-01", xfmt="quarter", frequency="QUARTERLY", signed=True,
+                        ytitle=f.t("Variación anual, %", "Year-on-year change, %")))],
                 t("Cuentas nacionales del Banco Central.", "The Banco Central's national accounts."),
             ))
         sections.append(Section("cuenta-corriente", t("Cuenta corriente", "Current account"), t(
@@ -433,12 +442,14 @@ def commodities_panel(d: Data, f: F) -> Panel | None:
             f,
             chart(f, "chart-commodities", t(f"Índice, promedio de {BASE_YEAR} = 100", f"Index, {BASE_YEAR} average = 100"),
                   [line for line in lines if line[1] is not None], since="2016-01-01", xfmt="day", frequency="DAILY", unit="",
-                  decimals=0, refs=[{"name": "", "value": 100}]),
+                  decimals=0, refs=[{"name": "", "value": 100}],
+                ytitle=f.t(f"Índice, {BASE_YEAR} = 100", f"Index, {BASE_YEAR} = 100")),
             chart(f, "chart-commodities-change", t("Precio, variación frente al mismo día de un año antes, %",
                                                    "Price, change from the same day a year earlier, %"),
                   [(t(es, en), year_change(history[key], "DAILY"), i + 1)
                    for i, (key, es, en, unit, dec, s) in enumerate(present)],
-                  since="2016-01-01", xfmt="day", frequency="DAILY", decimals=0, signed=True))],
+                  since="2016-01-01", xfmt="day", frequency="DAILY", decimals=0, signed=True,
+                ytitle=f.t("Variación en 12 meses, %", "12-month change, %")))],
         t((f"Cobre: desde el {f.day(lme_from)}, el precio contado oficial de la Bolsa de Metales de Londres que publica "
            "Cochilco. Antes, el precio de referencia diario del Banco Central y, hasta septiembre de 2012, sus promedios "
            "mensuales. " if lme_from is not None else
@@ -527,7 +538,8 @@ def lithium_panel(d: Data, f: F) -> Panel | None:
                   ytitle=f.t("US$ millones", "US$ million")),
             chart(f, "chart-lithium-exports-change", t("Suma de 12 meses frente a la de un año antes, %",
                                                        "12-month sum against a year earlier, %"),
-                  changes, since="2018-01-01", decimals=0, signed=True))],
+                  changes, since="2018-01-01", decimals=0, signed=True,
+                ytitle=f.t("Frente a un año antes, %", "Against a year earlier, %")))],
         note,
     )
 

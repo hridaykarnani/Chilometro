@@ -107,7 +107,8 @@ def income_section(d: Data, f: F) -> Section | None:
                      "Real national income and GDP, change from the same quarter a year earlier, %"),
                    [(t("Ingreso nacional bruto disponible", "Gross national disposable income"), frame["income"], 1),
                     (t("PIB", "GDP"), frame["gdp"], 2)],
-                   since="2010-01-01", xfmt="quarter", frequency="QUARTERLY", signed=True, refs=[{"name": "", "value": 0}])
+                   since="2010-01-01", xfmt="quarter", frequency="QUARTERLY", signed=True, refs=[{"name": "", "value": 0}],
+        ytitle=f.t("Variación anual, %", "Year-on-year change, %"))
     return Section("ingreso", t("Ingreso nacional", "National income"), t(
         "Lo que el país puede gastar frente a lo que produce.", "What the country can spend against what it produces."), [Panel(
         t("Ingreso nacional y PIB", "National income and GDP"), reading,

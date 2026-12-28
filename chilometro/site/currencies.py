@@ -135,7 +135,8 @@ def currencies_section(d: Data, f: F) -> Section | None:
         [chart(f, "chart-currencies", t(f"Valor en dólares, índice ({f.day(base)} = 100)",
                                         f"Value in dollars, index ({f.day(base)} = 100)"),
                lines, since=f"{base:%Y-%m-%d}", start=f"{index.index[0]:%Y-%m-%d}", xfmt="day", frequency="DAILY",
-               refs=[{"name": "", "value": 100}], decimals=1, unit="", rows=12, view_years=2)],
+               refs=[{"name": "", "value": 100}], decimals=1, unit="", rows=12, view_years=2,
+            ytitle=f.t(f"Índice, {f.day(base)} = 100", f"Index, {f.day(base)} = 100"))],
         t("Banco Central de Chile: tipo de cambio de cada moneda por dólar. El peso chileno es el dólar observado. El valor "
           "en dólares es el inverso de esa cotización, así que un alza es una moneda más fuerte. El Banco Central fecha "
           "cada cotización por el día hábil en que rige, el siguiente al del mercado, y aquí va en el día del mercado. Las "

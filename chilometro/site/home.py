@@ -495,7 +495,8 @@ def q_inflation(d: Data, f: F) -> Panel:
     ) + pace_sentence(d, f) + cpi_surprise_sentence(d, f)
     charts = [chart(f, "chart-inflation", f.t("Variación en 12 meses, %", "12-month change, %"),
                     [(f.t("IPC", "CPI"), cpi, 1), (f.t("IPC sin volátiles", "CPI excluding volatile items"), core, 2)],
-                    since="2018-01-01", refs=[{"name": f.t("Meta", "Target"), "value": 3}])]
+                    since="2018-01-01", refs=[{"name": f.t("Meta", "Target"), "value": 3}],
+        ytitle=f.t("Variación en 12 meses, %", "12-month change, %"))]
     if parts is not None and not parts.empty:
         charts.append(contribution_chart(f, parts, "chart-home-cpi-parts"))
     return Panel(
@@ -572,7 +573,8 @@ def q_labor(d: Data, f: F) -> Panel:
     if women is not None and men is not None:
         lines += [(f.t("Mujeres", "Women"), women, 2), (f.t("Hombres", "Men"), men, 3)]
     charts = [chart(f, "chart-unemployment", f.t("Tasa de desocupación, %, desestacionalizada", "Unemployment rate, %, seasonally adjusted"),
-                    lines, since="2018-01-01")]
+                    lines, since="2018-01-01",
+        ytitle=f.t("% de la fuerza de trabajo", "% of the labor force"))]
     if ages is not None and "15-24" in ages:
         charts.append(age_chart(f, ages, "chart-home-unemployment-age"))
     return Panel(
@@ -671,11 +673,13 @@ def q_activity(d: Data, f: F) -> Panel:
         [chart(f, "chart-activity", f.t("Variación del Imacec en 12 meses, %", "IMACEC, 12-month change, %"),
                [(f.t("Imacec no minero", "Non-mining IMACEC"), nm_yoys, 1), (f.t("Imacec total", "Total IMACEC"), total_yoys, 2)],
                since="2023-01-01", view_years=3, signed=True, fmt=lambda x: f.pct(x, signed=True),
-               refs=[{"name": "", "value": 0}]),
+               refs=[{"name": "", "value": 0}],
+            ytitle=f.t("Variación en 12 meses, %", "12-month change, %")),
          chart(f, "chart-home-sectors", f.t("Variación del Imacec en 12 meses y aporte de cada sector, puntos porcentuales",
                                             "IMACEC's 12-month change and each sector's contribution, percentage points"),
                imacec_stack(d, f), since="2023-01-01", start="2014-01-01", unit=" pp", decimals=1, signed=True,
-               fmt=lambda v: f.pp(v), refs=[{"name": "", "value": 0}])],
+               fmt=lambda v: f.pp(v), refs=[{"name": "", "value": 0}],
+             ytitle=f.t("Puntos porcentuales", "Percentage points"))],
         f.t("Variaciones en 12 meses de las series originales, como las informa el Banco Central. Aportes por sector: los "
             "que publica el Banco Central. Las barras apiladas suman la variación del Imacec (la línea del primer gráfico), "
             "con el resto de bienes y los impuestos sobre los productos juntos en gris. El Imacec se revisa a medida que "
