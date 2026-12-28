@@ -558,6 +558,21 @@ def prime_age_panel(d: Data, f: F) -> Panel | None:
     )
 
 
+def flow_levels(d: Data, table: pd.DataFrame) -> pd.DataFrame | None:
+    """The flows between employment and unemployment in thousands of people: each pair's rate (of the first quarter's
+    employed or unemployed) times INE's published level for that first quarter (data/ine/ene_underutilization.csv).
+    Indexed by the second quarter's month, as the rates. None without the levels."""
+    stocks = d.ene("underutilization")
+    if stocks is None or not {"employed", "unemployed"} <= set(stocks.columns):
+        return None
+    employed = table["from_month"].map(stocks["employed"])
+    unemployed = table["from_month"].map(stocks["unemployed"])
+    levels = pd.DataFrame({"e_to_u": table["e_to_u"].to_numpy() * employed.to_numpy() / 100,
+                           "u_to_e": table["u_to_e"].to_numpy() * unemployed.to_numpy() / 100},
+                          index=pd.DatetimeIndex(table["month"])).dropna()
+    return levels if len(levels) >= 4 else None
+
+
 def flows_section(d: Data, f: F) -> Section | None:
     """Flows between employment, unemployment and inactivity from INE's ENE microdata (data/ine/ene_flows.csv,
     written by scripts/pull_ine_ene_flows.py): the same people three months apart."""
@@ -609,6 +624,14 @@ def flows_section(d: Data, f: F) -> Section | None:
                      f"menos de {f.pct(MIN_MATCHED, 0)}")
         found_en += f". {omitted} pair{'s' if omitted > 1 else ''} with fewer than {f.pct(MIN_MATCHED, 0)} found {'are' if omitted > 1 else 'is'} left out"
     calendar = table.set_index("month")
+    levels = flow_levels(d, table)
+    levels_es = levels_en = ""
+    if levels is not None and levels.index[-1] == latest["month"]:
+        out, back = levels.iloc[-1]["e_to_u"], levels.iloc[-1]["u_to_e"]
+        levels_es = (f" Son unas {f.num(out, 0)} mil personas que pasaron del empleo al desempleo y unas {f.num(back, 0)} mil "
+                     f"que hicieron el camino inverso.")
+        levels_en = (f" That is about {f.num(out, 0)} thousand people who went from a job to unemployment and about "
+                     f"{f.num(back, 0)} thousand who went the other way.")
     loss = [(t("De ocupado a desocupado", "Employed to unemployed"), calendar["e_to_u"], 1),
             (t("De ocupado a fuera de la fuerza de trabajo", "Employed to out of the labor force"), calendar["e_to_n"], 2)]
     finding = [(t("De desocupado a ocupado", "Unemployed to employed"), calendar["u_to_e"], 1),
@@ -617,11 +640,17 @@ def flows_section(d: Data, f: F) -> Section | None:
         t("Flujos del mercado laboral", "Labor market flows"),
         t(f"Entre {q0} y {q1}, {f.pct(latest['e_to_u'], 1)} de los ocupados quedó desocupado y {f.pct(latest['e_to_n'], 1)} "
           f"salió de la fuerza de trabajo, mientras {f.pct(latest['u_to_e'], 1)} de los desocupados encontró empleo."
-          + sex_es + before_es,
+          + levels_es + sex_es + before_es,
           f"Between {q0} and {q1}, {f.pct(latest['e_to_u'], 1)} of the employed became unemployed and "
           f"{f.pct(latest['e_to_n'], 1)} left the labor force, while {f.pct(latest['u_to_e'], 1)} of the unemployed found "
-          f"a job." + sex_en + before_en),
-        [chart(f, "chart-flows-loss", t("Ocupados que tres meses después estaban desocupados o fuera de la fuerza de trabajo, %",
+          f"a job." + levels_en + sex_en + before_en),
+        ([chart(f, "chart-flows-levels", t("Personas que pasaron entre el empleo y el desempleo en tres meses, miles",
+                                           "People who moved between a job and unemployment in three months, thousands"),
+                [(t("Del empleo al desempleo", "From a job to unemployment"), levels["e_to_u"], 1),
+                 (t("Del desempleo al empleo", "From unemployment to a job"), levels["u_to_e"], 2)],
+                since="2021-01-01", view_years=5, rows=12, unit="", decimals=0,
+                ytitle=f.t("Miles de personas", "Thousands of people"))] if levels is not None else [])
+        + [chart(f, "chart-flows-loss", t("Ocupados que tres meses después estaban desocupados o fuera de la fuerza de trabajo, %",
                                         "Employed who three months later were unemployed or out of the labor force, %"),
                loss, since="2019-01-01", rows=12,
             ytitle=f.t("% de los ocupados", "% of the employed")),
@@ -640,13 +669,19 @@ def flows_section(d: Data, f: F) -> Section | None:
           f"{f.pct(latest['matched_share'], 0)} de las personas de 15 años y más ({found_es}). " + (
               "Las tasas están ajustadas a los márgenes, para que reproduzcan las tasas de ocupación y de desocupación "
               "publicadas de ambos trimestres." if adjusted else
-              "Las tasas no corrigen esa pérdida de muestra, así que sus cambios dicen más que sus niveles."),
+              "Las tasas no corrigen esa pérdida de muestra, así que sus cambios dicen más que sus niveles.")
+          + (" Las personas en miles son cada tasa por los ocupados o desocupados que publica el INE para el primer trimestre. "
+             "La desocupación cambia también por quienes entran a la fuerza de trabajo o salen de ella, que ese gráfico no "
+             "muestra." if levels is not None else ""),
           f"Chilómetro's calculation with INE's ENE databases: the same people (identifier idrph) in two moving quarters "
           f"three months apart, weighted with the first one's factor. {f.pct(latest['matched_share'], 0)} of people aged 15 "
           f"and over were found again ({found_en}). " + (
               "The rates are margin-adjusted, so that they reproduce the published employment and unemployment rates of both "
               "quarters." if adjusted else
-              "The rates are not corrected for that loss of sample, so their changes say more than their levels.")),
+              "The rates are not corrected for that loss of sample, so their changes say more than their levels.")
+          + (" The people in thousands are each rate times the employed or unemployed INE publishes for the first quarter. "
+             "Unemployment also changes as people join or leave the labor force, which that chart does not show."
+             if levels is not None else "")),
     )
     return Section("flujos", t("Flujos", "Flows"), t(
         "Quiénes pierden y quiénes encuentran empleo, siguiendo a las mismas personas de un trimestre a otro.",

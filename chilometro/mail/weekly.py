@@ -111,6 +111,9 @@ class Pick:
     alt: str
     url: str
     image: str = ""  # the PNG's address, filled when the images are drawn
+    kicker: str = ""  # "Con datos de esta semana: ..." or "Para mirar con calma"
+    what: str = ""  # what the chart shows, in plain words (chilometro.mail.explain)
+    points: list[str] = field(default_factory=list)  # the panel's reading as bullets
 
 
 @dataclass
@@ -153,7 +156,7 @@ class Weekly:
         for r in self.releases:
             out += [r.title, r.meta, r.survey, r.reading, r.before_period, *r.value, *r.before]
         for p in self.picks:
-            out += [p.title, p.reading, p.alt]
+            out += [p.title, p.reading, p.alt, p.kicker, p.what, *p.points]
         for g in self.chile + self.world:
             out.append(g.title)
             for row in g.rows:
@@ -992,32 +995,29 @@ class Figure:
     topic: str = ""
 
 
-# Two charts an issue: one on the week's main release and one of general interest, both
-# among the site's charts that add something to the figure (a decomposition, a house measure, a comparison), never
-# the plain line of a headline series nor the composite indicators. Each is taken in turn, the one drawn longest ago
-# first, so that a monthly release does not bring the same chart every month.
-#
-# The charts for a release, by the series that dates it (SPECS' key): its topic and its charts.
+# Two charts an issue, among the site's charts that add something to the figure (a
+# decomposition, a house measure, a comparison), never the plain line of a headline series, the composite indicators
+# or the surprise charts. A chart whose data came out this week goes first, but only when the news was unusual
+# (INTEREST): the release surprised its survey, or the figure moved more than usual. The rest of the issue takes the
+# charts of general interest in turn, the one drawn longest ago first, so that nothing comes back every month.
+INTEREST = 1.0  # standard deviations: a surprise or a change at least this unusual gets its chart first
+
+# The charts for a release, by the series that dates it (SPECS' key): its topic and its charts, taken in turn.
 RELEASE_FIGURES: dict[str, tuple[str, tuple[Figure, ...]]] = {
-    "tpm": ("politica", (Figure("mercados", "chart-policy-surprise"), Figure("mercados", "chart-rules-expected"),
-                         Figure("internacional", "chart-peer-policy"))),
+    "tpm": ("politica", (Figure("mercados", "chart-rules-expected"), Figure("internacional", "chart-peer-policy"))),
     "cpi_var": ("precios", (Figure("inflacion", "chart-cpi-contributions"), Figure("inflacion", "chart-underlying-median"),
-                            Figure("inflacion", "chart-inflation-pace"), Figure("inflacion", "chart-sticky-flexible"),
-                            Figure("inflacion", "chart-cpi-trend"))),
-    "imacec": ("actividad", (Figure("actividad", "chart-imacec-sectors"), Figure("actividad", "chart-gdp-tracker"),
-                             Figure("actividad", "chart-imacec-surprise"))),
+                            Figure("inflacion", "chart-inflation-pace"), Figure("inflacion", "chart-sticky-flexible"))),
+    "imacec": ("actividad", (Figure("actividad", "chart-imacec-sectors"), Figure("actividad", "chart-gdp-tracker"))),
     "gdp_q": ("actividad", (Figure("actividad", "chart-gdp-contributions"),
                             Figure("actividad", "chart-national-income-level"), Figure("actividad", "chart-recession-gdp"))),
-    "unemployment_nsa": ("empleo", (Figure("empleo", "chart-employment-category"),
-                                    Figure("empleo", "chart-unemployment-age"), Figure("empleo", "chart-flows-finding"),
-                                    Figure("empleo", "chart-sector-breadth"), Figure("empleo", "chart-unemployment-rise"),
-                                    Figure("empleo", "chart-underutilization"))),
-    "exports_total": ("externo", (Figure("comercio", "chart-exports-sector"), Figure("comercio", "chart-copper-volume"),
-                                  Figure("comercio", "chart-lithium-exports"))),
+    "unemployment_nsa": ("empleo", (Figure("empleo", "chart-flows-levels"), Figure("empleo", "chart-employment-category"),
+                                    Figure("empleo", "chart-unemployment-age"), Figure("empleo", "chart-sector-breadth"),
+                                    Figure("empleo", "chart-unemployment-rise"), Figure("empleo", "chart-underutilization"))),
+    "exports_total": ("externo", (Figure("comercio", "chart-exports-sector"), Figure("comercio", "chart-lithium-exports"))),
     "wages_ir": ("empleo", (Figure("empleo", "chart-ulc"), Figure("empleo", "chart-taxable-pay"))),
-    "eee_infl_11m": ("precios", (Figure("inflacion", "chart-eee"), Figure("actividad", "chart-gdp-expectations"))),
+    "eee_infl_11m": ("actividad", (Figure("actividad", "chart-gdp-expectations"),)),
     "eof_cpi": ("politica", (Figure("mercados", "chart-policy-path"),)),
-    "ppi_total": ("precios", (Figure("inflacion", "chart-ppi"), Figure("inflacion", "chart-trade-prices"))),
+    "ppi_total": ("precios", (Figure("inflacion", "chart-ppi-imports"), Figure("inflacion", "chart-ppi"))),
     "ine_industrial_production": ("actividad", (Figure("actividad", "chart-ine-production"),)),
     "ine_commerce_activity": ("actividad", (Figure("actividad", "chart-ine-production"),)),
     "permits_dwellings": ("actividad", (Figure("actividad", "chart-permits-dwellings-change"),)),
@@ -1025,41 +1025,110 @@ RELEASE_FIGURES: dict[str, tuple[str, tuple[Figure, ...]]] = {
     "ipv": ("credito", (Figure("actividad", "chart-house-wages"), Figure("actividad", "chart-ipv"))),
 }
 
-# The charts of general interest, one an issue, in the order they first go out (topics interleaved).
+# The charts of general interest, none of them among the release charts above, in the order they first go out (topics
+# interleaved).
 FEATURED: tuple[Figure, ...] = (
     Figure("internacional", "chart-peso-drivers", "monedas"),
+    Figure("riesgos", "chart-fci", "riesgo"),
     Figure("fiscal", "chart-fiscal-tax-parts", "fiscal"),
-    Figure("empleo", "chart-flows-finding", "empleo"),
+    Figure("empleo", "chart-beveridge", "empleo"),
     Figure("mercados", "chart-10y-parts", "tasas"),
     Figure("comercio", "chart-capital-flows", "externo"),
     Figure("inflacion", "chart-price-setting-page", "precios"),
-    Figure("actividad", "chart-recession-gdp", "actividad"),
     Figure("actividad", "chart-household-debt", "credito"),
-    Figure("mercados", "chart-rules-expected", "politica"),
-    Figure("internacional", "chart-peer-policy", "mundo"),
+    Figure("riesgos", "chart-risk-average", "riesgo"),
+    Figure("internacional", "chart-tpm-fed", "mundo"),
     Figure("fiscal", "chart-debt-anchor", "fiscal"),
-    Figure("empleo", "chart-sector-breadth", "empleo"),
-    Figure("comercio", "chart-lithium-exports", "externo"),
-    Figure("inflacion", "chart-sticky-flexible", "precios"),
-    Figure("actividad", "chart-national-income-level", "actividad"),
+    Figure("empleo", "chart-labor-slack", "empleo"),
+    Figure("inflacion", "chart-breakevens", "precios"),
+    Figure("comercio", "chart-icce-shares", "externo"),
     Figure("mercados", "chart-bank-delinquency", "credito"),
     Figure("mercados", "chart-embig", "mundo"),
-    Figure("comercio", "chart-icce-shares", "externo"),
     Figure("fiscal", "chart-structural-balance", "fiscal"),
     Figure("empleo", "chart-dismissals", "empleo"),
-    Figure("comercio", "chart-copper-volume", "externo"),
-    Figure("inflacion", "chart-underlying-median", "precios"),
-    Figure("actividad", "chart-gdp-tracker", "actividad"),
+    Figure("actividad", "chart-productivity", "actividad"),
+    Figure("comercio", "chart-commodities", "externo"),
     Figure("mercados", "chart-lending-standards", "credito"),
     Figure("mercados", "chart-rer", "monedas"),
-    Figure("internacional", "chart-tpm-fed", "mundo"),
     Figure("comercio", "chart-niip", "externo"),
-    Figure("empleo", "chart-tightness", "empleo"),
-    Figure("mercados", "chart-policy-surprise", "politica"),
-    Figure("actividad", "chart-house-wages", "credito"),
+    Figure("fiscal", "chart-fiscal-spending-parts", "fiscal"),
+    Figure("inflacion", "chart-tradables", "precios"),
 )
 WAIT_ISSUES = 8  # a chart drawn in one of the last eight issues waits, while another one can go
-READING_CHARS = 360  # the panel's reading, cut at a sentence's end, to about this many characters
+READING_CHARS = 420  # the panel's reading, cut at a sentence's end, to about this many characters
+MAX_POINTS = 3  # bullets under a chart
+
+
+@dataclass(frozen=True)
+class Driver:
+    """What says whether a chart of general interest has news this week: its series, and how to read it. A daily series
+    always has news, and its move over the week is scored against its weekly moves. A monthly or quarterly one has news
+    when its latest value came out this week (chilometro.releases), scored against its changes (``change_score``)."""
+
+    series: Callable[[Data], pd.Series | None]
+    daily: bool = False
+    key: str = ""  # the series whose release date the site knows
+    percent: bool = False  # weekly moves in percent (prices) rather than in points (rates and spreads)
+
+
+def _standards(d: Data) -> pd.Series | None:
+    parts = [d(f"bls_standards_{g}") for g in ("consumer", "mortgage", "large", "sme")]
+    parts = [p for p in parts if p is not None]
+    return _s(pd.concat(parts, axis=1).mean(axis=1)) if parts else None
+
+
+def _breakeven(d: Data) -> pd.Series | None:
+    from chilometro.site.home import breakeven_2y
+
+    return _s(breakeven_2y(d))
+
+
+DRIVERS: dict[str, Driver] = {
+    "chart-peso-drivers": Driver(lambda d: _s(d.market("usd_observed")), daily=True, percent=True),
+    "chart-10y-parts": Driver(lambda d: _s(d("bcp_10y")), daily=True),
+    "chart-embig": Driver(_embig_chile, daily=True),
+    "chart-breakevens": Driver(_breakeven, daily=True),
+    "chart-debt-anchor": Driver(lambda d: _s(d("fiscal_debt_gdp")), key="fiscal_debt_gdp"),
+    "chart-niip": Driver(lambda d: _s(d("niip_gdp")), key="niip_gdp"),
+    "chart-rer": Driver(lambda d: _s(d("rer")), key="rer"),
+    "chart-lending-standards": Driver(_standards, key="bls_standards_consumer"),
+}
+
+
+def weekly_score(series: pd.Series | None, end, week_ref, percent: bool = False) -> float:
+    """A daily series' move from the last value on or before ``week_ref`` to the last on or before ``end``, against the
+    standard deviation of its weekly moves since 2010 (without the pandemic months)."""
+    if series is None or series.empty:
+        return 0.0
+    _, now = _on_or_before(series, end)
+    _, then = _on_or_before(series, week_ref)
+    if not (_ok(now) and _ok(then)) or (percent and not then):
+        return 0.0
+    weekly = series.resample("W-FRI").last().dropna()
+    moves = (weekly.pct_change() * 100) if percent else weekly.diff()
+    moves = calm(moves.dropna())
+    moves = moves[moves.index >= "2010-01-01"] if moves is not None else None
+    if moves is None or len(moves) < 52 or not moves.std():
+        return 0.0
+    move = (now / then - 1) * 100 if percent else now - then
+    return abs(float(move)) / float(moves.std())
+
+
+def news_score(d: Data, driver: Driver, start, end, week_ref) -> float | None:
+    """How unusual this week's news on a chart of general interest was, or None when it had none."""
+    series = driver.series(d)
+    if series is None or series.empty:
+        return None
+    if driver.daily:
+        when, _ = _on_or_before(series, end)
+        if when is None or when < pd.Timestamp(start):
+            return None
+        return weekly_score(series, end, week_ref, driver.percent)
+    when = series.index[-1]
+    day, _ = d.releases.lookup(driver.key, when, d.freq(driver.key) or "MONTHLY")
+    if day is None or not pd.Timestamp(start) <= pd.Timestamp(day) <= pd.Timestamp(end):
+        return None
+    return change_score(series, when)
 
 
 def chart_history(issue, emails_dir=None) -> dict[str, str]:
@@ -1081,6 +1150,10 @@ def chart_history(issue, emails_dir=None) -> dict[str, str]:
     return out
 
 
+def _recent(issue) -> str:
+    return (pd.Timestamp(issue) - pd.Timedelta(weeks=WAIT_ISSUES)).strftime("%Y-%m-%d")
+
+
 def _turn(options, history: dict[str, str], issue, taken: set[str], topics: set[str]) -> Figure | None:
     """The option to draw now: not drawn in this issue, not on a topic already drawn, and among the rest the one
     drawn longest ago (never drawn first, then the options' order). One drawn in the last WAIT_ISSUES issues goes
@@ -1088,8 +1161,7 @@ def _turn(options, history: dict[str, str], issue, taken: set[str], topics: set[
     free = [o for o in options if o.chart not in taken and o.topic not in topics]
     if not free:
         return None
-    recent = (pd.Timestamp(issue) - pd.Timedelta(weeks=WAIT_ISSUES)).strftime("%Y-%m-%d")
-    rested = [o for o in free if history.get(o.chart, "") < recent] or free
+    rested = [o for o in free if history.get(o.chart, "") < _recent(issue)] or free
     return min(rested, key=lambda o: (history.get(o.chart, ""), options.index(o)))
 
 
@@ -1097,15 +1169,30 @@ def _clean(fragment: str) -> str:
     return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", "", fragment))).strip()
 
 
+SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])")
+
+
 def _shorten(text: str, limit: int = READING_CHARS) -> str:
     """Whole sentences up to about ``limit`` characters (at least the first)."""
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])", text)
+    sentences = SENTENCE.split(text)
     out = sentences[0]
     for s in sentences[1:]:
         if len(out) + 1 + len(s) > limit:
             break
         out += " " + s
     return out
+
+
+def points(reading: str, limit: int = MAX_POINTS) -> list[str]:
+    """The reading as bullets, a sentence each, a short sentence kept with the one before it ("Entre los hombres,
+    38,6%."), at most ``limit``."""
+    out: list[str] = []
+    for sentence in SENTENCE.split(reading.strip()) if reading.strip() else []:
+        if out and len(sentence) < 40:
+            out[-1] += " " + sentence
+        else:
+            out.append(sentence)
+    return out[:limit]
 
 
 def panel_text(site, f: F, page: str, cid: str) -> tuple[str, str]:
@@ -1128,41 +1215,63 @@ def panel_text(site, f: F, page: str, cid: str) -> tuple[str, str]:
     return (_clean(title.group(1)) if title else "", _shorten(_clean(reading.group(1))) if reading else "")
 
 
+def _pick(f: F, fig: Figure, site, kicker: str, fallback_title: str = "", fallback_reading: str = "") -> Pick:
+    from chilometro.mail.explain import what
+
+    title, reading = panel_text(site, f, fig.page, fig.chart)
+    title = title or fallback_title or f.t("Un gráfico de Chilómetro", "A chart from Chilómetro")
+    reading = reading or fallback_reading
+    alt = f.t(f"Gráfico de Chilómetro: {title}.", f"Chilómetro chart: {title}.")
+    return Pick(fig.chart, fig.page, title, reading, alt, chart_url(f, fig.page, fig.chart), kicker=kicker,
+                what=what(f, fig.chart), points=points(reading))
+
+
 def picks(d: Data, f: F, releases: list[Release], readings: dict[str, str], history: dict[str, str] | None = None,
-          issue=None, site=None) -> list[Pick]:
-    """The issue's two charts (MAX_PICKS): one of the site's charts on the main release that surprised most (against
-    the survey where one asks, else against the series' own history of changes), among RELEASE_FIGURES' charts for it,
-    and one of general interest from FEATURED on another topic. Each is the one of its list drawn longest ago
-    (``history``, from chart_history). Weekly and experimental figures get no chart. With no main release, both
-    charts are of general interest."""
+          issue=None, site=None, week: dict[str, pd.Timestamp] | None = None) -> list[Pick]:
+    """The issue's two charts (MAX_PICKS). First the charts with news this week that was unusual (INTEREST standard
+    deviations or more): the main releases that surprised their survey or moved more than usual (``Release.score``),
+    each drawing one of its RELEASE_FIGURES in turn, and the charts of general interest whose data moved more than
+    usual (DRIVERS), the most unusual first, none sent in the last WAIT_ISSUES issues. Then FEATURED in turn, the one
+    drawn longest ago first. Never two charts on one topic. ``week`` holds the issue's bounds (week_bounds): the
+    releases' days and the markets' week."""
     history = history or {}
     issue = pd.Timestamp(issue) if issue is not None else pd.Timestamp.today()
+    week = week or week_bounds(issue)
     out: list[Pick] = []
     taken: set[str] = set()
     topics: set[str] = set()
-    ranked = sorted((r for r in releases if r.chart and r.main), key=lambda r: (-r.score, r.order))
-    for r in ranked:
-        key = SPECS[r.order].key
-        topic, options = RELEASE_FIGURES.get(key, ("", (Figure(r.page, r.chart),)))
-        fig = _turn(tuple(Figure(o.page, o.chart, topic) for o in options), history, issue, taken, topics)
-        if fig is None:
-            continue
-        title, reading = panel_text(site, f, fig.page, fig.chart)
-        alt = f.t(f"Gráfico de Chilómetro: {r.title}. {title or ' '.join(r.value)}.",
-                  f"Chilómetro chart: {r.title}. {title or ' '.join(r.value)}.")
-        out.append(Pick(fig.chart, fig.page, r.title, reading or readings.get(r.chart, ""), alt,
-                        chart_url(f, fig.page, fig.chart)))
+    news: list[tuple[float, int, object]] = []
+    for r in releases:
+        if r.chart and r.main and r.score >= INTEREST:
+            news.append((r.score, r.order, r))
+    for i, fig in enumerate(FEATURED):
+        driver = DRIVERS.get(fig.chart)
+        score = news_score(d, driver, week["start"], week["market_end"], week["week_ref"]) if driver else None
+        if score is not None and score >= INTEREST and history.get(fig.chart, "") < _recent(issue):
+            news.append((score, 100 + i, fig))
+    for _score, _order, item in sorted(news, key=lambda x: (-x[0], x[1])):
+        if len(out) >= MAX_PICKS:
+            break
+        kicker = f.t("Con datos de esta semana", "With this week's data")
+        if isinstance(item, Release):
+            key = SPECS[item.order].key
+            topic, options = RELEASE_FIGURES.get(key, ("", (Figure(item.page, item.chart),)))
+            fig = _turn(tuple(Figure(o.page, o.chart, topic) for o in options), history, issue, taken, topics)
+            if fig is None:
+                continue
+            out.append(_pick(f, fig, site, f"{kicker}: {item.title}", item.title, readings.get(item.chart, "")))
+        else:
+            fig = item
+            if fig.chart in taken or fig.topic in topics:
+                continue
+            out.append(_pick(f, fig, site, kicker))
         taken.add(fig.chart)
-        topics.add(topic)
-        break
+        topics.add(fig.topic)
     while len(out) < MAX_PICKS:
         fig = _turn(FEATURED, history, issue, taken, topics)
         if fig is None:
             break
-        title, reading = panel_text(site, f, fig.page, fig.chart)
-        title = title or f.t("Un gráfico de Chilómetro", "A chart from Chilómetro")
-        alt = f.t(f"Gráfico de Chilómetro: {title}.", f"Chilómetro chart: {title}.")
-        out.append(Pick(fig.chart, fig.page, title, reading, alt, chart_url(f, fig.page, fig.chart)))
+        out.append(_pick(f, fig, site, f.t("Para mirar con calma", "Worth a closer look")))
         taken.add(fig.chart)
         topics.add(fig.topic)
     return out
@@ -1280,6 +1389,7 @@ def build_weekly(d: Data, lang: str, issue, research_path=None, site=None, email
         "col_release": t("Publicación", "Release"), "col_value": t("Dato", "Figure"),
         "col_before": t("Antes", "Before"), "col_survey": t("Encuesta", "Survey"),
         "picks": t("Gráficos de la semana", "Charts of the week"), "see": t("Ver en Chilómetro", "See it on Chilómetro"),
+        "what": t("Qué muestra", "What it shows"), "says": t("Qué dice", "What it says"),
         "markets": t("Mercados en la semana", "Markets this week"), "chile": "Chile", "world": t("Mundo", "World"),
         "col_last": t("Último", "Last"), "col_week": t("Semana", "Week"), "col_year": t("En el año", "Year"),
         "coming": t("Próxima semana", "Next week"),
@@ -1316,7 +1426,7 @@ def build_weekly(d: Data, lang: str, issue, research_path=None, site=None, email
     return Weekly(lang=lang, issue=b["issue"].strftime("%Y-%m-%d"), subject=subject, preheader=preheader,
                   kicker=t(*NAME), dateline=dateline, lede=lede, releases=releases, also=also,
                   releases_note=releases_note,
-                  picks=picks(d, f, releases, readings, chart_history(b["issue"], emails_dir), b["issue"], site),
+                  picks=picks(d, f, releases, readings, chart_history(b["issue"], emails_dir), b["issue"], site, b),
                   chile=chile, world=world,
                   markets_note=markets_note(d, f, last_day, b["year_ref"]), coming=coming,
                   coming_note=t("Hora de Santiago. Encuesta: la mediana de la última encuesta del Banco Central que "

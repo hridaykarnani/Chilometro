@@ -1,7 +1,8 @@
 """Research on Chile for the weekly email ("Investigación sobre Chile"): one or two studies an issue.
 
 The picks live in registry/research_picks.csv, one row per pick: the Saturday it goes out (``issue``), its status, the
-document (its kind, institution, publication date and address in Spanish and, where there is one, in English), a
+document (its kind, institution, in English too where its name differs, publication date and address in Spanish and,
+where there is one, in English), a
 headline and a short summary in both languages, chosen and written with AI from the document itself, and the site's
 chart it relates to.
 
@@ -24,9 +25,10 @@ from chilometro.site.fmt import F
 
 ROOT = Path(__file__).resolve().parents[2]
 PICKS = ROOT / "registry" / "research_picks.csv"
-COLUMNS = ["issue", "status", "order", "kind_es", "kind_en", "source", "published", "title_es", "title_en",
+COLUMNS = ["issue", "status", "order", "kind_es", "kind_en", "source", "source_en", "published", "title_es", "title_en",
            "summary_es", "summary_en", "url_es", "url_en", "link_es", "link_en", "page", "chart", "site_es", "site_en",
            "figures"]
+OPTIONAL = {"source_en"}  # the institution's English name, where it differs from its name in Spanish
 STATUSES = ("approved", "proposed", "dropped")
 MAX_PER_ISSUE = 2
 
@@ -70,8 +72,8 @@ def for_issue(f: F, issue, chart_url: Callable[[F, str, str], str], path: str | 
     for r in rows[:MAX_PER_ISSUE]:
         lang = "es" if f.es else "en"
         when = pd.Timestamp(r["published"]) if r.get("published") else None
-        kicker = ", ".join(x for x in (r[f"kind_{lang}"], r["source"], f.short_day(when) if when is not None else "")
-                           if x)
+        source = (r.get("source_en") or r["source"]) if lang == "en" else r["source"]
+        kicker = ", ".join(x for x in (r[f"kind_{lang}"], source, f.short_day(when) if when is not None else "") if x)
         site_url = chart_url(f, r["page"], r["chart"]) if r.get("page") else ""
         site_label = f.t(f"{r['site_es']} en Chilómetro", f"{r['site_en']} on Chilómetro") if site_url else ""
         out.append(Research(kicker=kicker, title=r[f"title_{lang}"], summary=r[f"summary_{lang}"],
@@ -85,8 +87,8 @@ def problems(rows: list[dict[str, str]]) -> list[str]:
     Saturday, more approved picks for an issue than an email holds, a document published after its issue, a
     semicolon, a forecast verb, or a number in a headline or summary that the row's figures do not declare."""
     out = []
-    if rows and set(COLUMNS) - set(rows[0]):
-        out.append(f"missing columns: {', '.join(sorted(set(COLUMNS) - set(rows[0])))}")
+    if rows and set(COLUMNS) - OPTIONAL - set(rows[0]):
+        out.append(f"missing columns: {', '.join(sorted(set(COLUMNS) - OPTIONAL - set(rows[0])))}")
         return out
     approved: dict[str, int] = {}
     for n, r in enumerate(rows, start=2):  # line numbers as in the file, after the header

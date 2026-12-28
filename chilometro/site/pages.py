@@ -1377,12 +1377,17 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "usan las importaciones FOB, como en la cifra oficial. Los flujos mensuales son muy variables, así que se muestran "
               "sumas de 12 meses y variaciones de tres meses frente a los mismos tres de un año antes. Las cifras semanales "
               "dividen cada mes en períodos que terminan los días 7, 15, 23 y el último del mes, y suman el dato mensual. El "
-              "cobre en toneladas viene de Cochilco, vía el Banco Central.",
+              "cobre en toneladas viene de Cochilco, vía el Banco Central: la producción es la que informan las minas y las "
+              "exportaciones, los embarques registrados en aduana, así que no coinciden mes a mes ni año a año. Los precios "
+              "de importación en pesos (Inflación, Productores) son el índice de precios de las importaciones de bienes del "
+              "Banco Central, en dólares, por el dólar observado promedio de cada trimestre.",
               "FOB exports and CIF imports (freight and insurance included) in dollars, from the Banco Central. The balance uses "
               "FOB imports, as the official figure does. Monthly flows are volatile, so the page shows 12-month sums and the "
               "last three months against the same three a year earlier. Weekly figures split each month into periods ending on "
               "the 7th, 15th, 23rd and the last day, and add up to the monthly number. Copper tonnage comes from Cochilco, via "
-              "the Banco Central."),
+              "the Banco Central: output is what the mines report and exports are the shipments customs records, so they do "
+              "not match month by month or year by year. Import prices in pesos (Inflation, Producers) are the Banco "
+              "Central's goods import price index, in dollars, times the average observed dollar of each quarter."),
             t(f"Los precios del cobre, el litio y el petróleo se muestran como índices (promedio de {BASE_YEAR} = 100) para "
               "comparar sus movimientos en un mismo eje. El cobre usa los promedios mensuales del Banco Central hasta "
               "septiembre de 2012, su precio de referencia diario hasta 2023 y, desde 2024, el precio contado oficial de la "
@@ -1683,7 +1688,9 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
                  "proporcional iterativo, hasta que sus filas sumen los ocupados, desocupados e inactivos del primer trimestre "
                  "y sus columnas reproduzcan la composición del segundo, ambos según las muestras completas. Los flujos "
                  "ajustados reproducen así las tasas de ocupación y de desocupación publicadas. Las tasas sin ajustar quedan "
-                 "en los datos del repositorio." if flows_adjusted else "Las tasas no corrigen esa pérdida de muestra."),
+                 "en los datos del repositorio." if flows_adjusted else "Las tasas no corrigen esa pérdida de muestra.")
+              + " Las personas que pasan del empleo al desempleo, o al revés, en miles, son cada tasa por los ocupados o "
+                "desocupados que publica el INE para el primer trimestre.",
               "Labor market flows: with the ENE databases INE publishes, the same people (identifier idrph) are followed across "
               "two moving quarters three months apart (dwellings stay six quarters in the sample). Each rate is the weight, with "
               "the first quarter's factor, of those in one state (employed, unemployed or out of the labor force) who were in "
@@ -1693,7 +1700,9 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
                  "proportional fitting, until its rows add up to the first quarter's employed, unemployed and inactive and its "
                  "columns reproduce the second quarter's mix, both from the full samples. The adjusted flows thus reproduce "
                  "the published employment and unemployment rates. The unadjusted rates stay in the repository's data."
-                 if flows_adjusted else "The rates are not corrected for that loss of sample.")),
+                 if flows_adjusted else "The rates are not corrected for that loss of sample.")
+              + " The people who move from a job to unemployment, or back, in thousands, are each rate times the employed or "
+                "unemployed INE publishes for the first quarter."),
             t("Por sexo y categoría: las tasas de desocupación de mujeres y hombres son las desestacionalizadas del INE. Los "
               "ocupados por categoría (asalariados, cuenta propia, empleadores, servicio doméstico y familiares no remunerados) "
               "son niveles sin desestacionalizar, comparados con el mismo trimestre móvil del año anterior. Electricidad y "

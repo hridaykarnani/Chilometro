@@ -248,10 +248,14 @@ def test_the_charts_take_turns_and_two_never_share_a_topic(tmp_path):
     assert _turn(options[:2], {"chart-a": recent, "chart-b": recent[:-2] + "01"}, issue, set(), set()) is not None
     assert _turn(options, {}, issue, {"chart-a"}, {"y"}).chart == "chart-b"
     assert _turn(options, {}, issue, set(), {"x", "y"}) is None
-    # The lists hold no plain composite indicator and no chart twice.
-    every = [fg.chart for _, figs in RELEASE_FIGURES.values() for fg in figs] + [fg.chart for fg in FEATURED]
-    assert not [c for c in every if "composite" in c]
+    # The lists hold no composite indicator, no surprise chart and no chart twice, and the charts of general interest
+    # are none of the release charts.
+    released = {fg.chart for _, figs in RELEASE_FIGURES.values() for fg in figs}
+    every = sorted(released) + [fg.chart for fg in FEATURED]
+    assert not [c for c in every if "composite" in c or "surprise" in c]
     assert len({fg.chart for fg in FEATURED}) == len(FEATURED)
+    assert not released & {fg.chart for fg in FEATURED}
+    assert not {"chart-copper-volume", "chart-cpi-trend", "chart-eee", "chart-trade-prices"} & set(every)
     # The history is read from the issues kept before this one (emails/semana/<date>/meta.json).
     for day, charts in (("2026-12-19", ["chart-ppi"]), ("2026-12-26", ["chart-cpi-contributions"]),
                         ("2027-01-02", ["chart-ppi", "chart-peso-drivers"])):
@@ -262,7 +266,7 @@ def test_the_charts_take_turns_and_two_never_share_a_topic(tmp_path):
 
 
 def test_a_chart_takes_its_panels_title_and_reading_from_the_built_site(tmp_path):
-    from chilometro.mail.weekly import panel_text
+    from chilometro.mail.weekly import READING_CHARS, panel_text
 
     page = tmp_path / "internacional"
     page.mkdir()
@@ -275,7 +279,63 @@ def test_a_chart_takes_its_panels_title_and_reading_from_the_built_site(tmp_path
         encoding="utf-8")
     title, reading = panel_text(tmp_path, F(ES), "internacional", "chart-peso-drivers")
     assert title == "Qué movió el peso" and reading.startswith("Frase número 1 ") and reading.endswith(".")
-    assert len(reading) <= 360 and "Frase número 8" not in reading
+    assert len(reading) <= READING_CHARS and "Frase número 8" not in reading
     assert panel_text(tmp_path, F(EN), "internacional", "chart-peso-drivers") == ("What moved the peso", "One & two.")
     assert panel_text(tmp_path, F(ES), "internacional", "chart-missing") == ("", "")
     assert panel_text(None, F(ES), "internacional", "chart-peso-drivers") == ("", "")
+
+
+def test_every_chart_the_email_can_draw_says_what_it_shows():
+    """"""
+    from chilometro.mail.explain import WHAT, what
+    from chilometro.mail.weekly import FEATURED, RELEASE_FIGURES
+
+    charts = {fg.chart for _, figs in RELEASE_FIGURES.values() for fg in figs} | {fg.chart for fg in FEATURED}
+    assert sorted(charts - set(WHAT)) == []
+    for cid in charts:
+        for lang in (ES, EN):
+            text = what(F(lang), cid)
+            assert text and guard.problems(text) == [], (cid, lang.code)
+    assert what(F(ES), "chart-unknown") == ""
+
+
+def test_the_reading_becomes_bullets():
+    from chilometro.mail.weekly import points
+
+    reading = ("Entre may–jul y ago–oct 2026, 3,6% de los ocupados quedó desocupado. Son unas 338 mil personas. "
+               "Entre las mujeres desocupadas, 31,8% encontró empleo. Entre los hombres, 38,6%. Del trimestre anterior "
+               "al siguiente, la tasa bajó. Esa tasa es la más baja desde 2020.")
+    out = points(reading)
+    assert len(out) == 3
+    assert out[0].endswith("quedó desocupado. Son unas 338 mil personas.")  # a short sentence joins the one before
+    assert out[1] == "Entre las mujeres desocupadas, 31,8% encontró empleo. Entre los hombres, 38,6%."
+    assert points("") == []
+
+
+def test_news_goes_first_only_when_it_is_unusual():
+    """A main release gets its chart before the rotation only when it surprised or moved at least INTEREST standard
+    deviations, and a chart of general interest whose daily data moved that much this week goes first too."""
+    from chilometro.mail.weekly import FEATURED, INTEREST, Release, picks, weekly_score
+
+    d = Data(ROOT / "data" / "series") if (ROOT / "data" / "series").exists() else None
+    if d is None:
+        pytest.skip("no committed data")
+    f = F(ES)
+    issue = pd.Timestamp("2026-12-26")
+    cpi = SPECS.index(next(s for s in SPECS if s.key == "cpi_var"))
+    calm_cpi = Release("IPC, noviembre", "", ["0,6%"], [], DASH, "", score=INTEREST / 2, order=cpi,
+                       chart="chart-cpi-contributions", page="inflacion")
+    loud_cpi = Release("IPC, noviembre", "", ["0,6%"], [], DASH, "", score=INTEREST * 2, order=cpi,
+                       chart="chart-cpi-contributions", page="inflacion")
+    quiet = picks(d, f, [calm_cpi], {}, {}, issue)
+    assert len(quiet) == 2 and not {p.cid for p in quiet} & {"chart-cpi-contributions", "chart-underlying-median",
+                                                             "chart-inflation-pace", "chart-sticky-flexible"}
+    loud = picks(d, f, [loud_cpi], {}, {}, issue)
+    assert loud[0].cid == "chart-cpi-contributions" and loud[0].kicker.endswith("IPC, noviembre")
+    assert loud[0].what and loud[1].what and loud[0].cid != loud[1].cid
+    # A daily series' weekly move, in standard deviations of its weekly moves (synthetic: steps of 1, then a jump of 5).
+    days = pd.bdate_range("2015-01-01", "2026-12-25")
+    walk = pd.Series([(i // 5) % 2 for i in range(len(days))], index=days, dtype=float).cumsum()
+    walk.iloc[-3:] += 5
+    assert weekly_score(walk, pd.Timestamp("2026-12-25"), pd.Timestamp("2026-12-18")) > 3
+    assert [fg.chart for fg in FEATURED][:2] == ["chart-peso-drivers", "chart-fci"]

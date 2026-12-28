@@ -41,11 +41,14 @@
 {{ "=" * (w.labels.picks | length) }}
 {% for p in w.picks %}
 
-{{ p.title }}
-{% if p.reading %}{{ p.reading }}
-{% endif %}
-[{{ p.alt }}]
-{{ w.labels.see }}: {{ p.url }}
+{% if p.kicker %}{{ p.kicker }}
+{% endif %}{{ p.title }}
+{% if p.what %}{{ w.labels.what }}. {{ p.what }}
+{% endif %}[{{ p.alt }}]
+{% if p.points %}{{ w.labels.says }}:
+{% for point in p.points %}- {{ point }}
+{% endfor %}{% elif p.reading %}{{ p.reading }}
+{% endif %}{{ w.labels.see }}: {{ p.url }}
 {% endfor %}
 {% endif %}
 {% if w.chile or w.world %}

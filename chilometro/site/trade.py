@@ -100,6 +100,46 @@ def weekly_change(s: pd.Series | None, weeks: int = 4) -> tuple[pd.Timestamp | N
     return recent.index[-1], float(recent.sum()), (recent.sum() / before.sum() - 1) * 100
 
 
+SHIPMENTS_SHIFT = 2016  # the first year of the run in which shipments mostly exceeded mine output
+
+
+def shipments_note(f: F, production: pd.Series | None, exports: pd.Series | None) -> str:
+    """Why copper exports can exceed mine output: output is what the mines report,
+    exports are the shipments customs records, and the two need not match in a month or a year. Over the whole years
+    since 2000 they nearly add up, but the gap swings, and from 2016 shipments mostly ran above output, a run of years
+    that stocks alone hardly explain. Cochilco's series, checked against its reports, are as published."""
+    if production is None or exports is None:
+        return ""
+    both = pd.DataFrame({"p": production, "e": exports}).dropna()
+    counts = both.groupby(both.index.year).size()
+    years = both.groupby(both.index.year).sum()[counts == 12]
+    if len(years) < 10 or SHIPMENTS_SHIFT not in years.index or years.index[0] >= SHIPMENTS_SHIFT:
+        return ""
+    gap = (years["e"] / years["p"] - 1) * 100
+    whole = (years["e"].sum() / years["p"].sum() - 1) * 100
+    before, after = years.loc[:SHIPMENTS_SHIFT - 1], years.loc[SHIPMENTS_SHIFT:]
+    early = (before["e"].sum() / before["p"].sum() - 1) * 100
+    late = (after["e"].sum() / after["p"].sum() - 1) * 100
+    first, end = int(years.index[0]), int(years.index[-1])
+    low, high = int(gap.idxmin()), int(gap.idxmax())
+    more = int((gap > 0).sum())
+    return f.t(
+        f" La producción es lo que informan las minas y las exportaciones son los embarques que registra la aduana, así "
+        f"que no tienen por qué coincidir en un mes ni en un año. De {first} a {end}, los embarques sumaron "
+        f"{f.pct(abs(whole))} {'más' if whole >= 0 else 'menos'} que la producción, pero año a año la diferencia fue de "
+        f"{f.pct(gap[low], signed=True)} ({low}) a {f.pct(gap[high], signed=True)} ({high}). Hasta {SHIPMENTS_SHIFT - 1} "
+        f"los embarques quedaron en conjunto bajo la producción ({f.pct(early, signed=True)}) y desde {SHIPMENTS_SHIFT} "
+        f"sobre ella ({f.pct(late, signed=True)}), un cambio que dura años y que las existencias solas difícilmente "
+        f"explican. Superaron a la producción en {more} de los {len(years)} años.",
+        f" Output is what the mines report and exports are the shipments customs records, so the two need not match in a "
+        f"month or a year. From {first} to {end}, shipments came to {f.pct(abs(whole))} {'more' if whole >= 0 else 'less'} "
+        f"than output, but year by "
+        f"year the gap went from {f.pct(gap[low], signed=True)} ({low}) to {f.pct(gap[high], signed=True)} ({high}). To "
+        f"{SHIPMENTS_SHIFT - 1}, shipments fell short of output overall ({f.pct(early, signed=True)}) and from "
+        f"{SHIPMENTS_SHIFT} they ran above it ({f.pct(late, signed=True)}), a shift lasting years that stocks alone hardly "
+        f"explain. They exceeded output in {more} of the {len(years)} years.")
+
+
 def output_reading(f: F, production: pd.Series | None, twelve: pd.Series | None) -> str:
     """Copper output in the latest month against a year earlier, and over 12 months against the 12 before (thousand
     tonnes of fine copper)."""
@@ -299,7 +339,8 @@ def trade_page(d: Data, f: F) -> Page:
                     ytitle=f.t("Frente a un año antes, %", "Against a year earlier, %")))],
             t("Cochilco, republicado por el Banco Central. Producción de las minas y exportaciones, en miles de toneladas "
               "de cobre fino.",
-              "Cochilco, republished by the Banco Central. Mine output and exports, in thousand tonnes of fine copper."),
+              "Cochilco, republished by the Banco Central. Mine output and exports, in thousand tonnes of fine copper.")
+            + shipments_note(f, monthly(d, "copper_production"), monthly(d, "copper_exports_volume")),
         )] + [p for p in (lithium_panel(d, f),) if p is not None]))
 
     ca_gdp, tot = d("current_account_gdp"), d("terms_of_trade")

@@ -657,11 +657,12 @@ def jobs_page(d: Data, f: F) -> Page:
             [level_change(
                 f,
                 chart(f, "chart-jobads-level", t("IALI, índice 2018 = 100", "IALI, index 2018 = 100"),
-                      [(t("Avisos laborales (IALI)", "Job ads (IALI)"), ads, 1)], since="2019-01-01", unit="", decimals=1,
+                      [(t("Avisos laborales (IALI)", "Job ads (IALI)"), ads, 1)], since="2022-01-01", view_years=4, unit="",
+                      decimals=1,
                     ytitle=f.t("Índice, 2018 = 100", "Index, 2018 = 100")),
                 chart(f, "chart-jobads-yoy", t("IALI, variación en 12 meses, %", "IALI, 12-month change, %"),
-                      [(t("Avisos laborales (IALI)", "Job ads (IALI)"), ads_yoy, 1)], since="2019-01-01",
-                      fmt=lambda x: f.pct(x, signed=True),
+                      [(t("Avisos laborales (IALI)", "Job ads (IALI)"), ads_yoy, 1)], since="2022-01-01",
+                      view_years=4, fmt=lambda x: f.pct(x, signed=True),
                       ytitle=f.t("Variación en 12 meses, %", "12-month change, %")),
                 default="change")],
             t("Estadística experimental del Banco Central.", "An experimental Banco Central statistic."),
@@ -928,8 +929,99 @@ PPI_SECTORS = [  # registry key, Spanish, English
 ]
 
 
+IMPORT_COST_SINCE = "2020-01-01"  # the manufacturing PPI starts in 2019, so its 12-month changes start in 2020
+
+
+def import_prices_in_pesos(d: Data) -> tuple[pd.Series, pd.Series, pd.Series] | None:
+    """The Banco Central's goods import price index, in dollars, turned into pesos with the observed dollar's average over
+    each quarter (on the market's day). Returns the 12-month changes of the index in pesos, of the index in dollars and of
+    the dollar, by quarter."""
+    imports, dollar = d("import_prices"), d.market("usd_observed")
+    if imports is None or dollar is None or imports.dropna().empty:
+        return None
+    imports = imports.dropna()
+    quarters = dollar.groupby(dollar.index.to_period("Q")).mean()
+    quarters.index = quarters.index.to_timestamp()
+    quarters = quarters.reindex(imports.index)
+    pesos = (imports * quarters).dropna()
+    return (metrics.yoy(pesos, "QUARTERLY").dropna(), metrics.yoy(imports, "QUARTERLY").dropna(),
+            metrics.yoy(quarters.dropna(), "QUARTERLY").dropna())
+
+
+def by_month(quarterly: pd.Series) -> pd.Series:
+    """Each quarter's value on its three months, for a step line beside monthly data: the line runs flat across the
+    quarter its average covers instead of sitting on one month."""
+    out = {when + pd.DateOffset(months=k): float(v) for when, v in quarterly.dropna().items() for k in range(3)}
+    return pd.Series(out, dtype=float).sort_index()
+
+
+def import_costs_panel(d: Data, f: F) -> Panel | None:
+    """What firms pay for the goods they bring in, in pesos, against what manufacturers charge: import prices move costs
+    first, and the manufacturing PPI shows how much of that reaches producers' prices. The manufacturing PPI and not the industries PPI, which includes mining and so tracks copper."""
+    t = f.t
+    built = import_prices_in_pesos(d)
+    ppi = d("ppi_manufacturing")
+    if built is None or ppi is None:
+        return None
+    pesos_yoy, dollars_yoy, dollar_yoy = built
+    ppi_yoy = metrics.yoy(ppi.dropna(), "MONTHLY").dropna()
+    if pesos_yoy.empty or ppi_yoy.empty:
+        return None
+    q_when, in_pesos = last(pesos_yoy)
+    in_dollars, the_dollar = dollars_yoy.get(q_when), dollar_yoy.get(q_when)
+    m_when, manuf = last(ppi_yoy)
+    quarterly_ppi = ppi.dropna().groupby(ppi.dropna().index.to_period("Q")).mean()
+    quarterly_ppi.index = quarterly_ppi.index.to_timestamp()
+    joint = pd.concat({"imports": pesos_yoy, "ppi": metrics.yoy(quarterly_ppi, "QUARTERLY")}, axis=1).dropna()
+    joint = joint[joint.index >= pd.Timestamp(IMPORT_COST_SINCE)]
+    corr = float(joint["imports"].corr(joint["ppi"])) if len(joint) >= 8 else None
+    rose = (("subieron", "bajaron", "no variaron"), ("rose", "fell", "were unchanged"))
+    dollar_es = dollar_en = ""
+    if _ok(in_dollars) and _ok(the_dollar):
+        if f.num(abs(the_dollar), 1).strip("0.,") == "":
+            dollar_es, dollar_en = "con el dólar sin cambio en un año", "with the dollar unchanged in a year"
+        else:
+            cheaper = the_dollar < 0
+            dollar_es = f"con un dólar {f.pct(abs(the_dollar))} {'más barato' if cheaper else 'más caro'} que un año antes"
+            dollar_en = f"with the dollar {f.pct(abs(the_dollar))} {'cheaper' if cheaper else 'dearer'} in pesos than a year earlier"
+        dollar_es = f" ({f.pct(in_dollars, signed=True)} en dólares, {dollar_es})"
+        dollar_en = f" ({f.pct(in_dollars, signed=True)} in dollars, {dollar_en})"
+    together = t(f" Desde 2020, las dos variaciones se han movido juntas: su correlación entre trimestres es {f.num(corr, 2)}.",
+                 f" Since 2020 the two have moved together: their correlation across quarters is {f.num(corr, 2)}.") \
+        if corr is not None and corr >= 0.5 else ""
+    return Panel(
+        t("Costos importados y precios de productor", "Import costs and producer prices"),
+        t(f"En el {f.period(q_when, 'QUARTERLY')}, los precios de las importaciones de bienes medidos en pesos "
+          f"{f.moved(in_pesos, *rose)} en 12 meses{dollar_es}. Los precios de productor de la industria manufacturera "
+          f"{f.moved(manuf, *rose)} en los 12 meses a {f.period(m_when, 'MONTHLY')}.",
+          f"In {f.period(q_when, 'QUARTERLY')}, goods import prices measured in pesos {f.moved(in_pesos, *rose)} over 12 "
+          f"months{dollar_en}. Manufacturing producer prices {f.moved(manuf, *rose)} in the 12 months to "
+          f"{f.period(m_when, 'MONTHLY')}.") + together,
+        [chart(f, "chart-ppi-imports", t("IPP de la industria manufacturera y precios de importación en pesos",
+                                         "Manufacturing PPI and import prices in pesos"),
+               [(t("IPP de la industria manufacturera", "Manufacturing PPI"), ppi_yoy, 1),
+                (t("Precios de importación en pesos (trimestral)", "Import prices in pesos (quarterly)"), by_month(pesos_yoy), 2,
+                 "step")],
+               since=IMPORT_COST_SINCE, start=IMPORT_COST_SINCE, refs=[{"name": "", "value": 0}],
+               fmt=lambda x: f.pct(x, signed=True), signed=True,
+               ytitle=t("Variación en 12 meses, %", "12-month change, %"))],
+        t("Precios de importación: el índice de precios de las importaciones de bienes del Banco Central (2018 = 100), en "
+          "dólares, multiplicado por el dólar observado promedio de cada trimestre. Es trimestral, así que el gráfico lo "
+          "dibuja como un escalón a lo largo de los tres meses del trimestre. IPP de la industria manufacturera del INE "
+          "(promedio 2019 = 100), mensual. Se usa la manufactura y no el IPP de Industrias porque este incluye la minería, "
+          "que sigue al precio del cobre. Las importaciones son un costo para las empresas, y su alza en pesos, por precios "
+          "externos o por un dólar más caro, suele llegar a los precios de productor.",
+          "Import prices: the Banco Central's goods import price index (2018 = 100), in dollars, times the average observed "
+          "dollar of each quarter. It is quarterly, so the chart draws it as a step across the quarter's three months. "
+          "INE's manufacturing PPI (2019 average = 100), monthly. Manufacturing rather than the industries PPI, which "
+          "includes mining and so follows copper. Imports are a cost for firms, and a rise in their peso price, from world "
+          "prices or a dearer dollar, tends to reach producer prices."),
+    )
+
+
 def producer_section(d: Data, f: F) -> Section | None:
-    """Producer prices (INE's IPP) and the prices of what Chile sells and buys abroad (BCCh)."""
+    """Producer prices (INE's IPP), import costs against the manufacturing PPI, and the prices of what Chile sells and
+    buys abroad (BCCh)."""
     t = f.t
     if d("ppi_total") is None:
         return None
@@ -966,6 +1058,9 @@ def producer_section(d: Data, f: F) -> Section | None:
          for key, es, en in PPI_SECTORS if key in yearly],
     )
     grids = [grid]
+    costs = import_costs_panel(d, f)
+    if costs is not None:
+        panels.append(costs)
     exports, imports, tot = d("export_prices"), d("import_prices"), d("terms_of_trade")
     if exports is not None and imports is not None:
         ex_y, im_y = metrics.yoy(exports, "QUARTERLY"), metrics.yoy(imports, "QUARTERLY")
