@@ -1,5 +1,5 @@
-"""Mercados, Cobre y tipo de cambio: copper's price, the observed dollar and the real exchange rate (TCR) on one chart,
-monthly averages since 1990, as an index (each series' 2019 average = 100, as the commodity index on Comercio) and as
+"""Mercados, Peso y cobre, the section's fourth panel, beside the real exchange rate: copper's price, the observed
+dollar and the real exchange rate (TCR) on one chart, monthly averages since 1990, as an index (each series' 2019 average = 100, as the commodity index on Comercio) and as
 12-month changes, with a picker that takes a series off the chart or puts it back (key ``KEY``).
 
 Copper is ``risk.copper_by_month``: the Banco Central's monthly average of the LME's cash price, which reaches back to
@@ -209,15 +209,13 @@ def note(d: Data, f: F) -> str:
     return t(
         "Promedios mensuales desde 1990. Cobre: precio contado de la Bolsa de Metales de Londres, el promedio mensual del "
         f"Banco Central{until_es} y luego el promedio de los precios diarios que publica Cochilco. Dólar: promedio mensual "
-        "del dólar observado, el mismo que publican el Banco Central y el SII. Tipo de cambio real: índice del Banco "
-        "Central (1986 = 100), el peso frente a una canasta de monedas de los socios comerciales, descontadas las "
-        "inflaciones. Un alza del dólar o del tipo de cambio real es una depreciación del peso. El índice divide cada "
-        f"serie por su promedio de {BASE_YEAR}. Un mes que no ha terminado es un promedio a la fecha y se dibuja punteado. "
-        "Quite una serie con su × y vuelva a agregarla desde la lista: la elección queda guardada en este navegador.",
+        "del dólar observado, el mismo que publican el Banco Central y el SII. Tipo de cambio real: el índice del Banco "
+        "Central. Un alza del dólar o del tipo de cambio real es una depreciación del peso. En nivel, cada serie se divide "
+        f"por su promedio de {BASE_YEAR}. Un mes que no ha terminado es un promedio a la fecha y se dibuja punteado. La "
+        "elección de series queda guardada en este navegador.",
         "Monthly averages since 1990. Copper: the London Metal Exchange's cash price, the Banco Central's monthly average"
         f"{until_en}, then the average of the daily prices Cochilco publishes. Dollar: the monthly average of the observed "
-        "dollar, the one the Banco Central and the SII publish. Real exchange rate: the Banco Central's index (1986 = 100), "
-        "the peso against a basket of trading partners' currencies, net of inflation. A rise in the dollar or in the real "
-        f"exchange rate is a weaker peso. The index divides each series by its {BASE_YEAR} average. A month not yet over is "
-        "an average to date, drawn dotted. Remove a series with its × and add it back from the list: the choice stays "
-        "saved in this browser.")
+        "dollar, the one the Banco Central and the SII publish. Real exchange rate: the Banco Central's index. A rise in "
+        f"the dollar or in the real exchange rate is a weaker peso. In levels, each series is divided by its {BASE_YEAR} "
+        "average. A month not yet over is an average to date, drawn dotted. The choice of series stays saved in this "
+        "browser.")

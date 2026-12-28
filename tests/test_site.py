@@ -93,7 +93,8 @@ def test_pages_set_their_sections_in_the_agreed_order():
     if not (root / "data" / "series" / "_meta.csv").exists():
         pytest.skip("no committed data")
     d = Data(root / "data" / "series", root / "registry" / "calendar.csv", today=pd.Timestamp("2026-12-27").date())
-    pages = {page.slug: [sec.id for sec in page.sections] for page in section_pages(d, F(ES))}
+    built = section_pages(d, F(ES))
+    pages = {page.slug: [sec.id for sec in page.sections] for page in built}
     for slug, ids in pages.items():
         order = SECTION_ORDER[slug]
         assert set(ids) <= set(order), (slug, sorted(set(ids) - set(order)))
@@ -102,6 +103,11 @@ def test_pages_set_their_sections_in_the_agreed_order():
     assert "condiciones" in pages["riesgos"] and "estres" in pages["riesgos"]
     assert "condiciones" not in pages["mercados"] and "estres" not in pages["mercados"]
     assert pages["internacional"][0] == "mercados-globales"  # world markets first
+    # Peso y cobre: the dollar and copper in the first row, the real exchange rate and the three together since 1990 in
+    # the second.
+    peso = next(sec for page in built if page.slug == "mercados" for sec in page.sections if sec.id == "peso")
+    assert [panel.title for panel in peso.panels][:2] == ["Dólar observado", "Cobre"]
+    assert len(peso.panels) == 4 and peso.panels[-1].title == "Cobre, dólar y tipo de cambio real desde 1990"
 
 
 def test_every_dropdown_link_reaches_a_section_in_its_language(tmp_path):

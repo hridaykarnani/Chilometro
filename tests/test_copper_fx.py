@@ -1,5 +1,5 @@
-"""Offline tests for Mercados, Cobre y tipo de cambio: copper, the observed dollar and the real exchange rate on one
-chart since 1990, with a picker. Every series here is synthetic, made up for the tests."""
+"""Offline tests for the chart of copper, the observed dollar and the real exchange rate since 1990 on Mercados, Peso y
+cobre, with a picker. Every series here is synthetic, made up for the tests."""
 
 import numpy as np
 import pandas as pd

@@ -1387,9 +1387,17 @@ def markets_page(d: Data, f: F) -> Page:
     u_when, u_v = last(usd)
     c_when, c_v = last(cu)
     lme_from = d.copper_from_cochilco()
+    from chilometro.site.copper_fx import copper_fx_charts, note, reading
+
+    together = copper_fx_charts(d, f)  # the three on one chart, beside the real exchange rate in the second row
+    together_panel = None if together is None else Panel(
+        t("Cobre, dólar y tipo de cambio real desde 1990", "Copper, the dollar and the real exchange rate since 1990"),
+        reading(d, f), list(together), note(d, f))
     sections.append(Section("peso", t("Peso y cobre", "Peso and copper"), t(
-        "El dólar en pesos, el precio del cobre y el tipo de cambio real.",
-        "The dollar in pesos, the copper price and the real exchange rate."), [
+        "El dólar en pesos, el precio del cobre y el tipo de cambio real, cada uno por separado y los tres juntos desde "
+        "1990.",
+        "The dollar in pesos, the copper price and the real exchange rate, each on its own and all three together since "
+        "1990."), [
         Panel(t("Dólar observado", "Observed dollar"), observed_dollar_sentence(f, usd),
               [level_change(
                   f,
@@ -1428,20 +1436,7 @@ def markets_page(d: Data, f: F) -> Page:
                 "daily reference price.") if lme_from is not None
               else t("Cobre refinado, precio de referencia diario del Banco Central.",
                      "Refined copper, the Banco Central's daily reference price.")),
-    ] + [panel for panel in (real_exchange_rate_panel(d, f),) if panel is not None]))
-
-    from chilometro.site.copper_fx import copper_fx_charts, note, reading
-
-    together = copper_fx_charts(d, f)
-    if together is not None:
-        sections.append(Section("cobre-dolar", t("Cobre y tipo de cambio", "Copper and the exchange rate"), t(
-            "El cobre, el dólar y el tipo de cambio real en un gráfico, en promedios mensuales desde 1990. Quite una serie "
-            "para comparar las otras dos.",
-            "Copper, the dollar and the real exchange rate on one chart, as monthly averages since 1990. Remove a series to "
-            "compare the other two."), [
-            Panel(t("Cobre, dólar y tipo de cambio real desde 1990", "Copper, the dollar and the real exchange rate since 1990"),
-                  reading(d, f), list(together), note(d, f)),
-        ]))
+    ] + [panel for panel in (real_exchange_rate_panel(d, f), together_panel) if panel is not None]))
 
     stocks = stocks_section(d, f)
     if stocks is not None:
@@ -2017,7 +2012,7 @@ SECTION_ORDER = {
                "avisos", "flujos", "regiones", "datos"],
     "inflacion": ["subyacente", "componentes", "expectativas", "sorpresas", "compuesto-inflacion", "productor",
                   "combustibles", "precios", "calculadora", "datos"],
-    "mercados": ["tpm", "tasas", "tasas-largas", "peso", "cobre-dolar", "acciones", "riesgo", "credito", "encuestas",
+    "mercados": ["tpm", "tasas", "tasas-largas", "peso", "acciones", "riesgo", "credito", "encuestas",
                  "sorpresas", "reglas", "datos"],
     "comercio": ["exportaciones", "importaciones", "balanza", "cobre", "cuenta-corriente", "semanal", "capitales",
                  "credito-comercial", "datos"],

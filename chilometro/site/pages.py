@@ -1342,7 +1342,7 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "peso rather than ahead of it."),
         ]),
         Topic("cobre-tipo-cambio", t("Cobre y tipo de cambio desde 1990", "Copper and the exchange rate since 1990"), [
-            t("El gráfico de Mercados, Cobre y tipo de cambio, junta tres series en promedios mensuales desde 1990. El "
+            t("En Mercados, Peso y cobre, un gráfico junta tres series en promedios mensuales desde 1990. El "
               "cobre es el precio contado de la Bolsa de Metales de Londres: el promedio mensual que publica el Banco "
               "Central, cuya serie parte en 1960, y después de su último mes el promedio de los precios diarios de "
               "Cochilco, iguales hasta el cuarto decimal en los meses que comparten. El dólar es el promedio mensual del "
@@ -1351,8 +1351,7 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "2019. La variación en 12 meses compara cada mes con el mismo mes del año anterior. Las correlaciones de la "
               "lectura usan esas variaciones desde 1990, sin un mes que no ha terminado. Se puede quitar una serie y "
               "volver a agregarla, y cada una mantiene su color.",
-              "The chart on Markets, Copper and the exchange rate, puts three series together as monthly averages since "
-              "1990. Copper is the London Metal Exchange's cash price: the monthly average the Banco Central publishes, "
+              "On Markets, Peso and copper, one chart puts three series together as monthly averages since 1990. Copper is the London Metal Exchange's cash price: the monthly average the Banco Central publishes, "
               "whose series starts in 1960, and after its last month the average of Cochilco's daily prices, equal to the "
               "fourth decimal in the months both have. The dollar is the monthly average of the observed dollar, dated by "
               "the day it applies, as the Banco Central and the SII compute it. The real exchange rate is the Banco "
