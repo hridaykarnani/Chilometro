@@ -1390,6 +1390,19 @@
       try { fillTable(figure, spec); fillCsv(figure, spec); } catch (err) { /* the table keeps its last content */ }
       var body = figure.querySelector(".chart-body");
       if (body && body.clientWidth) { try { draw(figure); } catch (err) { /* the table stays */ } }
+    },
+    // For the emails (chilometro/mail/images.py): the chart's last ``years`` years, as if a reader had chosen them on
+    // the range bar, so a decomposition with many bars stays legible in a narrow image.
+    view: function (figure, years) {
+      var spec = window.ChilometroCharts.spec(figure);
+      if (spec.xy || !(years > 0)) return;
+      var full = figure._full || (figure._full = normalize(spec));
+      if (!full.length) return;
+      var ext = extent(full), start = Math.max(ext[0], yearsBefore(ext[1], years));
+      if (!spec.range && !spec.view) spec.view = new Date(start).toISOString().slice(0, 10);
+      figure._win = [start, ext[1]];
+      var body = figure.querySelector(".chart-body");
+      if (body && body.clientWidth) draw(figure);
     }
   };
 })();

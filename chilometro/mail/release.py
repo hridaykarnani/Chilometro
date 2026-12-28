@@ -13,21 +13,31 @@ Banco Central, 8:30) and the monetary policy meeting ("rpm", Banco Central, 18:0
   never the plain line of the headline series the table already gives), each under its panel's title on the built site,
   with the note on what is plotted (chilometro.mail.explain) and the panel's reading as bullets, as the weekly draws its
   charts;
+- a meeting's vote by name when the statement names the members (a split decision, chilometro.rpm.parse_votes) and
+  the dates that follow it: the minutes, as the statement gives them, the Banco Central's policy reports and the next
+  decision, from the calendar;
+- the text written with AI when the issue's folder holds it (chilometro.mail.reading): a reading of the release's
+  figures, or a summary of the meeting's statement with a link to it, each marked as written with AI;
 - the date of the next release of the same kind, when the calendar has it, and a link to the page.
 
-Every text is written here from the data and formatted through F, so the Spanish and English emails carry the same
-figures. Non-mining activity comes first (CLAUDE.md rule 6), changes in INE's rates are the difference of the published
-figures (rule 17), and the text describes what the numbers did without forecasting a decision (rule 13).
+Every other text is written here from the data and formatted through F, so the Spanish and English emails carry the
+same figures. Non-mining activity comes first (CLAUDE.md rule 6), changes in INE's rates are the difference of the
+published figures (rule 17), and the text describes what the numbers did without forecasting a decision (rule 13). The
+AI's text is not among the figures the email's check accepts (``Flash.strings``), so each number it uses must be one
+the email already shows, or, in a statement's summary, one its file declares.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pandas as pd
 
 from chilometro.calendar import _fold
+from chilometro.mail import reading as ai_text
+from chilometro.mail.archive import issue_dir
 from chilometro.mail.weekly import (
     SITE_NAME,
     SUBTITLE,
@@ -43,6 +53,7 @@ from chilometro.mail.weekly import (
     clock,
     quarter_words,
 )
+from chilometro.rpm import read_votes
 from chilometro.site.data import Data
 from chilometro.site.fmt import DASH, EN, ES, SITE, F, _ok, shown
 
@@ -60,6 +71,7 @@ class Row:
     label: str
     cells: list[str]
     url: str = ""
+    strong: bool = False  # set in bold: a vote that differs from the decision
 
 
 @dataclass
@@ -112,6 +124,12 @@ class Flash:
     labels: dict[str, str] = field(default_factory=dict)
     footer: list[str] = field(default_factory=list)
     template: str = "release"  # site/templates/mail/release.html.j2 and release.txt.j2
+    votes: list[Row] = field(default_factory=list)  # a meeting's vote by name (a split decision)
+    dates: list[Row] = field(default_factory=list)  # a meeting's next dates: the minutes, reports, the next decision
+    reading: list[str] = field(default_factory=list)  # written with AI from the email's figures (a data release)
+    statement: list[str] = field(default_factory=list)  # the statement's summary, written with AI (a meeting)
+    statement_url: str = ""
+    declared: list[str] = field(default_factory=list)  # the numbers the statement's summary takes from the statement
 
     @property
     def releases(self) -> list:  # the weekly's releases, which the build script counts: none here
@@ -122,10 +140,12 @@ class Flash:
         return []
 
     def strings(self) -> list[str]:
-        """Every text the email can show that the code wrote from the data, for the guard's number check."""
+        """Every text the email can show that the code wrote from the data, for the guard's number check, and the
+        numbers a statement's summary declares. The AI's own text is left out, so its numbers are checked against
+        these."""
         out = [self.subject, self.preheader, self.kicker, self.title, self.dateline, self.table_note, self.next_release,
-               *self.lede, *self.chips, *self.columns, *self.labels.values(), *self.footer]
-        for r in self.rows:
+               *self.lede, *self.chips, *self.columns, *self.labels.values(), *self.footer, *self.declared]
+        for r in [*self.rows, *self.votes, *self.dates]:
             out += [r.label, *r.cells]
         for p in self.picks:
             out += [p.title, p.reading, p.alt, p.kicker, p.what, *p.points]
@@ -501,6 +521,7 @@ class Meeting:
     before: float
     unanimous: str = ""  # "yes", "no" or "" (not read)
     dissent_bp: float = float("nan")  # what the minority asked for, basis points
+    votes: list = field(default_factory=list)  # (role, surname, basis points) when the statement names them
 
 
 def _meetings(d: Data) -> list[pd.Timestamp]:
@@ -536,7 +557,8 @@ def _meeting(d: Data, day: pd.Timestamp) -> Meeting | None:
         unanimous = str(row.get("unanimous") or "").strip().lower()
         unanimous = unanimous if unanimous in ("yes", "no") else ""
         dissent = row.get("dissent_bp")
-        return Meeting(pd.Timestamp(day), level, before, unanimous, float(dissent) if _ok(dissent) else float("nan"))
+        return Meeting(pd.Timestamp(day), level, before, unanimous, float(dissent) if _ok(dissent) else float("nan"),
+                       read_votes(row.get("votes")))
     after = tpm[tpm.index > pd.Timestamp(day)]
     if after.empty or not _ok(before):
         return None
@@ -564,6 +586,25 @@ def _eee_month(d: Data, day: pd.Timestamp) -> pd.Timestamp:
             return rows.max().to_period("M").to_timestamp()
     month = pd.Timestamp(day).to_period("M").to_timestamp()
     return month if pd.Timestamp(day).day > 12 else month - pd.DateOffset(months=1)
+
+
+ROLES_RUNNING_EN = {"Presidente": "Governor", "Presidenta": "Governor", "Vicepresidente": "Vice Governor",
+                    "Vicepresidenta": "Vice Governor", "Consejero": "board member", "Consejera": "board member"}
+
+
+def _dissenters(f: F, votes: list[tuple[str, str, int]], change_bp: int) -> tuple[str, bool] | None:
+    """The members who voted otherwise, named as the statement names them ('el Vicepresidente Naudon'), and whether
+    they are more than one, when they all asked for the same thing. None otherwise (the opening then says 'la
+    minoría')."""
+    others = [(role, name, bp) for role, name, bp in votes if bp != change_bp]
+    if not others or len({bp for _, _, bp in others}) > 1 or len(others) == len(votes):
+        return None
+    if f.es:
+        people = [f"{'la' if role.endswith('a') else 'el'} {role} {name}" for role, name, _ in others]
+    else:
+        people = [f"{ROLES_RUNNING_EN.get(role, role)} {name}" for role, name, _ in others]
+    joined = people[0] if len(people) == 1 else ", ".join(people[:-1]) + f.t(" y ", " and ") + people[-1]
+    return joined, len(people) > 1
 
 
 def _rpm(d: Data, f: F, when: pd.Timestamp, day: pd.Timestamp) -> Content | None:
@@ -639,6 +680,11 @@ def _rpm(d: Data, f: F, when: pd.Timestamp, day: pd.Timestamp) -> Content | None
                          f"to {'raise' if ask > 0 else 'cut'} it by {size} {unit}")
             third = t(f"La decisión no fue unánime: la minoría votó {wish}.",
                       f"The decision was not unanimous: the minority voted {wish}.")
+            named = _dissenters(f, m.votes, change)
+            if named:
+                who, many = named
+                third = t(f"La decisión no fue unánime: {who} {'votaron' if many else 'votó'} {wish}.",
+                          f"The decision was not unanimous: {who} voted {wish}.")
     expected = surveys[-1][1] if surveys else float("nan")  # the EOF, the latest survey, when there is one
     gap = (m.level - expected) * 100 if _ok(expected) else float("nan")
     page = "mercados"
@@ -677,20 +723,27 @@ def _rpm(d: Data, f: F, when: pd.Timestamp, day: pd.Timestamp) -> Content | None
 # ---------------------------------------------------------------- the kinds
 
 BCCH_SOURCE = ("Fuente: Banco Central de Chile.", "Source: Banco Central de Chile.")
+# A decomposition (stacked bars by part, the total as a line) shows its last three years in these emails, so its bars
+# stay legible in a narrow image. Lines keep the chart's own opening view.
+DECOMPOSITION_YEARS = 3
 KINDS: dict[str, Kind] = {
     "ipc": Kind("ipc", "cpi_var", "precios al consumidor", "INE", "inflacion",
-                (Figure("inflacion", "chart-cpi-contributions"), Figure("inflacion", "chart-inflation-pace"),
+                (Figure("inflacion", "chart-cpi-contributions", years=DECOMPOSITION_YEARS),
+                 Figure("inflacion", "chart-inflation-pace"),
                  Figure("inflacion", "chart-underlying-median")),
                 ("Fuentes: INE y Banco Central de Chile.", "Sources: INE and Banco Central de Chile."), _cpi, "08:00"),
     "imacec": Kind("imacec", "imacec", "imacec", "BCCh", "actividad",
-                   (Figure("actividad", "chart-imacec-sectors"), Figure("actividad", "chart-gdp-tracker"),
-                    Figure("actividad", "chart-imacec-levels")), BCCH_SOURCE, _imacec, "08:30"),
+                   (Figure("actividad", "chart-imacec-sectors", years=DECOMPOSITION_YEARS),
+                    Figure("actividad", "chart-gdp-tracker-yoy"), Figure("actividad", "chart-imacec-levels")),
+                   BCCH_SOURCE, _imacec, "08:30"),
     "empleo": Kind("empleo", "unemployment_nsa", "empleo nacional", "INE", "empleo",
-                   (Figure("empleo", "chart-employment-category"), Figure("empleo", "chart-unemployment-age"),
+                   (Figure("empleo", "chart-employment-category", years=DECOMPOSITION_YEARS),
+                    Figure("empleo", "chart-unemployment-age"),
                     Figure("empleo", "chart-unemployment-rise")),
                    ("Fuentes: INE y Banco Central de Chile.", "Sources: INE and Banco Central de Chile."), _jobs, "09:00"),
     "pib": Kind("pib", "gdp_q", "cuentas nacionales trimestrales", "BCCh", "actividad",
-                (Figure("actividad", "chart-gdp-contributions"), Figure("actividad", "chart-national-income-level"),
+                (Figure("actividad", "chart-gdp-contributions", years=DECOMPOSITION_YEARS),
+                 Figure("actividad", "chart-national-income-level"),
                  Figure("actividad", "chart-recession-gdp")), BCCH_SOURCE, _gdp, "08:30"),
     "rpm": Kind("rpm", "tpm", "reunion de politica monetaria", "BCCh", "mercados",
                 (Figure("mercados", "chart-policy-path"), Figure("mercados", "chart-rules-expected"),
@@ -775,13 +828,141 @@ def next_release(d: Data, f: F, kind: Kind, after: pd.Timestamp) -> str:
     return f.t(f"Próxima publicación: {day}.", f"Next release: {day}.")
 
 
+# ---------------------------------------------------------------- what the charts and the meeting add
+
+
+def _tracker_points(d: Data, f: F) -> list[str]:
+    """The GDP tracker over 12 months, for its chart of 12-month changes (the site's panel reads both of its charts):
+    what the IMACEC out so far implies for the quarter against a year earlier, and how the last published quarter's
+    GDP compared with the IMACEC of its months."""
+    from chilometro.site.trackers import gdp_tracker
+
+    track = gdp_tracker(d)
+    if track is None or not _ok(track.get("yoy")):
+        return []
+    t = f.t
+    quarter = f.period(track["quarter"], "QUARTERLY")
+    months = int(track["months"])
+    value = track["yoy"]
+    size = f.pct(abs(value), 1)
+    if f.num(abs(value), 1).strip("0.,") == "":
+        level = t("igual al de un año antes", "the same as a year earlier")
+    else:
+        level = t(f"{size} {'más alto' if value > 0 else 'más bajo'} que un año antes",
+                  f"{size} {'higher' if value > 0 else 'lower'} than a year earlier")
+    if track.get("published"):
+        first = t(f"El PIB del {quarter} ya está publicado: {f.moved(value, GROW[0], GROW[1])} en 12 meses.",
+                  f"GDP for {quarter} is already out: it {f.moved(value, GROW[0], GROW[1])} over 12 months.")
+    elif months >= 3:
+        first = t(f"Con los 3 meses del {quarter} publicados, el Imacec implica un PIB {level}.",
+                  f"With the 3 months of {quarter} out, the IMACEC implies GDP {level}.")
+    else:
+        last_month = f.month_name(track["last_month"])  # a month of the quarter just named
+        first = t(f"Con {months} de los 3 meses del {quarter} publicados, el Imacec implica un PIB {level}, si los meses "
+                  f"que faltan crecen frente a un año antes lo mismo que {last_month}.",
+                  f"With {months} of the 3 months of {quarter} out, the IMACEC implies GDP {level}, if the missing months "
+                  f"grow as much against a year earlier as {last_month} did.")
+    out = [first]
+    official, tracked = track.get("official_yoy"), track.get("imacec_yoy")
+    if official is not None and not official.empty and tracked is not None:
+        q = official.index[-1]
+        gdp, imacec = float(official.iloc[-1]), float(tracked.get(q, float("nan")))
+        if q != track["quarter"] and _ok(imacec):
+            when = f.period(q, "QUARTERLY")
+            gdp_moved, imacec_moved = f.moved(gdp, GROW[0], GROW[1]), f.moved(imacec, GROW[0], GROW[1])
+            if gdp_moved == imacec_moved:
+                out.append(t(f"En el {when}, el PIB oficial {gdp_moved} en 12 meses, lo mismo que el Imacec de esos "
+                             f"tres meses.",
+                             f"In {when}, official GDP {gdp_moved} over 12 months, as did the IMACEC for those three "
+                             f"months."))
+            else:
+                out.append(t(f"En el {when}, el PIB oficial {gdp_moved} en 12 meses y el Imacec de esos tres meses "
+                             f"{imacec_moved}.",
+                             f"In {when}, official GDP {gdp_moved} over 12 months and the IMACEC for those three months "
+                             f"{imacec_moved}."))
+    return out
+
+
+ROLES_EN = {"Presidente": "Governor", "Presidenta": "Governor", "Vicepresidente": "Vice Governor",
+            "Vicepresidenta": "Vice Governor", "Consejero": "Board member", "Consejera": "Board member"}
+
+
+def _statement_row(d: Data, day: pd.Timestamp) -> pd.Series | None:
+    """The meeting's row in the statements' table (data/bcch/rpm.csv), None before its statement is read."""
+    table = d.rpm()
+    if table is None or pd.Timestamp(day) not in table.index:
+        return None
+    row = table.loc[pd.Timestamp(day)]
+    return row.iloc[-1] if isinstance(row, pd.DataFrame) else row
+
+
+def _vote_rows(f: F, votes: list[tuple[str, str, int]], change_bp: int) -> list[Row]:
+    """The vote by name as the statement gives it, a split decision only: each member's role and surname and what they
+    voted for, the votes that differ from the decision in bold."""
+    if len(votes) < 2 or all(bp == change_bp for _, _, bp in votes):
+        return []
+    rows = []
+    for role, name, bp in votes:
+        if bp == 0:
+            what = f.t("Mantener", "Hold")
+        else:
+            what = f.t(f"{'Subir' if bp > 0 else 'Bajar'} {abs(bp)} pb", f"{'Raise' if bp > 0 else 'Cut'} {abs(bp)} bp")
+        rows.append(Row(f.t(f"{role} {name}", f"{ROLES_EN.get(role, role)} {name}"), [what], strong=bp != change_bp))
+    return rows
+
+
+# The Banco Central's policy calendar (registry/policy_calendar.csv, through the calendar): what each entry is called in
+# the dates after a meeting, by its folded name.
+POLICY_EVENTS = (("informe de politica monetaria", ("Informe de Política Monetaria", "Monetary Policy Report")),
+                 ("informe de estabilidad financiera", ("Informe de Estabilidad Financiera", "Financial Stability Report")),
+                 ("reunion de politica financiera", ("Comunicado de la Reunión de Política Financiera",
+                                                     "Financial Policy Meeting statement")),
+                 ("reunion de politica monetaria", ("Decisión de la próxima reunión", "The next meeting's decision")))
+
+
+def _when(f: F, moment: pd.Timestamp, day: pd.Timestamp, time: str = "") -> str:
+    """'Miércoles 23 de diciembre, 8:30' (the year when it is not the meeting's)."""
+    text = _cap(f.long_day(moment, year=moment.year != pd.Timestamp(day).year))
+    return f"{text}, {hour(f, time)}" if time[:1].isdigit() else text
+
+
+def _meeting_dates(d: Data, f: F, day: pd.Timestamp, row: pd.Series | None) -> list[Row]:
+    """What follows a meeting, in order, up to the next meeting's decision: the minutes, on the day and hour its
+    statement gives, and the Banco Central's policy reports and meetings from the calendar."""
+    day = pd.Timestamp(day).normalize()
+    found: list[tuple[pd.Timestamp, Row]] = []
+    minutes = pd.to_datetime(row.get("minutes_at"), errors="coerce") if row is not None else pd.NaT
+    if pd.notna(minutes) and minutes.normalize() > day:
+        found.append((minutes, Row(_when(f, minutes, day, minutes.strftime("%H:%M")),
+                                   [f.t("Minuta de esta reunión", "This meeting's minutes")])))
+    cal = d.calendar
+    if cal is not None and not cal.empty:
+        when = pd.to_datetime(cal["date"], errors="coerce")
+        names = cal["release"].astype(str).map(_fold)
+        last = None
+        for i in when[when > day].sort_values().index:
+            name = next((label for pattern, label in POLICY_EVENTS if pattern in names[i]), None)
+            if name is None:
+                continue
+            time = str(cal.loc[i].get("time") or "").strip()
+            hours = int(time.split(":")[0]) if time[:1].isdigit() else 0
+            found.append((when[i] + pd.Timedelta(hours=hours), Row(_when(f, when[i], day, time), [f.t(*name)])))
+            if "reunion de politica monetaria" in names[i]:
+                last = when[i]
+                break
+        if last is not None:
+            found = [(moment, r) for moment, r in found if moment.normalize() <= last]
+    return [r for _, r in sorted(found, key=lambda x: x[0])]
+
+
 # ---------------------------------------------------------------- the email
 
 
-def build_release(d: Data, lang: str, key: str, day=None, site=None) -> Flash | None:
+def build_release(d: Data, lang: str, key: str, day=None, site=None, emails_dir=None) -> Flash | None:
     """The email of kind ``key`` (KINDS) for the release on ``day`` (default: the latest the data have), in ``lang``
-    ("es" or "en"), with each chart's title and reading from the built ``site``. None when the data have no such
-    release."""
+    ("es" or "en"), with each chart's title and reading from the built ``site``, and the text written with AI from
+    reading.json in the issue's folder under ``emails_dir`` (emails/<kind>/<date>/), when there is one. None when the
+    data have no such release."""
     kind = KINDS[key]
     found = release_of(d, key, day)
     if found is None:
@@ -816,13 +997,52 @@ def build_release(d: Data, lang: str, key: str, day=None, site=None) -> Flash | 
         "manage_long": t("Cambiar tus correos y el idioma", "Change your emails and language"),
         "forwarded": t("¿Te lo reenviaron?", "Forwarded to you?"),
         "subscribe": t("Suscríbete en Chilómetro", "Subscribe on Chilómetro"),
+        "votes": t("Cómo votó el Consejo", "How the board voted"), "member": t("Integrante", "Member"),
+        "vote": t("Voto", "Vote"), "dates": t("Próximas fechas", "Coming up"),
+        "statement": t("Lo que dice el comunicado", "What the statement says"),
+        "statement_tag": t("Resumido con IA", "Summarized with AI"),
+        "read_statement": t("Leer el comunicado", "Read the statement (in Spanish)"),
+        "reading": t("Lectura", "Our reading"),
+        "reading_tag": t("Escrita con IA a partir de las cifras de este correo", "Written with AI from this email's figures"),
     }
+    picks = []
+    for fig in kind.figures:
+        pick = _pick(f, fig, site)
+        if fig.chart == "chart-gdp-tracker-yoy":  # the panel reads both of the tracker's charts: this one is over 12 months
+            pick.points = _tracker_points(d, f) or pick.points
+        picks.append(pick)
+    paragraphs, declared = [], []
+    if emails_dir is not None:
+        paragraphs, declared = ai_text.load(issue_dir(Path(emails_dir), key, stamp) / "reading.json", key, lang)
+    votes, dates, statement_url = [], [], ""
+    if key == "rpm":
+        row = _statement_row(d, released)
+        if row is not None:
+            change = row.get("change_bp")
+            votes = _vote_rows(f, read_votes(row.get("votes")), int(change) if _ok(change) else 0)
+            url = str(row.get("url") or "")
+            statement_url = url if url.startswith("https://") else ""
+        dates = _meeting_dates(d, f, released, row)
+    statement = paragraphs if key == "rpm" and statement_url else []
+    reading = paragraphs if key != "rpm" else []
+    review = t("Puede contener errores. Para corregir algo, responde este correo.",
+               "It may contain mistakes. To correct something, reply to this email.")
+    if reading:
+        ai_line = t("Las cifras, la tabla y los gráficos los escribe el código de Chilómetro a partir de datos públicos. "
+                    "La lectura está escrita con IA a partir de esas cifras, sin revisión humana antes del envío. ",
+                    "The figures, the table and the charts come from Chilómetro's code and public data. The reading "
+                    "is written with AI from those figures, without human review before sending. ") + review
+    elif statement:
+        ai_line = t("Este correo describe la decisión y no anticipa las próximas. El resumen del comunicado está escrito "
+                    "con IA, sin revisión humana antes del envío. ",
+                    "This email describes the decision and does not anticipate the next ones. The statement's summary "
+                    "is written with AI, without human review before sending. ") + review
+    else:
+        ai_line = t("Escrito con IA a partir de datos públicos, sin revisión humana antes del envío. ",
+                    "Written with AI from public data, without human review before sending. ") + review
     footer = [
         t(f"Recibes {name} porque te suscribiste en Chilómetro.", f"You get {name} because you subscribed on Chilómetro."),
-        t("Escrito con IA a partir de datos públicos, sin revisión humana antes del envío. Puede contener errores. Para "
-          "corregir algo, responde este correo.",
-          "Written with AI from public data, without human review before sending. It may contain mistakes. To correct "
-          "something, reply to this email."),
+        ai_line,
         t(f"{kind.sources[0]} Las transformaciones son de Chilómetro. No es asesoría financiera.",
           f"{kind.sources[1]} Transformations are Chilómetro's. Not financial advice."),
         t("Chilómetro es un proyecto de Hriday Karnani.", "Chilómetro is a project by Hriday Karnani."),
@@ -831,10 +1051,12 @@ def build_release(d: Data, lang: str, key: str, day=None, site=None) -> Flash | 
     return Flash(lang=lang, kind=key, issue=stamp, subject=content.subject, preheader=content.preheader, kicker=name,
                  title=content.title, dateline=dateline, lede=[" ".join(content.lede)],
                  chips=[*content.chips, published], columns=content.columns, rows=content.rows,
-                 table_note=content.note, picks=[_pick(f, fig, site) for fig in kind.figures],
-                 next_release=next_release(d, f, kind, released),
+                 table_note=content.note, picks=picks,
+                 next_release="" if dates else next_release(d, f, kind, released),
                  page_url=chart_url(f, kind.page, ""), web_url=web(key) + stamp + ("/" if f.es else "/en/"),
-                 site_url=SITE + ("?lang=en" if not f.es else ""), labels=labels, footer=footer)
+                 site_url=SITE + ("?lang=en" if not f.es else ""), labels=labels, footer=footer, votes=votes,
+                 dates=dates, reading=reading, statement=statement, statement_url=statement_url,
+                 declared=declared if statement else [])
 
 
 def latest_day(d: Data, key: str) -> pd.Timestamp | None:

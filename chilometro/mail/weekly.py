@@ -116,6 +116,7 @@ class Pick:
     what: str = ""  # the note under the chart: what is plotted (chilometro.mail.explain)
     points: list[str] = field(default_factory=list)  # the panel's reading as bullets
     methods: str = ""  # the Métodos topic that explains a chart the site computes, linked at the note's end
+    years: int = 0  # the image shows only the chart's last years (0: the chart's own opening view)
 
 
 @dataclass
@@ -1004,6 +1005,7 @@ class Figure:
     page: str
     chart: str
     topic: str = ""
+    years: int = 0  # when set, the image shows only the chart's last years (images.draw)
 
 
 # Two charts an issue, among the site's charts that add something to the figure (a
@@ -1018,7 +1020,8 @@ RELEASE_FIGURES: dict[str, tuple[str, tuple[Figure, ...]]] = {
     "tpm": ("politica", (Figure("mercados", "chart-rules-expected"), Figure("internacional", "chart-peer-policy"))),
     "cpi_var": ("precios", (Figure("inflacion", "chart-cpi-contributions"), Figure("inflacion", "chart-underlying-median"),
                             Figure("inflacion", "chart-inflation-pace"), Figure("inflacion", "chart-sticky-flexible"))),
-    "imacec": ("actividad", (Figure("actividad", "chart-imacec-sectors"), Figure("actividad", "chart-gdp-tracker"))),
+    "imacec": ("actividad", (Figure("actividad", "chart-imacec-sectors"),
+                             Figure("actividad", "chart-gdp-tracker-yoy"))),
     "gdp_q": ("actividad", (Figure("actividad", "chart-gdp-contributions"),
                             Figure("actividad", "chart-national-income-level"), Figure("actividad", "chart-recession-gdp"))),
     "unemployment_nsa": ("empleo", (Figure("empleo", "chart-flows-levels"), Figure("empleo", "chart-employment-category"),
@@ -1235,7 +1238,7 @@ def _pick(f: F, fig: Figure, site, kicker: str = "", fallback_title: str = "", f
     reading = reading or fallback_reading
     alt = f.t(f"Gráfico de Chilómetro: {title}.", f"Chilómetro chart: {title}.")
     return Pick(fig.chart, fig.page, title, reading, alt, chart_url(f, fig.page, fig.chart), kicker=kicker,
-                what=what(f, fig.chart), points=points(reading), methods=methods_url(f, fig.chart))
+                what=what(f, fig.chart), points=points(reading), methods=methods_url(f, fig.chart), years=fig.years)
 
 
 def picks(d: Data, f: F, releases: list[Release], readings: dict[str, str], history: dict[str, str] | None = None,

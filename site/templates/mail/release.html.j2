@@ -16,6 +16,18 @@
 {%- macro heading(text) -%}
 <tr><td style="padding:28px 0 0 0;"><div style="border-top:2px solid {{ ink }};padding-top:10px;font-family:{{ font }};font-size:19px;line-height:1.25;font-weight:700;color:{{ ink }};">{{ text }}</div></td></tr>
 {%- endmacro -%}
+{#- a heading with a small note at its right: what the AI wrote is marked as such #}
+{%- macro tagged_heading(text, tag) -%}
+<tr><td style="padding:28px 0 0 0;"><div style="border-top:2px solid {{ ink }};padding-top:10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="bottom" style="font-family:{{ font }};font-size:19px;line-height:1.25;font-weight:700;color:{{ ink }};">{{ text }}</td>
+<td align="right" valign="bottom" class="muted" style="padding:0 0 2px 12px;font-family:{{ font }};font-size:12px;line-height:1.3;color:{{ slate }};">{{ tag }}</td>
+</tr></table></div></td></tr>
+{%- endmacro -%}
+{%- macro paragraphs(items) -%}
+{%- for p in items %}
+<tr><td style="padding:{{ '12px' if loop.first else '10px' }} 0 0 0;font-family:{{ font }};font-size:15.5px;line-height:1.55;color:{{ ink }};">{{ p }}</td></tr>
+{%- endfor %}
+{%- endmacro -%}
 <!DOCTYPE html>
 <html lang="{{ w.lang }}">
 <head>
@@ -107,6 +119,25 @@
     {%- endif %}
     {%- endif %}
 
+    {%- if w.votes %}
+    {#- a split decision: each member's vote as the statement names it, the votes that differ in bold #}
+    {{ heading(w.labels.votes) }}
+    <tr><td class="num" style="padding:10px 0 0 0;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:{{ font }};font-size:14px;line-height:1.35;color:{{ ink }};">
+        <tr>
+          <th align="left" style="padding:6px 6px 6px 0;border-bottom:1px solid {{ ink }};font-weight:600;font-size:12.5px;color:{{ slate }};">{{ w.labels.member }}</th>
+          <th align="right" style="padding:6px 0 6px 6px;border-bottom:1px solid {{ ink }};font-weight:600;font-size:12.5px;color:{{ slate }};">{{ w.labels.vote }}</th>
+        </tr>
+        {%- for r in w.votes %}
+        <tr>
+          <td style="padding:6px 6px 6px 0;border-bottom:1px solid {{ rule }};{{ 'font-weight:700;' if r.strong else '' }}">{{ r.label }}</td>
+          <td align="right" style="padding:6px 0 6px 6px;border-bottom:1px solid {{ rule }};white-space:nowrap;{{ 'font-weight:700;' if r.strong else '' }}">{{ r.cells[0] }}</td>
+        </tr>
+        {%- endfor %}
+      </table>
+    </td></tr>
+    {%- endif %}
+
     {%- if w.picks %}
     {{ heading(w.labels.charts) }}
     {%- for p in w.picks %}
@@ -126,6 +157,34 @@
       <div style="font-size:13.5px;line-height:1.4;padding-top:8px;font-weight:600;">{{ title_link(p.url, w.labels.see) }}</div>
     </td></tr>
     {%- endfor %}
+    {%- endif %}
+
+    {%- if w.reading %}
+    {#- a data release: the reading written with AI from the figures above #}
+    {{ tagged_heading(w.labels.reading, w.labels.reading_tag) }}
+    {{ paragraphs(w.reading) }}
+    {%- endif %}
+
+    {%- if w.statement %}
+    {#- a meeting: the statement's summary written with AI, and the statement itself #}
+    {{ tagged_heading(w.labels.statement, w.labels.statement_tag) }}
+    {{ paragraphs(w.statement) }}
+    <tr><td style="padding:10px 0 0 0;font-family:{{ font }};font-size:13.5px;line-height:1.4;font-weight:600;">{{ title_link(w.statement_url, w.labels.read_statement) }}</td></tr>
+    {%- endif %}
+
+    {%- if w.dates %}
+    {#- a meeting: what follows it, up to the next decision #}
+    {{ heading(w.labels.dates) }}
+    <tr><td style="padding:8px 0 0 0;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:{{ font }};font-size:14px;line-height:1.4;color:{{ ink }};">
+        {%- for r in w.dates %}
+        <tr>
+          <td valign="top" style="padding:7px 12px 7px 0;border-bottom:1px solid {{ rule }};font-weight:600;width:48%;">{{ r.label }}</td>
+          <td valign="top" style="padding:7px 0;border-bottom:1px solid {{ rule }};">{{ r.cells[0] }}</td>
+        </tr>
+        {%- endfor %}
+      </table>
+    </td></tr>
     {%- endif %}
 
     {#- what comes next: the next release of the same kind and the page #}

@@ -48,11 +48,12 @@ def _launch(playwright):
         return playwright.chromium.launch(args=QUIET)
 
 
-def draw(site_dir: str | Path, charts: list[tuple[str, str, str]], out_dir: str | Path, timeout_ms: int = 20000
+def draw(site_dir: str | Path, charts: list[tuple], out_dir: str | Path, timeout_ms: int = 20000
          ) -> dict[tuple[str, str], Path]:
     """Draw each (language, page, chart id) of ``charts`` from the built site in ``site_dir`` into ``out_dir`` as
-    <chart id>-<language>.png. Returns {(language, chart id): path} for the charts drawn; a chart the page lacks is
-    left out."""
+    <chart id>-<language>.png. A fourth element, a number of years, draws only the chart's last years (the release
+    emails' decompositions: three). Returns {(language, chart id): path} for the charts drawn; a chart the page lacks
+    is left out."""
     from playwright.sync_api import sync_playwright
 
     site_dir, out_dir = Path(site_dir), Path(out_dir)
@@ -61,7 +62,9 @@ def draw(site_dir: str | Path, charts: list[tuple[str, str, str]], out_dir: str 
     with serve(site_dir) as base, sync_playwright() as p:
         browser = _launch(p)
         page = browser.new_page(viewport={"width": WIDTH, "height": 1000}, device_scale_factor=1)
-        for lang, slug, cid in charts:
+        for item in charts:
+            lang, slug, cid = item[:3]
+            years = item[3] if len(item) > 3 else 0
             url = base + (f"{slug}/" if slug else "") + ("?lang=en" if lang == "en" else "")
             page.goto(url, wait_until="load")
             page.wait_for_function("typeof window.chilometroChartImage === 'function'", timeout=timeout_ms)
@@ -73,6 +76,9 @@ def draw(site_dir: str | Path, charts: list[tuple[str, str, str]], out_dir: str 
             page.evaluate("id => { location.hash = id; }", target)
             page.wait_for_selector(f"#{target} svg", state="attached", timeout=timeout_ms)
             page.evaluate("id => document.getElementById(id).scrollIntoView()", target)
+            if years:
+                page.evaluate("([id, n]) => window.ChilometroCharts.view(document.getElementById(id)"
+                              ".closest('figure.chart'), n)", [target, years])
             address = (SITE + (f"{slug}/" if slug else "")).split("://", 1)[1]
             # No panel title in the image: the email prints it right above.
             data = page.evaluate("([id, where]) => window.chilometroChartImage(id, where, {title: false})",

@@ -15,7 +15,8 @@ name: mail
 # Started by hand (Actions > mail > Run workflow), with the issue's date or empty for the latest one, and on business
 # days by the owner's scheduled task "Chilómetro evening close", which passes the day's news for the close as "news" (the
 # JSON of emails/cierre/<date>/news.json, chilometro/mail/news.py): the build job checks it, saves it in the issue's
-# folder and the keep step commits it with the issue.
+# folder and the keep step commits it with the issue. A release email takes its text written with AI the same way, as
+# "reading" (emails/<kind>/<date>/reading.json, chilometro/mail/reading.py).
 # The site's licensed closes (IPSA, S&P 500, VIX) come from the site workflow's cache and appear only as figures in the
 # email, never as files.
 
@@ -42,6 +43,10 @@ on:
         default: none
       news:
         description: "The close only: the day's news.json as text (needs the date). Empty: the file kept, if any"
+        required: false
+        default: ""
+      reading:
+        description: "A release email only: its reading.json as text (needs the date). Empty: the file kept, if any"
         required: false
         default: ""
 
@@ -100,6 +105,28 @@ jobs:
           mkdir -p "emails/cierre/$ISSUE"
           cp "$RUNNER_TEMP/news.json" "emails/cierre/$ISSUE/news.json"
           echo "News for $ISSUE saved."
+
+      # A release email's text written with AI comes in as text too, checked before it is saved; its numbers are checked
+      # against the email's own figures when the email is built.
+      - name: Save the release's text written with AI
+        if: inputs.kind != 'semana' && inputs.kind != 'cierre' && inputs.reading != ''
+        env:
+          READING: ${{ inputs.reading }}
+          ISSUE: ${{ inputs.date }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          if ! printf '%s' "$ISSUE" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'; then
+            echo "::error title=Reading::the reading needs the release's date (YYYY-MM-DD)"
+            exit 1
+          fi
+          printf '%s' "$READING" > "$RUNNER_TEMP/reading.json"
+          if ! python scripts/check_reading.py "$KIND" "$RUNNER_TEMP/reading.json" > reading.txt 2>&1; then
+            echo "::error title=Reading::$(sed 's/%/%25/g' reading.txt | awk 'BEGIN{ORS="%0A"} {print}')"
+            exit 1
+          fi
+          mkdir -p "emails/$KIND/$ISSUE"
+          cp "$RUNNER_TEMP/reading.json" "emails/$KIND/$ISSUE/reading.json"
+          echo "Reading for $KIND $ISSUE saved."
 
       - name: Build the email
         id: email

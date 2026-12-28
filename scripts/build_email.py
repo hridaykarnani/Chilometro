@@ -11,7 +11,8 @@ Santiago; a weekend or a Chilean holiday writes nothing) or the day of the relea
 that kind the data have; a day with no such release writes nothing). The issue is written to
 <out>/<kind>/<date>/ (chilometro.mail.archive): the web copies, the emails with each reader's links as placeholders,
 the charts as PNG and meta.json. A close reads the day's news from news.json in that folder when the news step wrote
-one (chilometro.mail.close). The charts are drawn from the built site in --site (scripts/build_site.py) by headless
+one (chilometro.mail.close), and a release email its text written with AI from reading.json there
+(chilometro.mail.reading): the reading of a data release or the summary of a meeting's statement. The charts are drawn from the built site in --site (scripts/build_site.py) by headless
 Chrome or Chromium through Playwright; with --no-images, or without a browser, the email goes without them and links
 to them. Every email is checked first (chilometro.mail.guard): a semicolon, a forecast of a policy decision or a
 number missing from the email's figures stops the build (exit 1) unless --force. Nothing is sent: sending is a
@@ -78,7 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     if kind == "cierre":
         letters = {lang: close.build_close(d, lang, issue, site=built, emails_dir=Path(args.out)) for lang in ("es", "en")}
     elif kind in release.KINDS:
-        letters = {lang: release.build_release(d, lang, kind, issue, site=built) for lang in ("es", "en")}
+        letters = {lang: release.build_release(d, lang, kind, issue, site=built, emails_dir=Path(args.out))
+                   for lang in ("es", "en")}
     else:
         letters = {lang: weekly.build_weekly(d, lang, issue, site=built, emails_dir=Path(args.out))
                    for lang in ("es", "en")}
@@ -86,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     folder = archive.issue_dir(Path(args.out), kind, stamp)
 
     drawn = {}
-    wanted = [(lang, p.page, p.cid) for lang, w in letters.items() for p in w.picks]
+    wanted = [(lang, p.page, p.cid, p.years) for lang, w in letters.items() for p in w.picks]
     if wanted and not args.no_images:
         if not (site / "index.html").exists():
             print(f"No built site in {site}: the charts are left out (run scripts/build_site.py first).")

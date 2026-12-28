@@ -24,6 +24,15 @@
 
 {{ w.table_note }}
 {% endif %}
+{% if w.votes %}
+
+{{ w.labels.votes }}
+{{ "=" * (w.labels.votes | length) }}
+
+{% for r in w.votes %}
+{{ r.label }}: {{ r.cells[0] }}
+{% endfor %}
+{% endif %}
 {% if w.picks %}
 
 {{ w.labels.charts }}
@@ -36,6 +45,34 @@
 {% endif %}{% if p.points %}{% for point in p.points %}- {{ point }}
 {% endfor %}{% elif p.reading %}{{ p.reading }}
 {% endif %}{{ w.labels.see }}: {{ p.url }}
+{% endfor %}
+{% endif %}
+{% if w.reading %}
+
+{{ w.labels.reading }} ({{ w.labels.reading_tag }})
+{{ "=" * (w.labels.reading | length) }}
+
+{% for p in w.reading %}{{ p }}
+
+{% endfor %}
+{% endif %}
+{% if w.statement %}
+
+{{ w.labels.statement }} ({{ w.labels.statement_tag }})
+{{ "=" * (w.labels.statement | length) }}
+
+{% for p in w.statement %}{{ p }}
+
+{% endfor %}
+{{ w.labels.read_statement }}: {{ w.statement_url }}
+{% endif %}
+{% if w.dates %}
+
+{{ w.labels.dates }}
+{{ "=" * (w.labels.dates | length) }}
+
+{% for r in w.dates %}
+{{ r.label }}: {{ r.cells[0] }}
 {% endfor %}
 {% endif %}
 

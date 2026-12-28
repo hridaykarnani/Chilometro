@@ -85,11 +85,11 @@ WHAT: dict[str, tuple[str, str]] = {
         "Central. Las barras suman la variación total, que es la línea.",
         "What each sector adds to the IMACEC's 12-month change, in percentage points, from the Banco Central. The bars "
         "add up to the total change, the line."),
-    "chart-gdp-tracker": (
-        "Variación trimestral anualizada del PIB desestacionalizado: la oficial y la que dan los meses del Imacec ya "
-        "publicados, con los que faltan en el último nivel conocido.",
-        "Annualized quarterly change in seasonally adjusted GDP: the official one and the one the IMACEC months already "
-        "out give, the missing months held at the latest level."),
+    "chart-gdp-tracker-yoy": (
+        "Variación del PIB frente al mismo trimestre de un año antes: la oficial, en barras, y la que dan los meses del "
+        "Imacec ya publicados, en puntos, con los que faltan creciendo frente a un año antes lo mismo que el último.",
+        "GDP's change from the same quarter a year earlier: the official one, as bars, and the one the IMACEC months "
+        "already out give, as dots, the missing months growing against a year earlier as much as the latest one."),
     "chart-imacec-levels": (
         "Imacec no minero, total y minero desestacionalizados por el Banco Central, como índice con 2018 = 100.",
         "Non-mining, total and mining IMACEC, seasonally adjusted by the Banco Central, as an index with 2018 = 100."),
@@ -313,7 +313,7 @@ METHODS: dict[str, str] = {
     "chart-sticky-flexible": "precios",
     "chart-price-setting-page": "precios",
     "chart-ppi-imports": "comercio-metodo",
-    "chart-gdp-tracker": "seguimiento",
+    "chart-gdp-tracker-yoy": "seguimiento",
     "chart-flows-levels": "trabajo-metodo",
     "chart-sector-breadth": "trabajo-metodo",
     "chart-unemployment-rise": "trabajo-metodo",

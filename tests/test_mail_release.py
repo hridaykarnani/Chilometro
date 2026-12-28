@@ -142,12 +142,107 @@ def test_the_meeting_email_gives_the_decision_the_surveys_and_the_vote(tmp_path)
         "la minoría votó por subirla 50 puntos base.")
     assert es.chips == ["+25 pb frente a las encuestas", "Comunicado de las 18:00"]
     assert es.rows[0].label == "TPM decidida, desde el 16 dic" and es.rows[0].cells == ["4,75%"]
-    assert es.next_release == "Próxima reunión: decisión el martes 26 de enero de 2027, 18:00, hora de Santiago."
+    # The next decision closes the dates after the meeting, in place of the next-release line.
+    assert es.next_release == "" and [(r.label, r.cells[0]) for r in es.dates] == [
+        ("Martes 26 de enero de 2027, 18:00", "Decisión de la próxima reunión")]
     en = release.build_release(d, "en", "rpm")
     assert en.lede[0].endswith("The decision was not unanimous: the minority voted to raise it by 50 basis points.")
     assert en.chips[-1] == "Statement at 6:00 p.m."
     for w in (es, en):
         assert guard.problems(visible_text(render(w).html), w.strings()) == []
+
+
+def test_the_meeting_email_names_the_votes_and_what_follows(tmp_path):
+    """A split decision's vote by name, as the statement gives it (chilometro.rpm.parse_votes, made-up surnames), the
+    minutes' day and hour the statement gives, and the calendar's report and next meeting, in order."""
+    d = rpm_setup(tmp_path)
+    pd.DataFrame([{"date": "2026-12-15", "action": "hike", "change_bp": 25, "level": 4.75, "unanimous": "no",
+                   "dissent_bp": 50, "url": "https://www.bcentral.cl/contenido/-/detalle/comunicado-rpm-diciembre-2026",
+                   "votes": "Presidenta Rojas +25, Vicepresidente Fuentes +50, Consejero Pérez +25, Consejera Vidal +25",
+                   "minutes_at": "2026-12-23 08:30"}]).to_csv(tmp_path / "bcch" / "rpm.csv", index=False)
+    with open(tmp_path / "calendar.csv", "a", encoding="utf-8") as fh:
+        fh.write("2026-12-16,09:00,BCCh,Política Monetaria,Informe de Política Monetaria (IPoM) - diciembre 2026,\n")
+        fh.write("2027-03-31,09:00,BCCh,Política Monetaria,Informe de Política Monetaria (IPoM) - marzo 2027,\n")
+    d = Data(d.root, tmp_path / "calendar.csv", today=pd.Timestamp("2026-12-28").date())
+    es = release.build_release(d, "es", "rpm")
+    assert [(r.label, r.cells[0], r.strong) for r in es.votes] == [
+        ("Presidenta Rojas", "Subir 25 pb", False), ("Vicepresidente Fuentes", "Subir 50 pb", True),
+        ("Consejero Pérez", "Subir 25 pb", False), ("Consejera Vidal", "Subir 25 pb", False)]
+    assert [(r.label, r.cells[0]) for r in es.dates] == [
+        ("Miércoles 16 de diciembre, 9:00", "Informe de Política Monetaria"),
+        ("Miércoles 23 de diciembre, 8:30", "Minuta de esta reunión"),
+        ("Martes 26 de enero de 2027, 18:00", "Decisión de la próxima reunión")]  # the March report comes after it
+    assert es.next_release == ""  # the dates end with the next decision
+    assert es.lede[0].endswith("La decisión no fue unánime: el Vicepresidente Fuentes votó por subirla 50 puntos base.")
+    en = release.build_release(d, "en", "rpm")
+    assert en.votes[1].label == "Vice Governor Fuentes" and en.votes[1].cells == ["Raise 50 bp"]
+    assert en.lede[0].endswith("The decision was not unanimous: Vice Governor Fuentes voted to raise it by 50 basis "
+                               "points.")
+    assert en.dates[1].label == "Wednesday, December 23, 8:30 a.m."
+    for w in (es, en):
+        page = render(w)
+        assert guard.problems(visible_text(page.html), w.strings()) == []
+        assert "Fuentes" in page.text and w.labels["dates"] in page.text
+    # A unanimous decision names no one: no table, the opening says it was unanimous.
+    pd.DataFrame([{"date": "2026-12-15", "action": "hike", "change_bp": 25, "level": 4.75, "unanimous": "yes",
+                   "votes": ""}]).to_csv(tmp_path / "bcch" / "rpm.csv", index=False)
+    assert release.build_release(d, "es", "rpm").votes == []
+
+
+def _write_reading(folder: Path, body: dict) -> None:
+    import json
+
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "reading.json").write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
+
+
+def test_the_text_written_with_ai_shows_and_its_numbers_are_checked(tmp_path):
+    """reading.json in the issue's folder (chilometro.mail.reading): the reading shows after the charts, marked as
+    written with AI, and the email's check refuses a number the email does not show."""
+    d = cpi_setup(tmp_path)
+    emails = tmp_path / "emails"
+    folder = emails / "ipc" / "2026-12-07"
+    _write_reading(folder, {"reading": {
+        "es": ["La inflación en 12 meses subió a 4,8%, desde 4,5%.", "El mes subió 0,6%, más de lo esperado."],
+        "en": ["Inflation over 12 months rose to 4.8%, from 4.5%.", "Prices rose 0.6% in the month, above expectations."]}})
+    es = release.build_release(d, "es", "ipc", emails_dir=emails)
+    assert es.reading == ["La inflación en 12 meses subió a 4,8%, desde 4,5%.", "El mes subió 0,6%, más de lo esperado."]
+    assert es.footer[1].startswith("Las cifras, la tabla y los gráficos los escribe el código de Chilómetro")
+    assert release.build_release(d, "es", "ipc").reading == []  # without the emails' folder, no text
+    for w in (es, release.build_release(d, "en", "ipc", emails_dir=emails)):
+        page = render(w)
+        assert w.labels["reading_tag"] in visible_text(page.html) and w.reading[0] in page.text
+        assert guard.problems(visible_text(page.html), w.strings()) == []
+    # A number the email does not show is caught by the email's check, since the AI's text is not among its figures.
+    _write_reading(folder, {"reading": {"es": ["La inflación llegaría a 7,3%."], "en": ["Inflation reaches 7.3%."]}})
+    es = release.build_release(d, "es", "ipc", emails_dir=emails)
+    assert any("7,3" in p for p in guard.problems(visible_text(render(es).html), es.strings()))
+    # A file that fails its own check is left out.
+    _write_reading(folder, {"reading": {"es": ["Subió; mucho."], "en": ["It rose."]}})
+    assert release.build_release(d, "es", "ipc", emails_dir=emails).reading == []
+
+
+def test_reading_files_are_checked():
+    from chilometro.mail.reading import problems
+
+    good = {"reading": {"es": ["Subió 0,6%."], "en": ["It rose 0.6%."]}}
+    assert problems(good, "ipc") == []
+    assert problems(good, "rpm") == ["reading: not for this kind of email", "no statement"]
+    assert problems({"reading": {"es": ["Subió 0,6%."]}}, "ipc") == ["reading (en): a list of paragraphs, none empty"]
+    assert problems({"reading": {**good["reading"], "figures": {"es": ["0,6%"]}}}, "ipc") == [
+        "reading: no figures (a reading uses only the email's own)"]
+    found = problems({"reading": {"es": ["Uno.", "Dos.", "Tres.", "Cuatro."], "en": ["El Banco Central subirá la tasa; "
+                                                                                    "x" * 480]}}, "imacec")
+    assert "reading (es): 4 paragraphs, expected 1 to 3" in found
+    assert any("characters, at most 480" in p for p in found) and any("semicolon" in p for p in found)
+    assert any("forecast" in p for p in found)
+    statement = {"statement": {"es": ["El comunicado dice que la inflación subió a 4,8%."],
+                               "en": ["The statement says inflation rose to 4.8%."],
+                               "figures": {"es": ["4,8%"], "en": ["4.8%"]}}}
+    assert problems(statement, "rpm") == []
+    statement["statement"]["figures"] = {"es": [], "en": ["4.8%"]}
+    assert problems(statement, "rpm") == ["statement (es), paragraph 1: numbers not in the week's figures: 4,8"]
+    assert problems(statement, "otra") == ["kind 'otra' is not among ipc, imacec, empleo, pib, rpm"]
 
 
 def test_a_meeting_the_statements_table_lacks_comes_from_the_rate(tmp_path):
@@ -192,3 +287,9 @@ def test_each_release_email_builds_from_the_committed_data():
             page = render(w)
             assert guard.problems(visible_text(page.html), w.strings()) == [], (key, lang)
             assert guard.problems(page.text, w.strings()) == [], (key, lang)
+    # The decompositions show their last three years, the GDP tracker its 12-month changes, read as such.
+    w = release.build_release(d, "es", "imacec")
+    years = {p.cid: p.years for p in w.picks}
+    assert years["chart-imacec-sectors"] == release.DECOMPOSITION_YEARS and years["chart-imacec-levels"] == 0
+    tracker = next(p for p in w.picks if p.cid == "chart-gdp-tracker-yoy")
+    assert tracker.points and "un año antes" in tracker.points[0] and "anualizad" not in " ".join(tracker.points)
