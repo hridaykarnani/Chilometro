@@ -1,0 +1,104 @@
+{
+  "items": [
+    {
+      "scope": "chile",
+      "es": "El dólar subió tras la ofensiva militar de Estados Unidos en suelo cubano: en la tarde se cotizaba en $1.018,23, $4,55 sobre el cierre del jueves. El cobre Comex retrocedía 1%, a US$5,46 la libra.",
+      "en": "The dollar rose after the US military offensive on Cuban soil: in the afternoon it traded at $1,018.23, $4.55 above Thursday's close. Comex copper was down 1% at US$5.46 a pound.",
+      "outlet": "Diario Financiero",
+      "url": "https://www.df.cl/doble-click/lo-que-debes-saber-a-esta-hora-de-la-tarde-p37yx",
+      "figures": {
+        "es": [
+          "$1.018,23",
+          "$4,55",
+          "1%",
+          "US$5,46"
+        ],
+        "en": [
+          "$1,018.23",
+          "$4.55",
+          "1%",
+          "US$5.46"
+        ]
+      }
+    },
+    {
+      "scope": "chile",
+      "es": "Molymet subió 4%, a $13.000, con $10.804 millones transados, al cerrar la OPA de Plansee: el grupo austriaco recibió 830.247 acciones, lejos del mínimo de 25.030.000, y su participación pasa de 31,18% a 31,81%, sin tomar el control.",
+      "en": "Molymet rose 4% to $13,000, with $10,804 million traded, as Plansee's tender offer ended: the Austrian group received 830,247 shares, far short of the 25,030,000 minimum, and its stake goes from 31.18% to 31.81%, short of control.",
+      "outlet": "La Tercera",
+      "url": "https://www.latercera.com/pulso/noticia/grupo-austriaco-plansee-fracasa-en-toma-de-control-de-molymet/",
+      "figures": {
+        "es": [
+          "4%",
+          "$13.000",
+          "$10.804",
+          "830.247",
+          "25.030.000",
+          "31,18%",
+          "31,81%"
+        ],
+        "en": [
+          "4%",
+          "$13,000",
+          "$10,804",
+          "830,247",
+          "25,030,000",
+          "31.18%",
+          "31.81%"
+        ]
+      }
+    },
+    {
+      "scope": "mundo",
+      "es": "En Nueva York, el S&P 500 cayó 0,16%, a 7.418,97 puntos, el Dow Jones 0,11% y el Nasdaq 0,38%, luego de que Trump ordenara ataques aéreos contra instalaciones militares en La Habana. La tecnología pesó tras su anuncio de que dejaría convertirse en ley un proyecto que limita el acceso de China a chips avanzados de IA.",
+      "en": "In New York, the S&P 500 fell 0.16% to 7,418.97, the Dow 0.11% and the Nasdaq 0.38%, after Trump ordered airstrikes on military facilities in Havana. Tech weighed after he said he would allow a bill limiting China's access to advanced AI chips to become law.",
+      "outlet": "Reuters",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-china-120107192.html",
+      "figures": {
+        "es": [
+          "500",
+          "0,16%",
+          "7.418,97",
+          "0,11%",
+          "0,38%"
+        ],
+        "en": [
+          "500",
+          "0.16%",
+          "7,418.97",
+          "0.11%",
+          "0.38%"
+        ]
+      }
+    },
+    {
+      "scope": "mundo",
+      "es": "En Wall Street subieron acciones de tierras raras, como Critical Metals, 19,4%, y USA Rare Earth, 13,1%, mientras China evaluaba limitar sus exportaciones en represalia. Coinbase, Strategy y Robinhood cayeron entre 3,5% y 3,9% con el retroceso del bitcoin, y bajaron las navieras de cruceros por la tensión en el Caribe.",
+      "en": "On Wall Street, rare-earth stocks rose, Critical Metals 19.4% and USA Rare Earth 13.1%, as China weighed export curbs in retaliation. Coinbase, Strategy and Robinhood fell 3.5% to 3.9% as bitcoin retreated, and cruise lines slipped on tension in the Caribbean.",
+      "outlet": "Reuters",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-china-120107192.html",
+      "figures": {
+        "es": [
+          "19,4%",
+          "13,1%",
+          "3,5%",
+          "3,9%"
+        ],
+        "en": [
+          "19.4%",
+          "13.1%",
+          "3.5%",
+          "3.9%"
+        ]
+      }
+    }
+  ],
+  "closes": {
+    "sp500": {
+      "value": 7418.97,
+      "change": -0.16,
+      "outlet": "Reuters",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-china-120107192.html"
+    }
+  }
+}

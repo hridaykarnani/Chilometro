@@ -1,0 +1,86 @@
+Chilómetro, Métricas de la economía chilena
+
+Cierre de mercados
+Lunes 28 de diciembre de 2026
+Leer en la web: https://chilometro.cl/correo/cierre/2026-12-28/
+
+El dólar observado subió 0,4%, a $1.019,27. El S&P 500 bajó 0,2%.
+
+Noticias del día
+================
+Resumidas con IA, con enlace a cada nota
+
+- El dólar subió tras la ofensiva militar de Estados Unidos en suelo cubano: en la tarde se cotizaba en $1.018,23, $4,55 sobre el cierre del jueves. El cobre Comex retrocedía 1%, a US$5,46 la libra. Diario Financiero: https://www.df.cl/doble-click/lo-que-debes-saber-a-esta-hora-de-la-tarde-p37yx
+- Molymet subió 4%, a $13.000, con $10.804 millones transados, al cerrar la OPA de Plansee: el grupo austriaco recibió 830.247 acciones, lejos del mínimo de 25.030.000, y su participación pasa de 31,18% a 31,81%, sin tomar el control. La Tercera: https://www.latercera.com/pulso/noticia/grupo-austriaco-plansee-fracasa-en-toma-de-control-de-molymet/
+- En Nueva York, el S&P 500 cayó 0,16%, a 7.418,97 puntos, el Dow Jones 0,11% y el Nasdaq 0,38%, luego de que Trump ordenara ataques aéreos contra instalaciones militares en La Habana. La tecnología pesó tras su anuncio de que dejaría convertirse en ley un proyecto que limita el acceso de China a chips avanzados de IA. Reuters: https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-china-120107192.html
+- En Wall Street subieron acciones de tierras raras, como Critical Metals, 19,4%, y USA Rare Earth, 13,1%, mientras China evaluaba limitar sus exportaciones en represalia. Coinbase, Strategy y Robinhood cayeron entre 3,5% y 3,9% con el retroceso del bitcoin, y bajaron las navieras de cruceros por la tensión en el Caribe. Reuters: https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-china-120107192.html
+
+Mercados
+========
+
+Chile (Último, 1 día, 1 semana, En el año)
+Dólar, acciones y cobre
+  Dólar observado: $1.019,27, +0,4%, +1,4%, +12,4%
+  IPSA (24 dic): 10.539,80, +0,2%, −0,9%, +0,6%
+  Cobre, US$ por libra (24 dic): 5,42, +0,9%, +0,4%, −4,5%
+Tasas y riesgo
+  Tasa de política monetaria: 4,75%, 0 pb, 0 pb, +25 pb
+  Swap a 360 días: 5,06%, 0 pb, −2 pb, +74 pb
+  Swap a 2 años: 5,31%, −1 pb, −3 pb, +82 pb
+  Bono en pesos a 10 años (24 dic): 6,11%, 0 pb, +7 pb, +70 pb
+  Bono en UF a 10 años, real (23 dic): 2,76%, +3 pb, +2 pb, +43 pb
+  Compensación inflacionaria a 10 años (23 dic): 3,35%, +3 pb, +7 pb, +27 pb
+  Riesgo soberano, EMBI (25 dic): 116 pb, 0 pb, −3 pb, +26 pb
+
+Mundo (Último, 1 día, 1 semana, En el año)
+Acciones y volatilidad
+  S&P 500 (según Reuters): 7.418,97, −0,2%, +0,9%, +8,4%
+  Volatilidad, VIX (24 dic): 14,8, −0,9 pts, −5,6 pts, −0,1 pts
+Tasas de Estados Unidos
+  Tesoro a 2 años: 4,85%, 0 pb, −1 pb, +138 pb
+  Tesoro a 10 años: 5,04%, 0 pb, +2 pb, +86 pb
+Monedas
+  Dólar global, índice de la Fed: 125,7, +0,3%, 0,0%, +5,0%
+  Euro, US$ por euro: 1,0667, −0,4%, −0,3%, −9,3%
+Materias primas
+  Oro, US$ por onza: 3.589, −1,2%, −0,9%, −17,9%
+  Petróleo WTI, US$ por barril (22 dic): 86,64, +2,6%, +11,5%, +49,9%
+
+Cada fila abre su gráfico en Chilómetro. Último dato al cierre del lunes 28 de diciembre, salvo la fecha entre paréntesis, que es la del mercado. Dólar observado y euro: los que el Banco Central calculó con los negocios de ese día, que rigen el martes 29 de diciembre. IPSA: cierre oficial del boletín de la Bolsa de Santiago. Cobre: precio contado de la Bolsa de Metales de Londres, de La Rueda de Cochilco. Bonos: el Banco Central publica sus tasas al día siguiente. EMBI: el de JP Morgan, que el Banco Central de Reserva del Perú publica uno o dos días hábiles después. Tesoro: curva diaria del Tesoro de Estados Unidos. Dólar global: el índice amplio de la Reserva Federal, publicado los lunes, llevado día a día por Chilómetro con sus ponderaciones y las paridades del Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Petróleo: el precio spot del WTI en Cushing que la EIA de Estados Unidos publica una vez por semana, por eso suele llevar fecha. Según un medio: el cierre del día que informó ese medio, hasta que llegue la cifra oficial. Las noticias citan el último precio del dólar en el día, que puede moverse distinto del observado. 1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al último dato de 2025. Colores en 1 día: verde si suben precios, índices y monedas o bajan tasas, spreads y el VIX, rojo al revés.
+
+Gráfico del día
+===============
+Qué movió el peso
+[Gráfico de Chilómetro: Qué movió el peso.]
+Variación del peso frente al dólar en 52 semanas, repartida entre el dólar en el mundo (índice amplio de la Reserva Federal), el cobre y otros factores. Estimación de Chilómetro con una regresión de los cambios semanales de los tres años anteriores. Detalles en Métodos: https://chilometro.cl/metodos/#peso
+- En las 52 semanas al 24 dic 2026, el peso perdió 10,8% frente al dólar.
+- Según la estimación del sitio, el dólar en el mundo (+5,0% en el índice amplio de la Reserva Federal) le restó 4,9 puntos y el cobre (−2,5%) le restó 0,5.
+- Los demás factores, que el modelo no separa, le restaron 5,4 puntos.
+Ver en Chilómetro: https://chilometro.cl/internacional/#es-chart-peso-drivers
+
+Próximas publicaciones
+======================
+
+miércoles 30 dic, 8:30
+Encuesta de Operadores Financieros (EOF) post RPM diciembre
+Banco Central. Antes: IPC de diciembre −0,1%, TPM en la próxima reunión 4,50% (10 dic).
+
+miércoles 30 dic, 9:00
+Empleo Nacional, período septiembre – noviembre 2026
+INE. Antes: desocupación 10,0%, +1,6 pp en un año (agosto a octubre).
+
+Hora de Santiago. Encuesta: la mediana de la última encuesta del Banco Central que pregunta por la cifra.
+
+----------
+Recibes Cierre de mercados porque te suscribiste en Chilómetro.
+Darte de baja de este correo: {{unsubscribe_list_url}}
+Darte de baja de todos los correos de Chilómetro: {{unsubscribe_all_url}}
+Cambiar tus correos y el idioma: {{manage_url}}
+
+Escrito con IA a partir de datos públicos y de las notas enlazadas, sin revisión humana antes del envío. Puede contener errores. Para corregir algo, responde este correo.
+
+Fuentes: Banco Central de Chile, INE, Cochilco, Bolsa de Santiago, Banco Central de Reserva del Perú, Tesoro y Reserva Federal de Estados Unidos, Cboe y S&P Dow Jones Indices, y para las noticias cada medio enlazado. Las transformaciones son de Chilómetro. No es asesoría financiera.
+
+Chilómetro es un proyecto de Hriday Karnani.
+
+¿Te lo reenviaron? Suscríbete en Chilómetro: https://chilometro.cl/correo/

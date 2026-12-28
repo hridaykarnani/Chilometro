@@ -1,0 +1,86 @@
+Chilómetro, Metrics of the Chilean economy
+
+Market close
+Monday, December 28, 2026
+Read on the web: https://chilometro.cl/correo/cierre/2026-12-28/en/
+
+The observed dollar rose 0.4%, to $1,019.27. The S&P 500 fell 0.2%.
+
+Today's news
+============
+Summarized with AI, with a link to each story
+
+- The dollar rose after the US military offensive on Cuban soil: in the afternoon it traded at $1,018.23, $4.55 above Thursday's close. Comex copper was down 1% at US$5.46 a pound. Diario Financiero: https://www.df.cl/doble-click/lo-que-debes-saber-a-esta-hora-de-la-tarde-p37yx
+- Molymet rose 4% to $13,000, with $10,804 million traded, as Plansee's tender offer ended: the Austrian group received 830,247 shares, far short of the 25,030,000 minimum, and its stake goes from 31.18% to 31.81%, short of control. La Tercera: https://www.latercera.com/pulso/noticia/grupo-austriaco-plansee-fracasa-en-toma-de-control-de-molymet/
+- In New York, the S&P 500 fell 0.16% to 7,418.97, the Dow 0.11% and the Nasdaq 0.38%, after Trump ordered airstrikes on military facilities in Havana. Tech weighed after he said he would allow a bill limiting China's access to advanced AI chips to become law. Reuters: https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-china-120107192.html
+- On Wall Street, rare-earth stocks rose, Critical Metals 19.4% and USA Rare Earth 13.1%, as China weighed export curbs in retaliation. Coinbase, Strategy and Robinhood fell 3.5% to 3.9% as bitcoin retreated, and cruise lines slipped on tension in the Caribbean. Reuters: https://finance.yahoo.com/markets/stocks/articles/us-stock-futures-dip-china-120107192.html
+
+Markets
+=======
+
+Chile (Last, 1 day, 1 week, Year)
+Dollar, stocks and copper
+  Observed dollar: $1,019.27, +0.4%, +1.4%, +12.4%
+  IPSA (Dec 24): 10,539.80, +0.2%, −0.9%, +0.6%
+  Copper, US$ per pound (Dec 24): 5.42, +0.9%, +0.4%, −4.5%
+Rates and risk
+  Monetary policy rate: 4.75%, 0 bp, 0 bp, +25 bp
+  360-day swap: 5.06%, 0 bp, −2 bp, +74 bp
+  2-year swap: 5.31%, −1 bp, −3 bp, +82 bp
+  10-year peso bond (Dec 24): 6.11%, 0 bp, +7 bp, +70 bp
+  10-year UF bond, real (Dec 23): 2.76%, +3 bp, +2 bp, +43 bp
+  10-year inflation compensation (Dec 23): 3.35%, +3 bp, +7 bp, +27 bp
+  Sovereign risk, EMBI (Dec 25): 116 bp, 0 bp, −3 bp, +26 bp
+
+World (Last, 1 day, 1 week, Year)
+Stocks and volatility
+  S&P 500 (per Reuters): 7,418.97, −0.2%, +0.9%, +8.4%
+  Volatility, VIX (Dec 24): 14.8, −0.9 pts, −5.6 pts, −0.1 pts
+US rates
+  2-year Treasury: 4.85%, 0 bp, −1 bp, +138 bp
+  10-year Treasury: 5.04%, 0 bp, +2 bp, +86 bp
+Currencies
+  Broad dollar, Fed index: 125.7, +0.3%, 0.0%, +5.0%
+  Euro, US$ per euro: 1.0667, −0.4%, −0.3%, −9.3%
+Commodities
+  Gold, US$ per ounce: 3,589, −1.2%, −0.9%, −17.9%
+  WTI oil, US$ per barrel (Dec 22): 86.64, +2.6%, +11.5%, +49.9%
+
+Each row opens its chart on Chilómetro. Last value at the close on Monday, December 28, except where a date in brackets gives the market's day. Observed dollar and euro: the rates the Banco Central computed from that day's trades, which apply on Tuesday, December 29. IPSA: official close in the Santiago exchange's bulletin. Copper: London Metal Exchange cash price, from Cochilco's La Rueda. Bonds: the Banco Central posts their yields the next day. EMBI: JP Morgan's, which Peru's central bank posts one or two business days later. Treasuries: the US Treasury's daily yield curve. Broad dollar: the Federal Reserve's broad index, published on Mondays, carried day by day by Chilómetro with its weights and the Banco Central's parities. Gold: the Banco Central dates it the next business day. Oil: the WTI spot price at Cushing, which the US EIA posts once a week, so it usually carries a date. Per an outlet: the day's close as that outlet reported it, until the official figure comes in. News reports quote the dollar's last trade of the day, which can move differently from the observed rate. 1 day: against the value before. 1 week: against the value seven days earlier. Year: against the last value of 2025. Colors in 1 day: green when prices, indices and currencies rise or rates, spreads and the VIX fall, red the other way.
+
+Chart of the day
+================
+What moved the peso
+[Chilómetro chart: What moved the peso.]
+The peso's change against the dollar over 52 weeks, split among the dollar worldwide (the Federal Reserve's broad index), copper and other factors. Chilómetro's estimate, from a regression on the weekly changes of the three years before. Details in Methods: https://chilometro.cl/metodos/?lang=en#en-peso
+- In the 52 weeks to Dec 24, 2026, the peso lost 10.8% against the dollar.
+- By the site's estimate, the dollar's moves worldwide (+5.0% in the Federal Reserve's broad index) subtracted 4.9 points and copper (−2.5%) subtracted 0.5.
+- Other factors, which the model does not separate, subtracted 5.4 points.
+See it on Chilómetro: https://chilometro.cl/internacional/?lang=en#en-chart-peso-drivers
+
+Coming up
+=========
+
+Wednesday, Dec 30, 8:30
+Encuesta de Operadores Financieros (EOF) post RPM diciembre
+Banco Central. Before: December CPI −0.1%, TPM at the next meeting 4.50% (Dec 10).
+
+Wednesday, Dec 30, 9:00
+Empleo Nacional, período septiembre – noviembre 2026
+INE. Before: unemployment 10.0%, +1.6 pp in a year (August to October).
+
+Santiago time. Survey: the median of the Banco Central's latest survey that asks about the figure.
+
+----------
+You get Market close because you subscribed on Chilómetro.
+Unsubscribe from this email: {{unsubscribe_list_url}}
+Unsubscribe from all Chilómetro emails: {{unsubscribe_all_url}}
+Change your emails and language: {{manage_url}}
+
+Written with AI from public data and the linked stories, without human review before sending. It may contain mistakes. To correct something, reply to this email.
+
+Sources: Banco Central de Chile, INE, Cochilco, Santiago exchange, Banco Central de Reserva del Perú, US Treasury and Federal Reserve, Cboe and S&P Dow Jones Indices, and for the news each linked outlet. Transformations are Chilómetro's. Not financial advice.
+
+Chilómetro is a project by Hriday Karnani.
+
+Forwarded to you? Subscribe on Chilómetro: https://chilometro.cl/correo/
