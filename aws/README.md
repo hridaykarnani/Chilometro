@@ -53,7 +53,7 @@ The outputs are the six DNS records to add for the sending domain (`DnsRecord1` 
 the MAIL FROM MX and SPF TXT, and a DMARC TXT) and one line for Claude (`ForClaude`), which goes into
 `registry/mail.json`. Nothing in them is secret.
 
-To update the stack after the template changes, run `git -C Chilometro pull` in CloudShell, then the same `deploy`. To change a parameter, run the `deploy` with the new value: CloudFormation changes only what differs, and keeps the earlier value of a parameter the command does not name.
+To update the stack after the template changes, run `git -C Chilometro fetch --depth 1 && git -C Chilometro reset --hard origin/main` in CloudShell, which sets the shallow clone to the repository's `main`, then the same `deploy`. To change a parameter, run the `deploy` with the new value: CloudFormation changes only what differs, and keeps the earlier value of a parameter the command does not name.
 
 ## The domain and replies
 
