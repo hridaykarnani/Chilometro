@@ -2,7 +2,7 @@ Chilómetro, Metrics of the Chilean economy
 
 This week's data
 Saturday, December 26, 2026
-Read on the web: https://hridaykarnani.github.io/Chilometro/correo/semana/2026-12-26/en/
+Read on the web: https://chilometro.cl/correo/semana/2026-12-26/en/
 
 Producer prices (industry PPI) rose 19.7% from a year earlier in November.
 
@@ -15,31 +15,31 @@ Producer prices (industry PPI), November
 INE, Thursday, Dec 24, 9:00
 Figure: +19.7% y/y, −4.3% in the month
 Before (October): +24.0% y/y, +2.8% in the month
-https://hridaykarnani.github.io/Chilometro/inflacion/?lang=en#en-chart-ppi
+https://chilometro.cl/inflacion/?lang=en#en-chart-ppi
 
 Real regional GDP, third quarter, against a year earlier
 Banco Central, Wednesday, Dec 23, 8:30
 Figure: Antofagasta −12.0%, Atacama −10.0%, Maule +7.6%
 Before (second quarter): Antofagasta −6.1%, Atacama +8.5%, Maule +1.3%
-https://hridaykarnani.github.io/Chilometro/actividad/?lang=en#en-chart-gdp-regions
+https://chilometro.cl/actividad/?lang=en#en-chart-gdp-regions
 
 Goods exports, Dec 8 to 15
 Banco Central, Wednesday, Dec 23, 8:30
 Figure: US$2,603 mn, copper US$1,405 mn
 Before (Dec 1 to 7): US$2,620 mn, copper US$1,416 mn
-https://hridaykarnani.github.io/Chilometro/comercio/?lang=en#en-chart-trade-weekly
+https://chilometro.cl/comercio/?lang=en#en-chart-trade-weekly
 
 Daily retail sales, 28 days to Nov 30
 Banco Central, Wednesday, Dec 23, 8:30
 Figure: +7.8% y/y, current pesos
 Before (28 days to Oct 31): +7.9% y/y
-https://hridaykarnani.github.io/Chilometro/actividad/?lang=en#en-chart-retail
+https://chilometro.cl/actividad/?lang=en#en-chart-retail
 
 Sales with electronic invoices (CVAE), November
 Banco Central, Wednesday, Dec 23, 8:30
 Figure: +13.9% y/y, current pesos
 Before (October): +6.6% y/y
-https://hridaykarnani.github.io/Chilometro/actividad/?lang=en#en-chart-invoices
+https://chilometro.cl/actividad/?lang=en#en-chart-invoices
 
 Before: the same series' figure for the previous period, named next to it, with any revisions to date. For real regional GDP, the same regions in the previous quarter. Each title and figure opens its chart on Chilómetro.
 
@@ -49,7 +49,7 @@ Charts of the week
 Producer prices (industry PPI), November
 Producer prices (industry PPI) rose 19.7% from a year earlier in November.
 [Chilómetro chart: Producer prices (industry PPI), November. +19.7% y/y −4.3% in the month.]
-See it on Chilómetro: https://hridaykarnani.github.io/Chilometro/inflacion/?lang=en#en-chart-ppi
+See it on Chilómetro: https://chilometro.cl/inflacion/?lang=en#en-chart-ppi
 
 Markets this week
 =================
@@ -87,7 +87,7 @@ Note for the December Monetary Policy Report, Banco Central de Chile, Dec 16
 Chile's long rates track US rates, with less pass-through than in neighboring economies
 Benjamín Álvarez, Guillermo Carlomagno, Javier Ledezma, Carlos Lizama and Gabriel Ruiz estimate that a 100 bp rise in the US 10-year yield lifts Chile's by about 80 bp on average. That is the smallest pass-through among the economies compared: about 0.9 in Brazil, 1.1 to 1.2 in Mexico and over 1.3 in Colombia.
 Read the note (in Spanish): https://www.bcentral.cl/documents/33528/8921486/Minutas+citadas+en+el+IPoM+Diciembre+2026.pdf/7b01e2cb-df64-d39b-9899-7a321520485e?t=1797390388775
-Long rates on Chilómetro: https://hridaykarnani.github.io/Chilometro/mercados/?lang=en#en-chart-10y-us
+Long rates on Chilómetro: https://chilometro.cl/mercados/?lang=en#en-chart-10y-us
 
 Chosen and summarized with AI from the document. The summary reports what the authors found and is not Chilómetro's view.
 
@@ -128,4 +128,4 @@ Sources: Banco Central de Chile, INE, Cochilco, Santiago exchange, Banco Central
 
 Chilómetro is a project by Hriday Karnani.
 
-Forwarded to you? Subscribe on Chilómetro: https://hridaykarnani.github.io/Chilometro/correo/
+Forwarded to you? Subscribe on Chilómetro: https://chilometro.cl/correo/

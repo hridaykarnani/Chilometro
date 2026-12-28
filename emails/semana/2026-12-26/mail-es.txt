@@ -2,7 +2,7 @@ Chilómetro, Métricas de la economía chilena
 
 Datos de la semana
 Sábado 26 de diciembre de 2026
-Leer en la web: https://hridaykarnani.github.io/Chilometro/correo/semana/2026-12-26/
+Leer en la web: https://chilometro.cl/correo/semana/2026-12-26/
 
 Los precios de productor (IPP de industrias) de noviembre subieron 19,7% en 12 meses.
 
@@ -15,31 +15,31 @@ Precios de productor (IPP de industrias), noviembre
 INE, jueves 24 dic, 9:00
 Dato: +19,7% a/a, −4,3% en el mes
 Antes (octubre): +24,0% a/a, +2,8% en el mes
-https://hridaykarnani.github.io/Chilometro/inflacion/#es-chart-ppi
+https://chilometro.cl/inflacion/#es-chart-ppi
 
 PIB regional real, tercer trimestre, frente a un año antes
 Banco Central, miércoles 23 dic, 8:30
 Dato: Antofagasta −12,0%, Atacama −10,0%, Maule +7,6%
 Antes (segundo trimestre): Antofagasta −6,1%, Atacama +8,5%, Maule +1,3%
-https://hridaykarnani.github.io/Chilometro/actividad/#es-chart-gdp-regions
+https://chilometro.cl/actividad/#es-chart-gdp-regions
 
 Exportaciones de bienes, 8 al 15 dic
 Banco Central, miércoles 23 dic, 8:30
 Dato: US$2.603 mill., cobre US$1.405 mill.
 Antes (1 al 7 dic): US$2.620 mill., cobre US$1.416 mill.
-https://hridaykarnani.github.io/Chilometro/comercio/#es-chart-trade-weekly
+https://chilometro.cl/comercio/#es-chart-trade-weekly
 
 Ventas diarias del comercio minorista, 28 días al 30 nov
 Banco Central, miércoles 23 dic, 8:30
 Dato: +7,8% a/a, pesos corrientes
 Antes (28 días al 31 oct): +7,9% a/a
-https://hridaykarnani.github.io/Chilometro/actividad/#es-chart-retail
+https://chilometro.cl/actividad/#es-chart-retail
 
 Compraventas con factura electrónica (CVAE), noviembre
 Banco Central, miércoles 23 dic, 8:30
 Dato: +13,9% a/a, pesos corrientes
 Antes (octubre): +6,6% a/a
-https://hridaykarnani.github.io/Chilometro/actividad/#es-chart-invoices
+https://chilometro.cl/actividad/#es-chart-invoices
 
 Antes: la cifra de la misma serie en el período anterior, que se indica junto a ella, con las revisiones que tenga a la fecha. Para el PIB regional real, las mismas regiones en el trimestre anterior. Cada título y cada cifra abren su gráfico en Chilómetro.
 
@@ -49,7 +49,7 @@ Gráficos de la semana
 Precios de productor (IPP de industrias), noviembre
 Los precios de productor (IPP de industrias) de noviembre subieron 19,7% en 12 meses.
 [Gráfico de Chilómetro: Precios de productor (IPP de industrias), noviembre. +19,7% a/a −4,3% en el mes.]
-Ver en Chilómetro: https://hridaykarnani.github.io/Chilometro/inflacion/#es-chart-ppi
+Ver en Chilómetro: https://chilometro.cl/inflacion/#es-chart-ppi
 
 Mercados en la semana
 =====================
@@ -87,7 +87,7 @@ Minuta del IPoM de diciembre, Banco Central de Chile, 16 dic
 Las tasas largas de Chile siguen a las de Estados Unidos, con un traspaso menor que el de sus vecinos
 Benjamín Álvarez, Guillermo Carlomagno, Javier Ledezma, Carlos Lizama y Gabriel Ruiz estiman que un alza de 100 pb en la tasa a 10 años de Estados Unidos sube la chilena en unos 80 pb en promedio. Es el menor traspaso entre las economías comparadas: cerca de 0,9 en Brasil, 1,1 a 1,2 en México y más de 1,3 en Colombia.
 Leer la minuta: https://www.bcentral.cl/documents/33528/8921486/Minutas+citadas+en+el+IPoM+Diciembre+2026.pdf/7b01e2cb-df64-d39b-9899-7a321520485e?t=1797390388775
-Tasas largas en Chilómetro: https://hridaykarnani.github.io/Chilometro/mercados/#es-chart-10y-us
+Tasas largas en Chilómetro: https://chilometro.cl/mercados/#es-chart-10y-us
 
 Elegida y resumida con IA a partir del documento. El resumen cuenta lo que encontraron los autores, no es una opinión de Chilómetro.
 
@@ -128,4 +128,4 @@ Fuentes: Banco Central de Chile, INE, Cochilco, Bolsa de Santiago, Banco Central
 
 Chilómetro es un proyecto de Hriday Karnani.
 
-¿Te lo reenviaron? Suscríbete en Chilómetro: https://hridaykarnani.github.io/Chilometro/correo/
+¿Te lo reenviaron? Suscríbete en Chilómetro: https://chilometro.cl/correo/
