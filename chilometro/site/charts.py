@@ -286,7 +286,9 @@ def chart(
     ytitle: str = "",
 ) -> Chart:
     """A chart from (name, series, slot[, kind]) tuples; kind is line (default), dashed (a dotted line, for a trend),
-    step, bars, dots (each with its value as a label), points (dots without labels), stack and total:
+    quarter (a quarterly line beside monthly data, its points dated by each quarter's middle month: the legend adds
+    "trimestral" and the tooltip names the quarter), step, bars, dots (each with its value as a label), points (dots
+    without labels), stack and total:
     stacked bars of contributions (slot 0 is a neutral "other" part) with their total as a dark line, or reference:
     a gray line in slot 0 that a picker's choices are compared with (the national figure among regions).
 
@@ -318,9 +320,12 @@ def chart(
         if kind != "total" and slot not in SLOTS and not (kind in ("stack", "reference") and slot == 0):
             raise ValueError(f"{cid}: color slot {slot} for {name!r}. The palette has slots {SLOTS}")
         window = data[data.index >= first_date].dropna() if data is not None and len(data) else None
+        tip = name
+        if kind == "quarter":  # a quarterly line on a monthly chart: the legend and table say so, the tooltip names the quarter
+            name = name + f.t(" (trimestral)", " (quarterly)")
         frames[name] = window
         if window is None or window.empty:
-            series_spec.append({"name": name, "slot": slot, "kind": kind, "t": [], "v": []})
+            series_spec.append({"name": name, "slot": slot, "kind": "line" if kind == "quarter" else kind, "t": [], "v": []})
             continue
         if kind == "step":
             shown = pd.Series({pd.Timestamp(d): v for d, v in steps(window, first_date.strftime("%Y-%m-%d"))})
@@ -332,6 +337,8 @@ def chart(
             series_spec.append({"name": name, "slot": slot, "kind": "line", "dash": True, **encode(shown)})
         elif kind == "reference":  # a gray line, drawn first so the chosen series stay on top
             series_spec.append({"name": name, "slot": 0, "kind": "line", "ref": True, **encode(shown)})
+        elif kind == "quarter":
+            series_spec.append({"name": name, "tip": tip, "slot": slot, "kind": "line", "quarter": True, **encode(shown)})
         else:
             series_spec.append({"name": name, "slot": slot, "kind": kind, **encode(shown)})
     y = {"unit": unit, "decimals": decimals}

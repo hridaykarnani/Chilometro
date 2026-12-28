@@ -948,11 +948,11 @@ def import_prices_in_pesos(d: Data) -> tuple[pd.Series, pd.Series, pd.Series] | 
             metrics.yoy(quarters.dropna(), "QUARTERLY").dropna())
 
 
-def by_month(quarterly: pd.Series) -> pd.Series:
-    """Each quarter's value on its three months, for a step line beside monthly data: the line runs flat across the
-    quarter its average covers instead of sitting on one month."""
-    out = {when + pd.DateOffset(months=k): float(v) for when, v in quarterly.dropna().items() for k in range(3)}
-    return pd.Series(out, dtype=float).sort_index()
+def mid_quarter(quarterly: pd.Series) -> pd.Series:
+    """Each quarter's value dated by its middle month, for a quarterly line beside monthly data (chart kind
+    "quarter"): the point sits in the middle of the three months it covers."""
+    s = quarterly.dropna().astype(float)
+    return pd.Series(s.to_numpy(), index=pd.DatetimeIndex(s.index) + pd.DateOffset(months=1)).sort_index()
 
 
 def import_costs_panel(d: Data, f: F) -> Panel | None:
@@ -1000,22 +1000,18 @@ def import_costs_panel(d: Data, f: F) -> Panel | None:
         [chart(f, "chart-ppi-imports", t("IPP de la industria manufacturera y precios de importación en pesos",
                                          "Manufacturing PPI and import prices in pesos"),
                [(t("IPP de la industria manufacturera", "Manufacturing PPI"), ppi_yoy, 1),
-                (t("Precios de importación en pesos (trimestral)", "Import prices in pesos (quarterly)"), by_month(pesos_yoy), 2,
-                 "step")],
+                (t("Precios de importación en pesos", "Import prices in pesos"), mid_quarter(pesos_yoy), 2, "quarter")],
                since=IMPORT_COST_SINCE, start=IMPORT_COST_SINCE, refs=[{"name": "", "value": 0}],
                fmt=lambda x: f.pct(x, signed=True), signed=True,
                ytitle=t("Variación en 12 meses, %", "12-month change, %"))],
         t("Precios de importación: el índice de precios de las importaciones de bienes del Banco Central (2018 = 100), en "
-          "dólares, multiplicado por el dólar observado promedio de cada trimestre. Es trimestral, así que el gráfico lo "
-          "dibuja como un escalón a lo largo de los tres meses del trimestre. IPP de la industria manufacturera del INE "
-          "(promedio 2019 = 100), mensual. Se usa la manufactura y no el IPP de Industrias porque este incluye la minería, "
-          "que sigue al precio del cobre. Las importaciones son un costo para las empresas, y su alza en pesos, por precios "
-          "externos o por un dólar más caro, suele llegar a los precios de productor.",
+          "dólares, multiplicado por el dólar observado promedio de cada trimestre. Es trimestral: cada punto es un "
+          "trimestre, en su mes central. IPP de la industria manufacturera del INE (promedio 2019 = 100), mensual. Se usa "
+          "la manufactura y no el IPP de Industrias porque este incluye la minería, que sigue al precio del cobre.",
           "Import prices: the Banco Central's goods import price index (2018 = 100), in dollars, times the average observed "
-          "dollar of each quarter. It is quarterly, so the chart draws it as a step across the quarter's three months. "
-          "INE's manufacturing PPI (2019 average = 100), monthly. Manufacturing rather than the industries PPI, which "
-          "includes mining and so follows copper. Imports are a cost for firms, and a rise in their peso price, from world "
-          "prices or a dearer dollar, tends to reach producer prices."),
+          "dollar of each quarter. It is quarterly: each point is a quarter, placed on its middle month. INE's "
+          "manufacturing PPI (2019 average = 100), monthly. Manufacturing rather than the industries PPI, which includes "
+          "mining and so follows copper."),
     )
 
 

@@ -782,30 +782,6 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "the euro area) are the IMF's. The IMF's figures may differ from each country's official ones, such as the "
               "Banco Central's or INE's elsewhere on the site. The IMF allows its statistical data to be published with "
               "the IMF cited as the source."),
-            t("Qué movió el peso (Internacional, Monedas) es una estimación del sitio. Las variaciones semanales del "
-              "valor del peso en dólares (el dólar observado) se explican con las del índice amplio del dólar de la "
-              "Reserva Federal y las del precio del cobre, por mínimos cuadrados en los tres años previos a cada fecha. "
-              "El cobre es el mismo que muestra el resto del sitio: el precio contado de la Bolsa de Metales de Londres "
-              "de Cochilco desde enero de 2024 y, antes, el precio de referencia diario del Banco Central, empalmados "
-              "por sus variaciones. La parte de cada factor es su coeficiente por su variación en las últimas 52 semanas, "
-              "el resto queda como otros factores, y las partes se reescalan para sumar la variación porcentual del peso. "
-              "La lectura da los otros factores como la variación impresa menos las partes impresas, para que las cifras "
-              "sumen. El Banco Central fecha el dólar observado y su precio del cobre por el día hábil en que rigen, el "
-              "siguiente al del mercado, así que el sitio los lleva al día del mercado antes de compararlos. El diferencial de tasas a dos años con Estados Unidos se probó y "
-              "quedó fuera: en casi nueve de cada diez ventanas de tres años su efecto semanal estimado tiene el signo "
-              "contrario al esperado, porque las tasas se mueven con el peso más que antes que él.",
-              "What moved the peso (International, Currencies) is the site's estimate. Weekly changes in the peso's "
-              "value in dollars (the observed rate) are explained by those of the Federal Reserve's broad dollar index "
-              "and of the copper price, by least squares over the three years before each date. Each factor's part is "
-              "its coefficient times its change over the last 52 weeks, the rest is other factors, and the parts are "
-              "rescaled to add up to the peso's percentage change. Copper is the price the rest of the site shows: the "
-              "London Metal Exchange's cash price from Cochilco since January 2024 and, before it, the Banco Central's "
-              "daily reference price, joined by their changes. The reading gives other factors as the printed change "
-              "minus the printed parts, so the figures add up. The Banco Central dates the observed rate and its copper "
-              "price by the business day they apply, the one after the market's, so the site moves them back to the "
-              "market's day before comparing them. The two-year rate gap with the United States was tested and left out: in almost nine of every ten "
-              "three-year windows its estimated weekly effect has the unexpected sign, because rates move with the "
-              "peso rather than ahead of it."),
             t("Todos los datos son públicos. Las transformaciones (tasas anualizadas, promedios, comparaciones) son de "
               "Chilómetro, no de las instituciones que publican los datos.",
               "All the data are public. The transformations (annualized rates, averages, comparisons) are Chilómetro's, "
@@ -1335,6 +1311,32 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "Banco Central's documents page lists. As support, each surprise is compared with the 90-day swap rate's "
               "change from the meeting day to the next trading day: the Banco Central announces its decisions after the "
               "close, and the change on the meeting day itself hardly relates to the surprise."),
+        ]),
+        Topic("peso", t("Qué movió el peso", "What moved the peso"), [
+            t("Qué movió el peso (Internacional, Monedas) es una estimación del sitio. Las variaciones semanales del "
+              "valor del peso en dólares (el dólar observado) se explican con las del índice amplio del dólar de la "
+              "Reserva Federal y las del precio del cobre, por mínimos cuadrados en los tres años previos a cada fecha. "
+              "El cobre es el mismo que muestra el resto del sitio: el precio contado de la Bolsa de Metales de Londres "
+              "de Cochilco desde enero de 2024 y, antes, el precio de referencia diario del Banco Central, empalmados "
+              "por sus variaciones. La parte de cada factor es su coeficiente por su variación en las últimas 52 semanas, "
+              "el resto queda como otros factores, y las partes se reescalan para sumar la variación porcentual del peso. "
+              "La lectura da los otros factores como la variación impresa menos las partes impresas, para que las cifras "
+              "sumen. El Banco Central fecha el dólar observado y su precio del cobre por el día hábil en que rigen, el "
+              "siguiente al del mercado, así que el sitio los lleva al día del mercado antes de compararlos. El diferencial de tasas a dos años con Estados Unidos se probó y "
+              "quedó fuera: en casi nueve de cada diez ventanas de tres años su efecto semanal estimado tiene el signo "
+              "contrario al esperado, porque las tasas se mueven con el peso más que antes que él.",
+              "What moved the peso (International, Currencies) is the site's estimate. Weekly changes in the peso's "
+              "value in dollars (the observed rate) are explained by those of the Federal Reserve's broad dollar index "
+              "and of the copper price, by least squares over the three years before each date. Each factor's part is "
+              "its coefficient times its change over the last 52 weeks, the rest is other factors, and the parts are "
+              "rescaled to add up to the peso's percentage change. Copper is the price the rest of the site shows: the "
+              "London Metal Exchange's cash price from Cochilco since January 2024 and, before it, the Banco Central's "
+              "daily reference price, joined by their changes. The reading gives other factors as the printed change "
+              "minus the printed parts, so the figures add up. The Banco Central dates the observed rate and its copper "
+              "price by the business day they apply, the one after the market's, so the site moves them back to the "
+              "market's day before comparing them. The two-year rate gap with the United States was tested and left out: in almost nine of every ten "
+              "three-year windows its estimated weekly effect has the unexpected sign, because rates move with the "
+              "peso rather than ahead of it."),
         ]),
         Topic("tendencia", t("Tendencia de la inflación", "Inflation trend"), [
             t("Con los índices por producto del IPC que publica el INE (canasta 2023, unos 300 productos) se calcula la variación "

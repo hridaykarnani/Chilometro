@@ -141,15 +141,14 @@
     {{ heading(w.labels.picks) }}
     {%- for p in w.picks %}
     <tr><td style="padding:{{ '14px' if loop.first else '26px' }} 0 0 0;font-family:{{ font }};">
-      {%- if p.kicker %}<div class="muted" style="font-size:12.5px;line-height:1.4;color:{{ slate }};">{{ p.kicker }}</div>{% endif %}
-      <div style="font-size:16px;line-height:1.35;font-weight:700;color:{{ ink }};padding-top:3px;">{{ p.title }}</div>
-      {%- if p.what %}<div style="font-size:14.5px;line-height:1.5;color:{{ ink }};padding-top:5px;"><span style="font-weight:600;">{{ w.labels.what }}.</span> {{ p.what }}</div>{% endif %}
+      {%- if p.kicker %}<div class="muted" style="font-size:12.5px;line-height:1.4;color:{{ slate }};padding-bottom:3px;">{{ p.kicker }}</div>{% endif %}
+      <div style="font-size:16px;line-height:1.35;font-weight:700;color:{{ ink }};">{{ p.title }}</div>
       {%- if p.image %}
-      <div style="padding-top:10px;"><a href="{{ p.url }}"><img src="{{ p.image }}" width="592" alt="{{ p.alt }}" style="display:block;width:100%;max-width:592px;height:auto;border:1px solid {{ rule }};"></a></div>
+      <div style="padding-top:8px;"><a href="{{ p.url }}"><img src="{{ p.image }}" width="592" alt="{{ p.alt }}" style="display:block;width:100%;max-width:592px;height:auto;border:1px solid {{ rule }};"></a></div>
       {%- endif %}
+      {%- if p.what %}<div class="muted" style="font-size:12.5px;line-height:1.45;color:{{ slate }};padding-top:6px;">{{ p.what }}{% if p.methods %} {{ title_link(p.methods, w.labels.methods) }}.{% endif %}</div>{% endif %}
       {%- if p.points %}
-      <div style="font-size:14.5px;line-height:1.5;font-weight:600;color:{{ ink }};padding-top:10px;">{{ w.labels.says }}</div>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:{{ font }};font-size:14.5px;line-height:1.5;color:{{ ink }};">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin-top:6px;font-family:{{ font }};font-size:14.5px;line-height:1.5;color:{{ ink }};">
         {%- for point in p.points %}
         <tr><td valign="top" style="padding:3px 8px 0 2px;width:10px;color:{{ copper }};">&#8226;</td><td style="padding:3px 0 0 0;">{{ point }}</td></tr>
         {%- endfor %}

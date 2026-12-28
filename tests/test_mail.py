@@ -2,6 +2,7 @@
 up for the tests. The last tests build the weekly from the committed data, when the repository has them."""
 
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -31,6 +32,11 @@ from chilometro.site.fmt import DASH, EN, ES, F
 from chilometro.tidy import write_meta, write_series
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def methods_topics() -> set[str]:
+    """The ids of the Métodos page's topics, as chilometro/site/pages.py declares them."""
+    return set(re.findall(r'Topic\("([a-z-]+)"', (ROOT / "chilometro" / "site" / "pages.py").read_text(encoding="utf-8")))
 
 
 def monthly(start, values):
@@ -296,7 +302,19 @@ def test_every_chart_the_email_can_draw_says_what_it_shows():
         for lang in (ES, EN):
             text = what(F(lang), cid)
             assert text and guard.problems(text) == [], (cid, lang.code)
+
+            # 27, 2026: "Que muestra should only explain what is in the plot, not interpreting it").
+            assert len(text) <= 300, (cid, lang.code, len(text))
+            assert not re.search(r"\b(muestra|sirve|suelen?|shows|tends? to)\b", text, re.I), (cid, lang.code)
     assert what(F(ES), "chart-unknown") == ""
+    # Every Métodos link names a topic the site builds, in the email's language.
+    from chilometro.mail.explain import METHODS, methods_url
+
+    assert set(METHODS) <= charts
+    built = methods_topics()
+    assert {topic for topic in METHODS.values()} <= built
+    assert methods_url(F(EN), "chart-peso-drivers") == "https://chilometro.cl/metodos/?lang=en#en-peso"
+    assert methods_url(F(ES), "chart-ppi") == ""
 
 
 def test_the_reading_becomes_bullets():
@@ -333,6 +351,10 @@ def test_news_goes_first_only_when_it_is_unusual():
     loud = picks(d, f, [loud_cpi], {}, {}, issue)
     assert loud[0].cid == "chart-cpi-contributions" and loud[0].kicker.endswith("IPC, noviembre")
     assert loud[0].what and loud[1].what and loud[0].cid != loud[1].cid
+    # A chart of general interest goes without a kicker, and a chart the site
+    # computes ends its note with a link to the Métodos topic that explains it.
+    assert quiet[0].cid == "chart-peso-drivers" and quiet[0].kicker == ""
+    assert quiet[0].methods == "https://chilometro.cl/metodos/#peso"
     # A daily series' weekly move, in standard deviations of its weekly moves (synthetic: steps of 1, then a jump of 5).
     days = pd.bdate_range("2015-01-01", "2026-12-25")
     walk = pd.Series([(i // 5) % 2 for i in range(len(days))], index=days, dtype=float).cumsum()

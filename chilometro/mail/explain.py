@@ -1,382 +1,337 @@
-"""What each chart the weekly email can draw shows, in plain words, for readers with a first course in economics. ``WHAT`` gives one or two sentences per chart, in Spanish and English,
-written by hand and kept beside the lists of charts in ``chilometro.mail.weekly`` (tests/test_mail.py fails if a
-chart in those lists has no entry here). They describe the measure and how to read it, never the latest figures,
-which come from the site's own reading of the panel, so they stay true as the data change.
+"""The note under each chart the weekly email can draw: what is plotted, in a sentence or two, in small type. What the figures say goes in the bullets
+from the site's reading, never here. No "this chart shows", no lessons in economics ("import prices rise with the
+dollar"), no figures that change (fixed parameters such as 3% or 2019 = 100 are fine). ``WHAT`` holds the notes in
+Spanish and English, written by hand, one per chart in ``chilometro.mail.weekly``'s lists (tests/test_mail.py fails
+if a chart has none or one the guard refuses: no semicolons, no forecast of a decision).
+
+``METHODS`` names the Métodos topic that explains a chart computed by the site (the peso's split, the financial
+conditions index...): the note then ends with a link to it.
 """
 
 from __future__ import annotations
 
-from chilometro.site.fmt import F
+from chilometro.site.fmt import SITE, F
 
 WHAT: dict[str, tuple[str, str]] = {
     # ------------------------------------------------------------ monetary policy
     "chart-rules-expected": (
-        "Una regla de Taylor dice qué tasa de política piden dos brechas: la de la inflación frente a la meta de 3% y la "
-        "de la actividad frente a su tendencia. El gráfico compara la TPM con dos versiones de la regla, que parten de la "
-        "tasa neutral que estima el Banco Central. Si la TPM está sobre la regla, la política es más restrictiva de lo "
-        "que la regla sugiere.",
-        "A Taylor rule says what policy rate two gaps call for: inflation against the 3% target and activity against its "
-        "trend. The chart compares the TPM with two versions of the rule, both starting from the neutral rate the Banco "
-        "Central estimates. A TPM above the rule means policy is tighter than the rule suggests."),
+        "La TPM frente a dos reglas: la tasa neutral del Banco Central, más 1,5 veces la distancia entre la inflación "
+        "esperada a 11 meses y 3%, más la brecha de actividad multiplicada por 0,5 (regla de Taylor) o por 1.",
+        "The TPM against two rules: the Banco Central's neutral rate, plus 1.5 times the gap between 11-month expected "
+        "inflation and 3%, plus the activity gap times 0.5 (the Taylor rule) or 1."),
     "chart-peer-policy": (
-        "Las tasas de política de los bancos centrales de Chile, Perú, Colombia y México, cada una con sus cambios en el "
-        "día en que se decidieron. Sirve para ver si Chile se mueve con sus vecinos o por su cuenta.",
-        "The policy rates of the central banks of Chile, Peru, Colombia and Mexico, each changing on the day it was "
-        "decided. It shows whether Chile moves with its neighbors or on its own."),
+        "Tasas de política monetaria de Chile, Perú, Colombia y México, con cada cambio en el día en que empezó a regir.",
+        "Policy rates in Chile, Peru, Colombia and Mexico, each change on the day it took effect."),
     "chart-policy-path": (
-        "La TPM que esperan los operadores financieros y los economistas en las encuestas del Banco Central para las "
-        "próximas reuniones y a uno y dos años, junto a la que se deduce de los precios de los swaps de tasas. "
-        "Compararla con la TPM de hoy muestra qué camino espera el mercado.",
-        "The TPM that traders and economists expect in the Banco Central's surveys for the coming meetings and one and "
-        "two years ahead, beside the path implied by interest-rate swap prices. Set against today's TPM, it shows the "
-        "path the market expects."),
+        "La TPM y la trayectoria que esperan los operadores financieros (EOF) y los economistas (EEE) en las encuestas "
+        "del Banco Central, junto a la que se deduce de los swaps de tasas.",
+        "The TPM and the path expected by traders (EOF) and economists (EEE) in the Banco Central's surveys, beside the "
+        "one implied by interest-rate swaps."),
     # ------------------------------------------------------------ prices
     "chart-cpi-contributions": (
-        "Cuánto aporta cada parte de la canasta a la inflación de 12 meses, en puntos porcentuales: el peso de cada grupo "
-        "por su variación. Los aportes suman la inflación total, la línea oscura. Separa la inflación de fondo (bienes y "
-        "servicios sin volátiles) de lo que sube y baja con los alimentos y la energía.",
-        "How much each part of the basket adds to 12-month inflation, in percentage points: each group's weight times its "
-        "change. The parts add up to total inflation, the dark line. It separates underlying inflation (goods and "
-        "services without volatile items) from what moves with food and energy."),
+        "Lo que aporta cada componente a la inflación de 12 meses, en puntos porcentuales: su peso en la canasta por su "
+        "variación. Las barras suman la inflación, que es la línea.",
+        "What each component adds to 12-month inflation, in percentage points: its weight in the basket times its "
+        "change. The bars add up to inflation, the line."),
     "chart-underlying-median": (
-        "La inflación de fondo busca quitarle el ruido al IPC. Chilómetro toma tres medidas (el IPC, el IPC sin alimentos "
-        "ni energía y el IPC sin volátiles) en tres plazos (3 y 6 meses, desestacionalizados y anualizados, y 12 meses), "
-        "nueve lecturas en total. Corrige cada una por su diferencia promedio con el IPC entre 2010 y 2019 y muestra la "
-        "mediana, la lectura del medio, que no depende de una sola medida ni de un solo plazo.",
-        "Underlying inflation tries to take the noise out of the CPI. Chilómetro takes three measures (the CPI, the CPI "
-        "without food and energy and the CPI without volatile items) over three spans (3 and 6 months, seasonally "
-        "adjusted and annualized, and 12 months), nine readings in all. It corrects each one by its average gap with "
-        "the CPI from 2010 to 2019 and shows the median, the middle reading, which depends on no single measure or span."),
+        "La mediana de nueve lecturas de inflación: el IPC, el IPC sin alimentos ni energía (SAE) y el IPC sin volátiles, "
+        "cada uno en 3 y 6 meses (desestacionalizados y anualizados) y en 12 meses, corregidos por su diferencia promedio "
+        "con el IPC en 2010–2019.",
+        "The median of nine inflation readings: the CPI, the CPI without food and energy and the CPI without volatile "
+        "items, each over 3 and 6 months (seasonally adjusted and annualized) and 12 months, corrected by their average "
+        "gap with the CPI in 2010–2019."),
     "chart-inflation-pace": (
-        "La variación de 12 meses tarda en mostrar un cambio de tendencia. Este gráfico mira solo los últimos tres meses: "
-        "cuánto subió el IPC sin volátiles en ese lapso, sin el efecto de la estación y llevado a ritmo anual, para "
-        "compararlo con la meta de 3%. Separa los servicios de los bienes.",
-        "The 12-month change is slow to show a turn. This chart looks only at the last three months: how much the CPI "
-        "without volatile items rose in that span, without the seasonal pattern and at an annual pace, to set it against "
-        "the 3% target. It splits services from goods."),
+        "La variación de los últimos tres meses del IPC sin volátiles y de sus servicios y bienes, desestacionalizada "
+        "por Chilómetro y llevada a tasa anual.",
+        "The change over the last three months in the CPI without volatile items and in its services and goods, "
+        "seasonally adjusted by Chilómetro and at an annual rate."),
     "chart-sticky-flexible": (
-        "Los precios rígidos son los de productos que cambian de precio pocas veces (en promedio duran más de 4,3 meses "
-        "sin cambiar, como muchos servicios) y los flexibles los que cambian seguido (como frutas, verduras y "
-        "combustibles). Chilómetro clasifica cada producto con los microdatos de precios del INE, con el método de la "
-        "Reserva Federal de Atlanta. Quien cambia poco sus precios mira más lejos al fijarlos, así que la inflación de "
-        "los rígidos dice más sobre la inflación de fondo.",
-        "Sticky prices are those of products whose price changes rarely (on average they last more than 4.3 months "
-        "unchanged, like many services) and flexible prices those that change often (like fruit, vegetables and fuel). "
-        "Chilómetro classifies each product with INE's price microdata, using the Atlanta Fed's method. A firm that "
-        "rarely changes its price looks further ahead when it sets one, so sticky-price inflation says more about "
-        "underlying inflation."),
+        "Inflación de 12 meses de los precios rígidos (productos que pasan en promedio más de 4,3 meses sin cambiar de "
+        "precio) y de los flexibles, clasificados con los microdatos del INE con el método de la Fed de Atlanta.",
+        "12-month inflation of sticky prices (products that go more than 4.3 months on average without a price change) "
+        "and of flexible ones, classified with INE's microdata by the Atlanta Fed's method."),
     "chart-ppi": (
-        "El IPP del INE mide los precios que reciben los productores en su primera venta, sin impuestos: minería, "
-        "industria manufacturera y electricidad, gas y agua. Los costos de las empresas llegan antes a estos precios que "
-        "al IPC.",
-        "INE's PPI measures the prices producers receive on first sale, before taxes: mining, manufacturing and "
-        "electricity, gas and water. Firms' costs reach these prices before they reach the CPI."),
+        "Variación en 12 meses del índice de precios de productor del INE (precios de primera venta, sin impuestos): "
+        "total de industrias, industria manufacturera y minería.",
+        "12-month change in INE's producer price index (first-sale prices, before taxes): all industries, manufacturing "
+        "and mining."),
     "chart-ppi-imports": (
-        "Lo que pagan las empresas por los bienes que importan, medido en pesos (sube con los precios externos y con el "
-        "dólar), junto a los precios que cobran las fábricas chilenas (el IPP de la industria manufacturera). Cuando los "
-        "costos importados suben, los precios de productor suelen seguirlos. Los precios de importación son trimestrales, "
-        "por eso se ven como escalones.",
-        "What firms pay for the goods they import, measured in pesos (it rises with world prices and with the dollar), "
-        "beside the prices Chilean factories charge (the manufacturing PPI). When imported costs rise, producer prices "
-        "tend to follow. Import prices are quarterly, so they show as steps."),
+        "Variación en 12 meses. Precios de importación de bienes del Banco Central, llevados a pesos con el dólar "
+        "promedio de cada trimestre (trimestrales), e IPP de la industria manufacturera del INE (mensual).",
+        "12-month change. The Banco Central's goods import prices, turned into pesos with each quarter's average dollar "
+        "(quarterly), and INE's manufacturing PPI (monthly)."),
     "chart-price-setting-page": (
-        "Con los microdatos de precios del IPC (el precio de cada producto en cada tienda, mes a mes), el porcentaje de "
-        "precios que cambió cada mes, cuántos subieron y cuántos bajaron. Cuando la inflación se acelera, cambian más "
-        "precios y suben más de los que bajan.",
-        "From the CPI's price microdata (the price of each product in each store, month by month), the share of prices "
-        "that changed each month, how many rose and how many fell. When inflation picks up, more prices change and more "
-        "of them rise than fall."),
+        "Porcentaje de los precios del IPC que cambió, subió o bajó cada mes, comparando el mismo producto en el mismo "
+        "local (microdatos del INE).",
+        "Share of CPI prices that changed, rose or fell each month, comparing the same product in the same store (INE's "
+        "microdata)."),
     "chart-breakevens": (
-        "La inflación que descuentan los mercados: la tasa en pesos menos la tasa en UF del mismo plazo. Si los "
-        "inversionistas esperan más inflación, piden más a los instrumentos en pesos y la diferencia sube. Incluye una "
-        "prima por riesgo, así que no es una expectativa pura.",
-        "The inflation markets price in: the peso rate minus the UF rate of the same maturity. If investors expect more "
-        "inflation, they ask more of peso instruments and the gap widens. It includes a risk premium, so it is not a "
-        "pure expectation."),
+        "Tasa en pesos menos tasa en UF del mismo plazo, en swaps a 2 años y bonos a 10 años. Incluye primas por plazo y "
+        "liquidez.",
+        "The peso rate minus the UF rate of the same maturity, in 2-year swaps and 10-year bonds. It includes term and "
+        "liquidity premiums."),
     "chart-tradables": (
-        "El IPC dividido en lo transable (lo que se comercia con el exterior, cuyos precios siguen al dólar y a los "
-        "precios externos) y lo no transable (como arriendos y servicios, que dependen de la demanda interna y los "
-        "salarios). Muestra si la inflación viene de afuera o de adentro.",
-        "The CPI split into tradables (what is traded abroad, whose prices follow the dollar and world prices) and "
-        "non-tradables (such as rents and services, which depend on domestic demand and wages). It shows whether "
-        "inflation comes from abroad or from home."),
+        "Variación en 12 meses del IPC transable (bienes y servicios que se comercian con el exterior) y del no "
+        "transable (los que se producen y consumen en Chile, como la mayoría de los servicios). INE.",
+        "12-month change in tradable CPI (goods and services traded abroad) and non-tradable CPI (those produced and "
+        "consumed in Chile, like most services). INE."),
     # ------------------------------------------------------------ activity
     "chart-imacec-sectors": (
-        "Cuánto aporta cada sector a la variación del Imacec en 12 meses, en puntos porcentuales: la minería, la "
-        "industria, el comercio, los servicios y el resto. Los aportes suman la variación total, la línea oscura, así que "
-        "se ve qué sectores empujan y cuáles frenan.",
-        "How much each sector adds to the IMACEC's 12-month change, in percentage points: mining, manufacturing, "
-        "commerce, services and the rest. The parts add up to the total, the dark line, so it shows which sectors push "
-        "and which hold back."),
+        "Lo que aporta cada sector a la variación del Imacec en 12 meses, en puntos porcentuales, según el Banco "
+        "Central. Las barras suman la variación total, que es la línea.",
+        "What each sector adds to the IMACEC's 12-month change, in percentage points, from the Banco Central. The bars "
+        "add up to the total change, the line."),
     "chart-gdp-tracker": (
-        "Una estimación del PIB del trimestre en curso con los meses del Imacec ya publicados, completando los que "
-        "faltan con el último dato: la variación del trimestre a ritmo anual, desestacionalizada. Las barras son el PIB "
-        "oficial de cada trimestre, para ver cuánto se acercó el cálculo.",
-        "An estimate of the current quarter's GDP from the IMACEC months already out, filling the missing ones with the "
-        "latest: the quarter's change at an annual pace, seasonally adjusted. The bars are each quarter's official GDP, "
-        "to see how close the estimate came."),
+        "Variación trimestral anualizada del PIB desestacionalizado: la oficial y la que dan los meses del Imacec ya "
+        "publicados, con los que faltan en el último nivel conocido.",
+        "Annualized quarterly change in seasonally adjusted GDP: the official one and the one the IMACEC months already "
+        "out give, the missing months held at the latest level."),
     "chart-gdp-contributions": (
-        "Cuánto aporta cada componente del gasto (el consumo de los hogares y del gobierno, la inversión, las "
-        "existencias y las exportaciones netas) al crecimiento del PIB en 12 meses, según el Banco Central. Los aportes "
-        "suman el crecimiento total.",
-        "How much each part of spending (household and government consumption, investment, inventories and net "
-        "exports) adds to GDP's 12-month growth, as the Banco Central reports it. The parts add up to total growth."),
+        "Lo que aporta cada componente del gasto a la variación del PIB frente a un año antes, en puntos porcentuales, "
+        "según el Banco Central. Exportaciones netas: exportaciones menos importaciones.",
+        "What each part of spending adds to GDP's change on a year earlier, in percentage points, from the Banco "
+        "Central. Net exports: exports minus imports."),
     "chart-national-income-level": (
-        "El PIB mide cuánto produce Chile. El ingreso nacional mide cuánto puede comprar con eso: suma lo que gana cuando "
-        "sus exportaciones se encarecen frente a sus importaciones (los términos de intercambio) y resta las utilidades e "
-        "intereses que se pagan afuera. Por eso las dos líneas van juntas mientras esos precios están quietos y se "
-        "separan cuando sube el cobre, como desde 2021: la misma producción alcanza para comprar más.",
-        "GDP measures how much Chile produces. National income measures how much that can buy: it adds the gain when "
-        "exports get dearer against imports (the terms of trade) and takes out the profits and interest paid abroad. So "
-        "the two lines move together while those prices are still and part when copper rises, as since 2021: the same "
-        "output buys more."),
+        "Ingreso nacional bruto disponible y PIB, reales, en sumas de cuatro trimestres, 2019 = 100. El ingreso agrega "
+        "al PIB el efecto de los términos de intercambio y las rentas y transferencias netas con el exterior.",
+        "Real gross national disposable income and real GDP, four-quarter sums, 2019 = 100. Income adds to GDP the "
+        "effect of the terms of trade and net income and transfers from abroad."),
     "chart-recession-gdp": (
-        "La caída actual del PIB junto a las recesiones anteriores, contadas desde el trimestre en que el PIB tocó su "
-        "máximo: cuánto cayó cada una y cuánto tardó en recuperarse. Una recesión es aquí dos o más trimestres seguidos "
-        "de caída del PIB desestacionalizado.",
-        "The current fall in GDP beside past recessions, counted from the quarter GDP peaked: how far each fell and how "
-        "long it took to recover. A recession here is two or more quarters in a row of falling seasonally adjusted GDP."),
+        "PIB real desestacionalizado en las recesiones de 1998–1999, 2008–2009 y 2019–2020 y en la caída actual, en "
+        "trimestres desde el máximo de cada una (máximo = 100).",
+        "Seasonally adjusted real GDP in the recessions of 1998–1999, 2008–2009 and 2019–2020 and in the current fall, "
+        "in quarters from each one's peak (peak = 100)."),
     "chart-gdp-expectations": (
-        "Cuánto esperan que crezca el PIB los economistas de la Encuesta de Expectativas Económicas del Banco Central, "
-        "para cada año, según la fecha de cada encuesta. Muestra cómo cambian las expectativas a medida que llegan los "
-        "datos.",
-        "How much the economists in the Banco Central's Economic Expectations Survey expect GDP to grow, for each year, "
-        "by survey date. It shows how expectations shift as data come in."),
+        "Crecimiento del PIB que esperan para cada año los economistas de la Encuesta de Expectativas Económicas del "
+        "Banco Central (mediana), según el mes de la encuesta.",
+        "GDP growth expected for each year by the economists in the Banco Central's Economic Expectations Survey "
+        "(median), by survey month."),
     "chart-ine-production": (
-        "Los índices del INE de producción minera, manufacturera y de electricidad, gas y agua, y el de actividad del "
-        "comercio, en 12 meses. Salen unos días antes del Imacec del mismo mes, así que adelantan una parte de él.",
-        "INE's indices of mining, manufacturing and utilities output and of commercial activity, over 12 months. They "
-        "come out a few days before the IMACEC for the same month, so they give part of it early."),
+        "Variación en 12 meses de los índices del INE de producción minera y manufacturera y de actividad del comercio.",
+        "12-month change in INE's indices of mining and manufacturing output and of commercial activity."),
     "chart-permits-dwellings-change": (
-        "Las viviendas autorizadas en los permisos de edificación del INE: la suma de 12 meses frente a la de un año "
-        "antes. El permiso llega antes que la obra, así que muestra hacia dónde va la construcción de viviendas.",
-        "The dwellings authorized in INE's building permits: the 12-month sum against a year earlier. The permit comes "
-        "before the work, so it shows where home building is heading."),
+        "Viviendas autorizadas en permisos de edificación de obras nuevas, suma de 12 meses frente a la de un año antes. "
+        "INE.",
+        "Dwellings authorized in building permits for new works, 12-month sum against a year earlier. INE."),
     "chart-productivity": (
-        "El PIB por hora trabajada, la medida más directa de la productividad del trabajo: cuánto se produce en "
-        "promedio en una hora. Sube con mejor tecnología, más capital por trabajador o trabajadores más calificados. El "
-        "salto de 2020 y 2021 vino sobre todo de que se perdieron empleos de baja productividad, no de un avance.",
-        "GDP per hour worked, the most direct measure of labor productivity: how much is produced on average in an "
-        "hour. It rises with better technology, more capital per worker or more skilled workers. The jump of 2020 and "
-        "2021 came mostly from the loss of low-productivity jobs, not from progress."),
+        "PIB por hora trabajada y por persona ocupada, promedio de cuatro trimestres, 2019 = 100. El PIB es del Banco "
+        "Central y las horas y los ocupados, de la encuesta de empleo del INE.",
+        "GDP per hour worked and per person employed, four-quarter average, 2019 = 100. GDP from the Banco Central, "
+        "hours and employment from INE's employment survey."),
     # ------------------------------------------------------------ jobs
     "chart-employment-category": (
-        "El cambio en 12 meses del número de ocupados y cuánto aporta cada categoría: asalariados, trabajadores por "
-        "cuenta propia y el resto (empleadores, servicio doméstico y familiares no remunerados). Muestra si el empleo "
-        "que se crea o se pierde es asalariado o por cuenta propia.",
-        "The 12-month change in the number of people employed and how much each category adds: employees, the "
-        "self-employed and the rest (employers, domestic workers and unpaid family workers). It shows whether the jobs "
-        "gained or lost are salaried or self-employed."),
+        "Cambio en 12 meses del número de ocupados, en miles, y lo que aporta cada categoría: asalariados, cuenta "
+        "propia, empleadores, servicio doméstico y familiares no remunerados.",
+        "12-month change in the number employed, in thousands, and what each category adds: employees, self-employed, "
+        "employers, domestic workers and unpaid family workers."),
     "chart-unemployment-age": (
-        "La tasa de desocupación por tramo de edad. Los jóvenes tienen tasas mucho más altas y suelen ser los primeros "
-        "en perder el empleo cuando la economía se enfría, así que sus tasas se mueven antes y más.",
-        "The unemployment rate by age group. The young have much higher rates and tend to be the first to lose their "
-        "jobs when the economy cools, so their rates move earlier and further."),
+        "Tasa de desocupación de 15 a 24 años y de 25 a 54 años, sin desestacionalizar. Encuesta Nacional de Empleo del "
+        "INE.",
+        "Unemployment rate at ages 15 to 24 and 25 to 54, not seasonally adjusted. INE's National Employment Survey."),
     "chart-flows-levels": (
-        "La encuesta de empleo del INE entrevista a las mismas personas varios trimestres seguidos, así que se puede "
-        "ver quién cambió de situación. El gráfico cuenta, en miles, a quienes pasaron del empleo al desempleo en tres "
-        "meses y a quienes pasaron del desempleo al empleo. Cuando la primera línea supera a la segunda, ese intercambio "
-        "hace subir la desocupación.",
-        "INE's employment survey interviews the same people for several quarters in a row, so one can see who changed "
-        "status. The chart counts, in thousands, those who went from a job to unemployment in three months and those "
-        "who went from unemployment to a job. When the first line is above the second, that exchange pushes "
-        "unemployment up."),
+        "Personas que pasaron del empleo al desempleo, y del desempleo al empleo, entre dos trimestres separados por tres "
+        "meses, en miles. Chilómetro sigue a las mismas personas en la encuesta de empleo del INE.",
+        "People who went from a job to unemployment, and from unemployment to a job, between two quarters three months "
+        "apart, in thousands. Chilómetro follows the same people in INE's employment survey."),
     "chart-sector-breadth": (
-        "Qué tan repartido está el crecimiento del empleo: la parte del empleo que está en sectores donde el empleo "
-        "creció en 12 meses, en promedio de tres meses. Bajo 50%, la mayoría trabaja en sectores que se achican.",
-        "How widely job growth is spread: the share of employment in sectors where employment grew over 12 months, as a "
-        "three-month average. Below 50%, most people work in shrinking sectors."),
+        "Peso en el empleo de los sectores cuyo empleo creció en 12 meses, y cuántos de los veinte sectores crecieron, "
+        "en promedio de tres meses. Encuesta Nacional de Empleo del INE.",
+        "Share of employment in sectors whose employment grew over 12 months, and how many of the twenty sectors grew, "
+        "as three-month averages. INE's National Employment Survey."),
     "chart-unemployment-rise": (
-        "Cuánto ha subido la tasa de desocupación desestacionalizada desde su mínimo de los 12 meses anteriores, como en "
-        "la regla de Sahm de Estados Unidos: en el pasado, alzas de medio punto o más acompañaron a las recesiones.",
-        "How far the seasonally adjusted unemployment rate has risen from its low of the previous 12 months, as in the "
-        "US Sahm rule: in the past, rises of half a point or more came with recessions."),
+        "Tasa de desocupación desestacionalizada del INE menos su mínimo de los 12 meses anteriores, en puntos "
+        "porcentuales, como en la regla de Sahm de Estados Unidos.",
+        "INE's seasonally adjusted unemployment rate minus its low of the previous 12 months, in percentage points, as "
+        "in the US Sahm rule."),
     "chart-underutilization": (
-        "La tasa de desocupación deja fuera a quienes trabajan menos horas de las que quieren y a quienes quieren "
-        "trabajar pero no buscan. Las medidas SU2 a SU4 del INE los van sumando, y SU4 es la subutilización total de la "
-        "fuerza de trabajo.",
-        "The unemployment rate leaves out those who work fewer hours than they want and those who want to work but are "
-        "not looking. INE's SU2 to SU4 add them in turn, and SU4 is total labor underutilization."),
+        "Desocupación y medidas más amplias del INE, sin desestacionalizar: SU2 suma a quienes trabajan a tiempo parcial "
+        "y quieren más horas, SU3 a quienes quieren trabajar pero no buscan o no pueden empezar ya, y SU4 a ambos.",
+        "Unemployment and INE's broader measures, not seasonally adjusted: SU2 adds part-timers who want more hours, SU3 "
+        "those who want to work but are not looking or cannot start yet, and SU4 both."),
     "chart-ulc": (
-        "El costo laboral unitario es lo que cuesta en salarios producir una unidad: sube cuando los salarios crecen más "
-        "que la productividad. Aquí es el alza de los salarios en 12 meses (el promedio de los dos índices del INE) menos "
-        "la productividad de tendencia, cerca de 1,5% al año. Cerca de 3%, los costos laborales calzan con la meta de "
-        "inflación.",
-        "Unit labor cost is what it costs in wages to produce one unit: it rises when wages grow faster than "
-        "productivity. Here it is the 12-month rise in wages (the average of INE's two indices) less trend productivity, "
-        "about 1.5% a year. Near 3%, labor costs fit the inflation target."),
+        "Costo laboral unitario de tendencia: el alza de los salarios en 12 meses (promedio de los índices IR e ICL del "
+        "INE) menos la productividad de tendencia, de cerca de 1,5% al año. La línea de 3% marca el ritmo coherente con "
+        "la meta de inflación.",
+        "Trend unit labor cost: the 12-month rise in wages (the average of INE's IR and ICL indices) minus trend "
+        "productivity, about 1.5% a year. The 3% line marks the pace consistent with the inflation target."),
     "chart-taxable-pay": (
-        "La remuneración imponible mediana y promedio de los cotizantes del seguro de cesantía, de la Superintendencia de "
-        "Pensiones, frente al índice de remuneraciones del INE. La mediana es el sueldo del trabajador del medio, que el "
-        "promedio no refleja cuando suben los sueldos más altos.",
-        "The median and average taxable pay of those contributing to unemployment insurance, from the Superintendencia "
-        "de Pensiones, against INE's wage index. The median is the middle worker's pay, which the average misses when "
-        "top pay rises."),
+        "Variación en 12 meses de la remuneración imponible mediana y promedio de quienes cotizan en el seguro de "
+        "cesantía (Superintendencia de Pensiones) y del índice de remuneraciones del INE.",
+        "12-month change in the median and average taxable pay of those contributing to unemployment insurance "
+        "(Superintendencia de Pensiones) and in INE's wage index."),
     "chart-tightness": (
-        "Cuántos avisos de trabajo en internet hay por cada persona desocupada, como índice. Cuando sube, a las empresas "
-        "les cuesta más encontrar trabajadores y a los desocupados menos encontrar empleo.",
-        "How many online job ads there are per unemployed person, as an index. When it rises, firms find it harder to "
-        "hire and the unemployed find it easier to get a job."),
+        "Avisos laborales en internet por persona desocupada, índice 2019 = 100. Los avisos son del Banco Central y los "
+        "desocupados, del INE.",
+        "Online job ads per unemployed person, index 2019 = 100. Ads from the Banco Central, unemployed from INE."),
     "chart-jobads-yoy": (
-        "El índice de avisos laborales en internet del Banco Central, en 12 meses. Las empresas publican avisos antes "
-        "de contratar, así que es una medida temprana de la demanda de trabajo.",
-        "The Banco Central's index of online job ads, over 12 months. Firms post ads before they hire, so it is an early "
-        "gauge of labor demand."),
+        "Variación en 12 meses del índice de avisos laborales en internet (IALI) del Banco Central.",
+        "12-month change in the Banco Central's index of online job ads (IALI)."),
     "chart-beveridge": (
-        "Cada punto es un mes: los avisos de trabajo por persona en la fuerza de trabajo, en el eje vertical, frente a "
-        "la tasa de desocupación. Normalmente, con más avisos hay menos desempleo. Si la curva se corre hacia afuera, "
-        "hace falta más desempleo para el mismo número de avisos: el calce entre trabajadores y empleos empeoró.",
-        "Each point is a month: job ads per person in the labor force, on the vertical axis, against the unemployment "
-        "rate. Normally, more ads come with less unemployment. If the curve shifts out, the same number of ads comes with "
-        "more unemployment: matching workers to jobs got worse."),
+        "Cada punto es un mes: la tasa de desocupación desestacionalizada (eje horizontal) y los avisos laborales por "
+        "persona en la fuerza de trabajo, 2019 = 100 (eje vertical), en tres períodos.",
+        "Each point is a month: the seasonally adjusted unemployment rate (horizontal axis) and job ads per person in "
+        "the labor force, 2019 = 100 (vertical axis), in three periods."),
     "chart-labor-slack": (
-        "Cuatro medidas de holgura del mercado laboral en una escala: la tasa de ocupación de 25 a 54 años, la "
-        "desocupación, la subutilización total y los avisos por desocupado, cada una en desviaciones estándar frente a "
-        "su promedio de los 12 meses a septiembre de 2019, con la desocupación y la subutilización invertidas. Bajo "
-        "cero, el mercado laboral está más holgado que antes de la pandemia.",
-        "Four gauges of labor market slack on one scale: the employment rate of people aged 25 to 54, unemployment, "
-        "total underutilization and job ads per unemployed person, each in standard deviations from its average of the "
-        "12 months to September 2019, with unemployment and underutilization turned upside down. Below zero, the labor "
-        "market is slacker than before the pandemic."),
+        "Cuatro indicadores en desviaciones estándar desde su promedio de octubre de 2018 a septiembre de 2019: la tasa de "
+        "ocupación de 25 a 54 años, la desocupación y la subutilización (invertidas) y los avisos por desocupado. Sobre "
+        "cero, menos holgura que entonces.",
+        "Four gauges in standard deviations from their average of October 2018 to September 2019: the employment rate "
+        "at ages 25 to 54, unemployment and underutilization (inverted) and job ads per unemployed person. Above zero, "
+        "less slack than then."),
     "chart-dismissals": (
-        "Las cartas de aviso de término de contrato que las empresas envían a la Dirección del Trabajo, en especial las "
-        "por necesidades de la empresa, que son despidos por razones económicas. Es una de las señales más tempranas de "
-        "despidos.",
-        "The contract-termination notices firms file with the Dirección del Trabajo, above all those for the firm's "
-        "needs, which are layoffs for economic reasons. It is one of the earliest signs of layoffs."),
+        "Variación en 12 meses de los trabajadores incluidos en cartas de aviso de término de contrato, por todas las "
+        "causales y por necesidades de la empresa. Dirección del Trabajo.",
+        "12-month change in the workers named in contract-termination notices, for all causes and for the firm's needs. "
+        "Dirección del Trabajo."),
     # ------------------------------------------------------------ trade and external
     "chart-exports-sector": (
-        "Las exportaciones de bienes separadas en cobre, otra minería (como el litio), agro y pesca, e industria, con lo "
-        "que aporta cada una al cambio del total. Muestra cuánto depende Chile del cobre y qué sectores empujan.",
-        "Goods exports split into copper, other mining (such as lithium), farming and fishing, and manufacturing, with "
-        "what each adds to the change in the total. It shows how much Chile depends on copper and which sectors push."),
+        "Exportaciones de bienes por sector, suma de 12 meses, en miles de millones de dólares: cobre, otra minería, "
+        "industriales y agropecuarias, silvícolas y pesqueras.",
+        "Goods exports by sector, 12-month sum, US$ billions: copper, other mining, manufacturing and farming, forestry "
+        "and fishing."),
     "chart-lithium-exports": (
-        "Las exportaciones de litio en 12 meses, por compuesto: carbonato, hidróxido y sulfato. El Banco Central cuenta "
-        "el carbonato en la minería y los otros dos en la industria, así que la suma es lo que la prensa llama litio.",
-        "Lithium exports over 12 months, by compound: carbonate, hydroxide and sulfate. The Banco Central counts "
-        "carbonate in mining and the other two in manufacturing, so the sum is what the press calls lithium."),
+        "Exportaciones de litio, suma de 12 meses, en millones de dólares: el total y cada compuesto (carbonato, sulfato "
+        "e hidróxido).",
+        "Lithium exports, 12-month sum, US$ millions: the total and each compound (carbonate, sulfate and hydroxide)."),
     "chart-capital-flows": (
-        "Los flujos de capital de 12 meses de la balanza de pagos: la inversión extranjera directa y de cartera que entra "
-        "a Chile y lo que invierten afuera los chilenos, como los fondos de pensiones.",
-        "The balance of payments' capital flows over 12 months: foreign direct and portfolio investment coming into "
-        "Chile and what Chileans, such as pension funds, invest abroad."),
+        "Flujos de la cuenta financiera, suma de 12 meses, en miles de millones de dólares: inversión extranjera directa "
+        "en Chile, inversión de cartera de no residentes y compras netas de activos externos de los fondos de pensiones.",
+        "Financial account flows, 12-month sum, US$ billions: foreign direct investment in Chile, non-residents' "
+        "portfolio investment and pension funds' net purchases of foreign assets."),
     "chart-icce-shares": (
-        "Con las facturas electrónicas, el Banco Central mide qué parte de las ventas entre empresas se paga al contado "
-        "y qué parte a más de 30 días, en 12 meses. Es una estadística experimental del crédito que las empresas se dan "
-        "entre ellas.",
-        "From electronic invoices, the Banco Central measures what share of sales between firms is paid on the spot and "
-        "what share at more than 30 days, over 12 months. It is an experimental statistic of the credit firms give each "
-        "other."),
+        "Parte de las ventas entre empresas, según sus facturas electrónicas, con pago al contado y con plazo de más de "
+        "30 días, en 12 meses. Estadística experimental del Banco Central.",
+        "Share of sales between firms, from their electronic invoices, paid on the spot and on terms of more than 30 "
+        "days, over 12 months. An experimental Banco Central statistic."),
     "chart-commodities": (
-        "Los precios del cobre, el litio y el petróleo como índice (promedio de 2019 = 100). El cobre y el litio son lo "
-        "que Chile más vende y el petróleo lo que más compra, así que juntos dicen mucho de sus términos de intercambio.",
-        "The prices of copper, lithium and oil as an index (2019 average = 100). Copper and lithium are what Chile sells "
-        "most and oil what it buys most, so together they say a lot about its terms of trade."),
+        "Precios del cobre, el litio y el petróleo WTI en dólares, índice con promedio de 2019 = 100.",
+        "Prices of copper, lithium and WTI oil in dollars, index with the 2019 average = 100."),
     "chart-niip": (
-        "Lo que Chile tiene en el exterior menos lo que debe al exterior, como porcentaje del PIB, junto a la deuda "
-        "externa bruta. Una posición negativa significa que el resto del mundo tiene más activos en Chile que Chile "
-        "afuera.",
-        "What Chile owns abroad less what it owes abroad, as a share of GDP, beside gross external debt. A negative "
-        "position means the rest of the world holds more assets in Chile than Chile holds abroad."),
+        "Posición de inversión internacional neta (lo que Chile tiene en el exterior menos lo que debe) y deuda externa "
+        "bruta, % del PIB. Banco Central.",
+        "Net international investment position (what Chile owns abroad minus what it owes) and gross external debt, % "
+        "of GDP. Banco Central."),
     # ------------------------------------------------------------ markets, currencies, credit
     "chart-peso-drivers": (
-        "Cuánto del cambio del peso en el último año viene del dólar en el mundo y cuánto del cobre, según una "
-        "regresión semanal de los tres años anteriores. Lo que queda es lo propio de Chile, o lo que el modelo no capta.",
-        "How much of the peso's change over the last year comes from the dollar worldwide and how much from copper, "
-        "from a weekly regression over the three years before. What is left is Chile's own, or what the model misses."),
+        "Variación del peso frente al dólar en 52 semanas, repartida entre el dólar en el mundo (índice amplio de la "
+        "Reserva Federal), el cobre y otros factores. Estimación de Chilómetro con una regresión de los cambios "
+        "semanales de los tres años anteriores.",
+        "The peso's change against the dollar over 52 weeks, split among the dollar worldwide (the Federal Reserve's "
+        "broad index), copper and other factors. Chilómetro's estimate, from a regression on the weekly changes of the "
+        "three years before."),
     "chart-10y-parts": (
-        "La tasa de los bonos en pesos a 10 años separada en dos partes: la tasa real (la de los bonos en UF, que pagan "
-        "por sobre la inflación) y la compensación inflacionaria (la diferencia, que refleja la inflación que espera el "
-        "mercado y una prima por riesgo). Muestra si las tasas largas se mueven por la inflación o por la tasa real.",
-        "The 10-year peso bond yield split in two: the real rate (that of UF bonds, which pay above inflation) and "
-        "inflation compensation (the gap, which reflects the inflation the market expects and a risk premium). It shows "
-        "whether long rates move on inflation or on the real rate."),
+        "Tasa del bono en pesos a 10 años, promedio mensual, separada en la tasa real del bono en UF y la compensación "
+        "inflacionaria, que es la diferencia entre ambas.",
+        "The 10-year peso bond yield, monthly average, split into the real yield of the UF bond and inflation "
+        "compensation, the gap between the two."),
     "chart-rer": (
-        "El tipo de cambio real compara los precios de Chile con los de sus socios comerciales en una misma moneda "
-        "(1986 = 100). Si sube, los bienes chilenos se abaratan frente a los extranjeros: el peso se depreció en "
-        "términos reales.",
-        "The real exchange rate compares Chile's prices with its trading partners' in one currency (1986 = 100). When it "
-        "rises, Chilean goods get cheaper against foreign ones: the peso has depreciated in real terms."),
+        "Tipo de cambio real del Banco Central, 1986 = 100: el peso frente a una canasta de monedas, ajustado por la "
+        "inflación de cada país. Un alza es una depreciación real del peso.",
+        "The Banco Central's real exchange rate, 1986 = 100: the peso against a basket of currencies, adjusted for each "
+        "country's inflation. A rise is a real depreciation of the peso."),
     "chart-embig": (
-        "Cuánto más que Estados Unidos paga Chile por endeudarse en dólares (el spread EMBIG de JP Morgan), junto a sus "
-        "vecinos. Un spread más alto indica que los inversionistas ven más riesgo.",
-        "How much more than the United States Chile pays to borrow in dollars (JP Morgan's EMBIG spread), beside its "
-        "neighbors. A wider spread means investors see more risk."),
+        "Spread EMBIG de JP Morgan, en puntos básicos: lo que rinden los bonos en dólares de cada gobierno por sobre los "
+        "del Tesoro de Estados Unidos. Chile, Perú, Colombia y México.",
+        "JP Morgan's EMBIG spread, in basis points: what each government's dollar bonds yield over US Treasuries. Chile, "
+        "Peru, Colombia and Mexico."),
     "chart-tpm-fed": (
-        "La TPM de Chile junto a la tasa de la Reserva Federal (el techo de su rango). La diferencia entre ambas pesa en "
-        "el peso: si la tasa de Estados Unidos sube frente a la chilena, invertir en dólares se vuelve más atractivo.",
-        "Chile's TPM beside the Federal Reserve's rate (the top of its range). The gap between them weighs on the peso: "
-        "when the US rate rises against Chile's, investing in dollars becomes more attractive."),
+        "TPM de Chile y límite superior del rango de la tasa de la Reserva Federal, día a día.",
+        "Chile's TPM and the upper bound of the Federal Reserve's target range, day by day."),
     "chart-household-debt": (
-        "La deuda de los hogares como porcentaje de su ingreso disponible de un año, según el Banco Central: cuánto "
-        "deben las familias frente a lo que reciben. La mayor parte es hipotecaria.",
-        "Household debt as a share of a year's disposable income, from the Banco Central: what families owe against what "
-        "they receive. Most of it is mortgage debt."),
+        "Deuda de los hogares, % de su ingreso disponible de un año: total, hipotecaria bancaria, consumo bancario y no "
+        "bancaria. Banco Central.",
+        "Household debt, % of a year's disposable income: total, bank mortgages, bank consumer loans and non-bank debt. "
+        "Banco Central."),
     "chart-house-wages": (
-        "Un índice de cuántos meses de sueldo cuesta una vivienda (2019 = 100): el índice de precios de vivienda del "
-        "Banco Central, llevado a pesos, dividido por el índice de remuneraciones del INE. Si sube, comprar exige más "
-        "meses de sueldo que antes. Es un índice, no el número de meses.",
-        "An index of how many months of pay a home costs (2019 = 100): the Banco Central's house price index, in pesos, "
-        "divided by INE's wage index. When it rises, buying takes more months of pay than before. It is an index, not "
-        "the number of months."),
+        "Índice de precios de vivienda del Banco Central, llevado a pesos, dividido por el índice de remuneraciones del "
+        "INE, 2019 = 100: cuántos meses de sueldo cuesta una vivienda, frente a lo que costaba en 2019.",
+        "The Banco Central's house price index, in pesos, divided by INE's wage index, 2019 = 100: how many months of "
+        "pay a home costs, against what it cost in 2019."),
     "chart-ipv": (
-        "El índice de precios de vivienda del Banco Central, en 12 meses, para casas y departamentos. Se calcula en UF, "
-        "así que su variación ya descuenta la inflación.",
-        "The Banco Central's house price index, over 12 months, for houses and apartments. It is computed in UF, so its "
-        "change is already net of inflation."),
+        "Variación en 12 meses del índice de precios de vivienda del Banco Central, casas y departamentos. Se calcula en "
+        "UF, así que descuenta la inflación.",
+        "12-month change in the Banco Central's house price index, houses and apartments. It is computed in UF, so it "
+        "is net of inflation."),
     "chart-bank-delinquency": (
-        "El porcentaje de los créditos bancarios con 90 días o más de atraso, según la CMF: el total y los de consumo, "
-        "vivienda y empresas. Sube cuando a hogares y empresas les cuesta pagar.",
-        "The share of bank loans 90 days or more overdue, from the CMF: the total and consumer, housing and business "
-        "loans. It rises when households and firms struggle to pay."),
+        "Créditos bancarios con 90 días o más de atraso, % de cada cartera: total, consumo, vivienda y comerciales. CMF.",
+        "Bank loans 90 days or more overdue, % of each portfolio: total, consumer, housing and commercial. CMF."),
     "chart-lending-standards": (
-        "La encuesta del Banco Central a los bancos: el porcentaje neto de bancos que hizo más flexibles (positivo) o "
-        "más estrictas (negativo) sus condiciones para prestar, para consumo, vivienda, grandes empresas y pymes. Las "
-        "condiciones suelen cambiar antes que el crédito.",
-        "The Banco Central's survey of banks: the net share of banks that eased (positive) or tightened (negative) their "
-        "lending terms, for consumer, housing, large-firm and small-firm loans. Terms tend to change before credit does."),
+        "Porcentaje neto de bancos que flexibilizó sus estándares para aprobar créditos frente al trimestre anterior, por "
+        "cartera (positivo: más flexibles). Encuesta de Crédito Bancario del Banco Central.",
+        "Net share of banks that eased their lending standards on the quarter before, by portfolio (positive: easier). "
+        "The Banco Central's Bank Lending Survey."),
     # ------------------------------------------------------------ risks
     "chart-fci": (
-        "El índice de condiciones financieras resume en un número qué tan fácil o difícil es financiarse en Chile, frente "
-        "a su promedio desde 1997 (sobre cero, más estrechas). Junta doce indicadores de política monetaria, crédito "
-        "bancario, mercados locales y condiciones externas, con el mismo peso para cada canal.",
-        "The financial conditions index sums up in one number how easy or hard it is to get financing in Chile, against "
-        "its average since 1997 (above zero, tighter). It brings together twelve indicators of monetary policy, bank "
-        "credit, local markets and external conditions, with the same weight for each channel."),
+        "Índice de condiciones financieras de Chilómetro: doce indicadores de política monetaria, crédito bancario, "
+        "mercados locales y condiciones externas, en desviaciones estándar frente a su promedio desde 1997 (positivo: "
+        "condiciones más estrechas).",
+        "Chilómetro's financial conditions index: twelve indicators of monetary policy, bank credit, local markets and "
+        "external conditions, in standard deviations from their average since 1997 (positive: tighter conditions)."),
     "chart-risk-average": (
-        "El monitor de riesgos ubica 18 indicadores (de hogares, empresas, bancos, mercados, sector externo y fisco) en "
-        "su propia historia, como percentil: 100 es el nivel más riesgoso registrado. La línea es el promedio, así que "
-        "muestra si los riesgos en conjunto están altos o bajos frente al pasado.",
-        "The risk monitor places 18 indicators (households, firms, banks, markets, the external sector and the "
-        "government) in their own history, as a percentile: 100 is the riskiest level on record. The line is the "
-        "average, so it shows whether risks overall are high or low against the past."),
+        "Percentil promedio de los indicadores de riesgo de hogares, empresas, bancos, mercados, sector externo y fisco, "
+        "cada uno frente a su propia historia. 100 es lo más riesgoso registrado.",
+        "Average percentile of the risk indicators for households, firms, banks, markets, the external sector and the "
+        "government, each against its own history. 100 is the riskiest on record."),
     # ------------------------------------------------------------ fiscal
     "chart-fiscal-tax-parts": (
-        "La variación real de la recaudación tributaria en 12 meses y cuánto aporta cada impuesto (renta, IVA, "
-        "específicos y el resto), en puntos porcentuales. Los aportes suman el total.",
-        "The real change in tax revenue over 12 months and how much each tax adds (income, VAT, specific taxes and the "
-        "rest), in percentage points. The parts add up to the total."),
+        "Variación real de la recaudación tributaria de 12 meses frente a los 12 anteriores, y lo que aporta cada "
+        "impuesto, en puntos porcentuales. Las barras suman la variación, que es la línea.",
+        "Real change in tax revenue over 12 months against the 12 before, and what each tax adds, in percentage points. "
+        "The bars add up to the change, the line."),
     "chart-fiscal-spending-parts": (
-        "La variación real del gasto del Gobierno Central en 12 meses y cuánto aporta cada partida (personal, pensiones, "
-        "subsidios, inversión y el resto), en puntos porcentuales. Los aportes suman el total.",
-        "The real change in central government spending over 12 months and how much each item adds (staff, pensions, "
-        "subsidies, investment and the rest), in percentage points. The parts add up to the total."),
+        "Variación real del gasto del Gobierno Central de 12 meses frente a los 12 anteriores, y lo que aporta cada "
+        "partida, en puntos porcentuales. Las barras suman la variación, que es la línea.",
+        "Real change in central government spending over 12 months against the 12 before, and what each item adds, in "
+        "percentage points. The bars add up to the change, the line."),
     "chart-debt-anchor": (
-        "La deuda bruta y la neta del Gobierno Central como porcentaje del PIB, frente al ancla de 45% que fija el decreto "
-        "de política fiscal como nivel prudente. La neta resta los activos financieros del gobierno.",
-        "Central government gross and net debt as a share of GDP, against the 45% anchor the fiscal policy decree sets as "
-        "a prudent level. Net debt takes out the government's financial assets."),
+        "Deuda bruta y neta del Gobierno Central, % del PIB, frente al ancla de 45% del decreto de política fiscal. La "
+        "neta resta los activos financieros del gobierno.",
+        "Central government gross and net debt, % of GDP, against the fiscal policy decree's 45% anchor. Net debt "
+        "subtracts the government's financial assets."),
     "chart-structural-balance": (
-        "El balance estructural es el déficit o superávit del gobierno sin el efecto del ciclo: corrige los ingresos "
-        "por el precio del cobre y el PIB de tendencia. Es lo que fija la regla fiscal, y el gráfico lo compara con las "
-        "metas de cada decreto.",
-        "The structural balance is the government's deficit or surplus without the effect of the cycle: it corrects "
-        "revenue for the copper price and trend GDP. It is what the fiscal rule targets, and the chart sets it against "
-        "each decree's goals."),
+        "Balance estructural y efectivo del Gobierno Central, % del PIB, con la meta de cada decreto y la proyección de "
+        "la Dipres. El estructural es el que habría con el PIB en su tendencia y el cobre y el litio a precios de "
+        "referencia.",
+        "Central government structural and actual balance, % of GDP, with each decree's target and Dipres's "
+        "projection. The structural balance is the one there would be with GDP at trend and copper and lithium at "
+        "reference prices."),
+}
+
+# The Métodos topic (its id on chilometro.cl/metodos/) that explains a chart the site computes itself.
+METHODS: dict[str, str] = {
+    "chart-rules-expected": "reglas-politica",
+    "chart-cpi-contributions": "aportes",
+    "chart-underlying-median": "ritmo",
+    "chart-inflation-pace": "ritmo",
+    "chart-sticky-flexible": "precios",
+    "chart-price-setting-page": "precios",
+    "chart-ppi-imports": "comercio-metodo",
+    "chart-gdp-tracker": "seguimiento",
+    "chart-flows-levels": "trabajo-metodo",
+    "chart-sector-breadth": "trabajo-metodo",
+    "chart-unemployment-rise": "trabajo-metodo",
+    "chart-ulc": "costos",
+    "chart-beveridge": "trabajo-metodo",
+    "chart-labor-slack": "trabajo-metodo",
+    "chart-house-wages": "trabajo-metodo",
+    "chart-peso-drivers": "peso",
+    "chart-fci": "condiciones-financieras",
+    "chart-risk-average": "medidas",
+    "chart-fiscal-tax-parts": "fiscal-metodo",
+    "chart-fiscal-spending-parts": "fiscal-metodo",
 }
 
 
 def what(f: F, cid: str) -> str:
-    """The chart's plain-words description in ``f``'s language, or an empty string."""
+    """The chart's note in ``f``'s language, or an empty string."""
     entry = WHAT.get(cid)
     return f.t(*entry) if entry else ""
+
+
+def methods_url(f: F, cid: str) -> str:
+    """The Métodos topic that explains the chart, in the email's language (English ids start with "en-"), or an empty
+    string."""
+    topic = METHODS.get(cid)
+    if not topic:
+        return ""
+    return SITE + "metodos/" + (f"#{topic}" if f.es else f"?lang=en#en-{topic}")

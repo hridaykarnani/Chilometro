@@ -101,7 +101,7 @@
   }
   function normalize(spec) {
     return spec.series.map(function (s) {
-      var out = { name: s.name, slot: s.slot, kind: s.kind, dash: !!s.dash, pts: [] };
+      var out = { name: s.name, slot: s.slot, kind: s.kind, dash: !!s.dash, quarter: !!s.quarter, tip: s.tip, pts: [] };
       if (s.kind === "segments") {
         out.pts = s.points.map(function (p) { return { t0: parse(p[0]), t1: parse(p[1]), v: p[2] }; });
       } else if (s.points) {
@@ -140,7 +140,7 @@
         pts.push(p);
       }
       if (s.kind === "step" && before) pts.unshift({ t: w0, v: before.v });
-      return { name: s.name, slot: s.slot, kind: s.kind, dash: s.dash, pts: pts };
+      return { name: s.name, slot: s.slot, kind: s.kind, dash: s.dash, quarter: s.quarter, tip: s.tip, pts: pts };
     }).filter(function (s) { return s.pts.length > 0; });
   }
 
@@ -683,7 +683,8 @@
         var strong = document.createElement("strong");
         strong.textContent = fmtVal(v, y, lang);
         var name = document.createElement("span");
-        name.textContent = s.name;
+        // A quarterly line on a monthly chart (its points on each quarter's middle month) names the quarter it holds.
+        name.textContent = s.quarter ? (s.tip || s.name) + ", " + fmtDate(t, "quarter", lang) : s.name;
         row.appendChild(key);
         row.appendChild(strong);
         row.appendChild(name);

@@ -111,9 +111,10 @@ class Pick:
     alt: str
     url: str
     image: str = ""  # the PNG's address, filled when the images are drawn
-    kicker: str = ""  # "Con datos de esta semana: ..." or "Para mirar con calma"
-    what: str = ""  # what the chart shows, in plain words (chilometro.mail.explain)
+    kicker: str = ""  # "Con datos de esta semana: ..." over a chart with this week's news, else nothing
+    what: str = ""  # the note under the chart: what is plotted (chilometro.mail.explain)
     points: list[str] = field(default_factory=list)  # the panel's reading as bullets
+    methods: str = ""  # the Métodos topic that explains a chart the site computes, linked at the note's end
 
 
 @dataclass
@@ -844,6 +845,11 @@ WORLD = [
     (("Materias primas", "Commodities"), [
         Market("gold", ("Oro, US$ por onza", "Gold, US$ per ounce"), _shifted("gold"), "pct", 0, "internacional",
                "chart-gold"),
+        # The US EIA's Cushing spot price, which the Banco Central republishes (oil_wti): public, but posted once a week,
+        # so on a Saturday its last day is usually the Monday or Tuesday before, shown with its date. Friday's NYMEX
+        # settlement waits for the news step.
+        Market("wti", ("Petróleo WTI, US$ por barril", "WTI oil, US$ per barrel"), lambda d: _s(d("oil_wti")), "pct", 2,
+               "comercio", "chart-commodities"),
     ]),
 ]
 
@@ -937,10 +943,12 @@ def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Time
                    "bank posts one or two business days later."))
     parts.append(t("Tesoro: curva diaria del Tesoro de Estados Unidos. Dólar global: el índice amplio de la Reserva "
                    "Federal, publicado los lunes, llevado día a día por Chilómetro con sus ponderaciones y las paridades del "
-                   "Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente.",
+                   "Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Petróleo: el precio spot del WTI "
+                   "en Cushing que la EIA de Estados Unidos publica una vez por semana, por eso suele llevar fecha.",
                    "Treasuries: the US Treasury's daily yield curve. Broad dollar: the Federal Reserve's broad index, "
                    "published on Mondays, carried day by day by Chilómetro with its weights and the Banco Central's "
-                   "parities. Gold: the Banco Central dates it the next business day."))
+                   "parities. Gold: the Banco Central dates it the next business day. Oil: the WTI spot price at Cushing, "
+                   "which the US EIA posts once a week, so it usually carries a date."))
     parts.append(t(f"Semana: frente al último dato de la semana anterior. En el año: frente al último dato de "
                    f"{year_ref.year}. Colores en Semana: verde si suben precios, índices y monedas o bajan tasas, spreads "
                    f"y el VIX, rojo al revés.",
@@ -1215,15 +1223,15 @@ def panel_text(site, f: F, page: str, cid: str) -> tuple[str, str]:
     return (_clean(title.group(1)) if title else "", _shorten(_clean(reading.group(1))) if reading else "")
 
 
-def _pick(f: F, fig: Figure, site, kicker: str, fallback_title: str = "", fallback_reading: str = "") -> Pick:
-    from chilometro.mail.explain import what
+def _pick(f: F, fig: Figure, site, kicker: str = "", fallback_title: str = "", fallback_reading: str = "") -> Pick:
+    from chilometro.mail.explain import methods_url, what
 
     title, reading = panel_text(site, f, fig.page, fig.chart)
     title = title or fallback_title or f.t("Un gráfico de Chilómetro", "A chart from Chilómetro")
     reading = reading or fallback_reading
     alt = f.t(f"Gráfico de Chilómetro: {title}.", f"Chilómetro chart: {title}.")
     return Pick(fig.chart, fig.page, title, reading, alt, chart_url(f, fig.page, fig.chart), kicker=kicker,
-                what=what(f, fig.chart), points=points(reading))
+                what=what(f, fig.chart), points=points(reading), methods=methods_url(f, fig.chart))
 
 
 def picks(d: Data, f: F, releases: list[Release], readings: dict[str, str], history: dict[str, str] | None = None,
@@ -1271,7 +1279,7 @@ def picks(d: Data, f: F, releases: list[Release], readings: dict[str, str], hist
         fig = _turn(FEATURED, history, issue, taken, topics)
         if fig is None:
             break
-        out.append(_pick(f, fig, site, f.t("Para mirar con calma", "Worth a closer look")))
+        out.append(_pick(f, fig, site))  # no kicker: the title says what it is
         taken.add(fig.chart)
         topics.add(fig.topic)
     return out
@@ -1389,7 +1397,7 @@ def build_weekly(d: Data, lang: str, issue, research_path=None, site=None, email
         "col_release": t("Publicación", "Release"), "col_value": t("Dato", "Figure"),
         "col_before": t("Antes", "Before"), "col_survey": t("Encuesta", "Survey"),
         "picks": t("Gráficos de la semana", "Charts of the week"), "see": t("Ver en Chilómetro", "See it on Chilómetro"),
-        "what": t("Qué muestra", "What it shows"), "says": t("Qué dice", "What it says"),
+        "methods": t("Detalles en Métodos", "Details in Methods"),
         "markets": t("Mercados en la semana", "Markets this week"), "chile": "Chile", "world": t("Mundo", "World"),
         "col_last": t("Último", "Last"), "col_week": t("Semana", "Week"), "col_year": t("En el año", "Year"),
         "coming": t("Próxima semana", "Next week"),
