@@ -2,6 +2,6 @@
  "source": "FRED (Federal Reserve, H.15)",
  "series": "DGS10",
  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
- "updated": "2026-12-23T21:34:36+00:00",
- "rows": 16228
+ "updated": "2026-12-28T22:26:53+00:00",
+ "rows": 16230
 }
