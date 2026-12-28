@@ -1,5 +1,5 @@
 """The repository's indexes stay complete: every house measure is listed in measures/README.md and every script in
-scripts/README.md, and each measure folder has its three files. The site's earlier names appear nowhere."""
+scripts/README.md, and each measure folder has its three files. Public files carry no notes on who asked for what."""
 
 import json
 import re
