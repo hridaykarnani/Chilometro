@@ -106,9 +106,9 @@ def test_pages_set_their_sections_in_the_agreed_order():
 
 
 def test_every_dropdown_link_reaches_a_section_in_its_language(tmp_path):
-    """The menu's dropdowns: on every page, each page's sections
-    under its name, linking to an id that exists there in the same language, with a button for the keyboard that
-    starts hidden (charts.js shows it) and names the panel it opens."""
+    """The menu's dropdowns: on every page, each page's sections under its name, linking to an id that exists there in
+    the same language, with a button for the keyboard that starts hidden (charts.js shows it) and names the panel it
+    opens."""
     from pathlib import Path
     from urllib.parse import urljoin, urlsplit
 
@@ -427,8 +427,10 @@ SIGNED_VERB = re.compile(r"\b(vari(?:ó|o|aron|ado)|changed)\s+[+−-]\d")
 
 
 def test_no_semicolons_in_what_readers_see(tmp_path):
-    """Semicolons read as machine-written: every sentence on the site is written without them, in both languages. And a verb follows the sign of the change
-    it reports ("cayó 1,1%", not "varió −1,1%"), as the same figure reads on every page (December 27, 2026)."""
+    """Semicolons read as machine-written: every sentence on the site is written without them, in both languages. A
+    verb follows the sign of the change it reports ("cayó 1,1%", not "varió −1,1%"), as the same figure reads on every
+    page. The README names it outside its opening, and
+    the README and the site together name it at most five times."""
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
@@ -438,20 +440,25 @@ def test_no_semicolons_in_what_readers_see(tmp_path):
     calendar = root / "registry" / "calendar.csv"
     out = tmp_path / "out"
     site.build(series, out, now=NOW, calendar_path=calendar if calendar.exists() else None)
+    credits = re.compile(r"credited site|credited site", re.IGNORECASE)
     found, named, signed = [], {}, []
     for page in sorted(out.rglob("*.html")):
         where = page.relative_to(out).as_posix()
-        for text in ReaderText(page.read_text()).texts:
+        html = page.read_text()
+        for text in ReaderText(html).texts:
             if ";" in text:
                 found.append(f"{where}: {text.strip()[:120]}")
-            if "credited site" in text.lower():
-                named[where] = named.get(where, 0) + text.lower().count("credited site")
             for m in SIGNED_VERB.finditer(text):
                 signed.append(f"{where}: {text[max(0, m.start() - 60):m.end() + 20]}")
+        if credits.search(html):  # the whole source: text, links, inlined styles and scripts
+            named[where] = len(credits.findall(html))
     assert not found, "\n".join(found[:20])
     assert not signed, "\n".join(signed[:20])
-    allowed = {"metodos/index.html": 2, "acerca/index.html": 2}  # once per language on each
+    allowed = {"metodos/index.html": 2}  # one sentence, in each language
     assert all(n <= allowed.get(where, 0) for where, n in named.items()), named
+    readme = re.sub(r"\]\(https?://[^)]*\)", "]", (root / "README.md").read_text(encoding="utf-8"))  # a link's text, once
+    assert not credits.search(readme.split("\n## ")[0]), "the README's opening names it"
+    assert len(credits.findall(readme)) + sum(named.values()) / 2 <= 5, (len(credits.findall(readme)), named)
 
 
 def test_reader_text_finds_semicolons_in_labels_and_chart_specs():

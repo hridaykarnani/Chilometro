@@ -1044,13 +1044,10 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "index fund the CMF reports), over the CPI, as in the financial conditions index. Copper is the monthly "
               "average of the London Metal Exchange's cash price, from the Banco Central and, after its last month, from "
               "Cochilco."),
-            t(""
-              ""
-              ""
-              "",
-              ""
-              ""
-              ""),
+            t("Los indicadores compuestos, la inflación de fondo y el costo laboral unitario de tendencia adaptan métodos "
+              "publicados por Econvitals.",
+              "The composite indicators, underlying inflation and trend unit labor costs adapt methods published by "
+              "Econvitals."),
         ]),
         Topic("aportes", t("Aportes", "Contributions"), [
             t("Los gráficos de aportes apilan, en cada período, lo que cada parte sumó o restó a la variación del total: las "
@@ -1825,20 +1822,16 @@ def about_page(f: F) -> MethodsPage:
     link = lambda url, text: Markup('<a href="{}">{}</a>').format(url, text)  # noqa: E731
     author = link(AUTHOR_PAGE, "Hriday Karnani")
     repo = link(REPO, "github.com/hridaykarnani/Chilometro")
-    credited_site = link("https://credited site.org", "credited site")
     folder_es, folder_en = link(DATA_FOLDER, "carpeta de GitHub"), link(DATA_FOLDER, "GitHub folder")
     harvard = Markup("<em>Harvard University</em>")
     topics = [
         Topic("que-es", t("Qué es", "What it is"), [
-            t(Markup("Este sitio reúne los principales indicadores de la economía chilena y los actualiza cada día con datos públicos del Banco Central, el INE y otras instituciones."
-                     ""
-                     ""
-                     "")
-              .format(credited_site),
-              Markup("This site gathers the main indicators of Chile's economy and updates them every day with public data from the Banco Central, INE and other institutions."
-                     ""
-                     ""
-                     "").format(credited_site)),
+            t("Este sitio reúne los principales indicadores de la economía chilena y los actualiza cada día con datos "
+              "públicos del Banco Central, el INE y otras instituciones: pocas estadísticas selectas, cada una con su "
+              "historia, y textos que describen lo que hicieron los números, sin pronósticos ni opiniones.",
+              "This site gathers the main indicators of Chile's economy and updates them every day with public data from "
+              "the Banco Central, INE and other institutions: a few select statistics, each with its history, and text "
+              "that describes what the numbers did, without forecasts or opinions."),
         ]),
         Topic("quien", t("Quién lo hace", "Who makes it"), [
             t(Markup("Es un proyecto de {}, estudiante de doctorado en Economía en {}.").format(author, harvard),
