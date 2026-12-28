@@ -7,17 +7,22 @@ the outlets in ``OUTLETS``, writes three to five short items in Spanish and Engl
     {"items": [{"scope": "chile" | "mundo",
                 "es": "...", "en": "...",
                 "outlet": "Diario Financiero", "url": "https://www.df.cl/...",
-                "figures": {"es": ["0,2%", "10.539,80"], "en": ["0.2%", "10,539.80"]}}]}
+                "figures": {"es": ["0,2%", "10.539,80"], "en": ["0.2%", "10,539.80"]}}],
+     "closes": {"ipsa": {"value": 10539.8, "change": 0.2, "outlet": "Diario Financiero", "url": "https://www.df.cl/..."},
+                "sp500": {"value": 6932.05, "change": 0.7, "outlet": "CNBC", "url": "https://www.cnbc.com/..."}}}
 
 Each item reports what the story says, as facts, in its own words (a quoted phrase at most, nothing from behind a
 paywall), with a link to the story. ``figures`` lists every number its text uses, copied from the story, because the
-email's check refuses any number that no figure declares. ``problems`` checks a file before it is saved, and
-``scripts/check_news.py`` runs it.
+email's check refuses any number that no figure declares. ``closes``, optional, gives the day's close of the IPSA and
+the S&P 500 as a story reported it (the level and the day's change in percent, plain numbers), for the rows whose
+official figure comes out after the close is built (chilometro.mail.close). ``problems`` checks a file before it is
+saved, and ``scripts/check_news.py`` runs it.
 """
 
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -37,6 +42,8 @@ OUTLETS: dict[str, tuple[str, ...]] = {
 SCOPES = ("chile", "mundo")
 MIN_ITEMS, MAX_ITEMS = 3, 5
 MAX_CHARS = 320
+CLOSES = ("ipsa", "sp500")  # the markets whose day's close may come from a story (chilometro.mail.close.PRESS_KEYS)
+MAX_DAY_CHANGE = 15.0  # percent: a larger daily change in a close is a typo
 
 
 def _host_ok(url: str, hosts: tuple[str, ...]) -> bool:
@@ -76,6 +83,41 @@ def problems(raw) -> list[str]:
             declared = figures.get(lang, []) if isinstance(figures, dict) else []
             for problem in guard.problems(text, [outlet, *map(str, declared)]):
                 out.append(f"item {n} ({lang}): {problem}")
+    out += _closes_problems(raw.get("closes"))
+    return out
+
+
+def _number(value) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value) if math.isfinite(value) else None
+
+
+def _closes_problems(closes) -> list[str]:
+    """What is wrong with the optional ``closes``: markets in CLOSES, each with a positive level, a plausible change in
+    percent (plain numbers, not text), an outlet of OUTLETS and an https link on its host."""
+    if closes is None:
+        return []
+    if not isinstance(closes, dict):
+        return ["closes: not an object"]
+    out = []
+    for key, item in closes.items():
+        if key not in CLOSES:
+            out.append(f"closes: {key!r} is not among {', '.join(CLOSES)}")
+            continue
+        if not isinstance(item, dict):
+            out.append(f"closes, {key}: not an object")
+            continue
+        value, change = _number(item.get("value")), _number(item.get("change"))
+        if value is None or value <= 0:
+            out.append(f"closes, {key}: value must be a positive number (the close as the story gives it)")
+        if change is None or abs(change) > MAX_DAY_CHANGE:
+            out.append(f"closes, {key}: change must be the day's change in percent, a number within ±{MAX_DAY_CHANGE:g}")
+        outlet, url = str(item.get("outlet") or ""), str(item.get("url") or "")
+        if outlet not in OUTLETS:
+            out.append(f"closes, {key}: outlet {outlet!r} is not among {', '.join(OUTLETS)}")
+        elif not url.startswith("https://") or not _host_ok(url, OUTLETS[outlet]):
+            out.append(f"closes, {key}: the link is not an https address of {outlet}")
     return out
 
 

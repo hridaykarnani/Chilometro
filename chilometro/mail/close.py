@@ -11,6 +11,13 @@ and formatted through F, so both languages carry the same figures. A row whose l
 carries its own market day in brackets. The text describes what the numbers did and never forecasts a policy decision
 (CLAUDE.md rule 13).
 
+Two markets close after their official figures can reach the close: the Santiago exchange posts its bulletin with
+the IPSA's official close the next morning (December 23, 2026's came between 7:50 and 9:15 on the 24th) and FRED
+posts the S&P 500 late at night. The news step can then give the day's close as a news report gave it (``closes`` in
+``news.json``): the row shows it with the outlet's name, and it counts only when the change it implies against the
+last official close agrees with the change the report gave (``PRESS_TOLERANCE``). The official figure replaces it on
+the site once it arrives.
+
 The chart of the day is, in this order: a chart of a release out that day whose figure was unusual (as the weekly
 judges it, ``INTEREST`` standard deviations or more); the market chart whose series moved most that day against its
 daily moves since 2010, when the move was that unusual; else the market charts in turn, the one drawn longest ago in
@@ -68,6 +75,8 @@ NAME = ("Cierre de mercados", "Market close")  # as the list in registry/mail_li
 WAIT_CLOSES = 10  # business days: a chart drawn in the closes or the weekly that recently waits, while another can go
 NEXT_DAYS = 10  # how far ahead to look for the next day with releases
 MAX_NEWS = 5
+PRESS_KEYS = ("ipsa", "sp500")  # the rows whose day's close may come from a news report (news.json, "closes")
+PRESS_TOLERANCE = 0.15  # percentage points: the report's change against the one its close implies
 
 
 # ---------------------------------------------------------------- the email's parts
@@ -79,6 +88,16 @@ class NewsItem:
     outlet: str
     url: str
     figures: list[str] = field(default_factory=list)  # the numbers the text quotes, for the guard
+
+
+@dataclass(frozen=True)
+class PressClose:
+    """A market's close on the day as a news report gave it, until the official figure arrives."""
+
+    value: float
+    change: float  # the day's change in percent as the report gave it, to check the value against the last close
+    outlet: str
+    url: str
 
 
 @dataclass
@@ -106,6 +125,8 @@ class Close:
     labels: dict[str, str] = field(default_factory=dict)
     footer: list[str] = field(default_factory=list)
     template: str = "close"  # site/templates/mail/close.html.j2 and close.txt.j2
+    press: dict[str, str] = field(default_factory=dict)  # market key -> outlet, for the rows the press closed
+    warnings: list[str] = field(default_factory=list)  # for the build's log: press closes left out, and why
 
     @property
     def picks(self) -> list[Pick]:
@@ -142,11 +163,13 @@ class Close:
 
 
 def business_day(day) -> bool:
-    """A weekday that is not a public holiday in Chile (the holidays package): the days the close goes out."""
+    """A weekday that is neither a public holiday nor a bank holiday in Chile (the holidays package: December 31 is a
+    bank holiday, when the banks and the exchange close and the Banco Central computes no observed dollar): the days
+    the close goes out."""
     import holidays
 
     day = pd.Timestamp(day)
-    return day.weekday() < 5 and day.date() not in holidays.Chile(years=day.year)
+    return day.weekday() < 5 and day.date() not in holidays.Chile(years=day.year, categories=("public", "bank"))
 
 
 def latest_close(today) -> pd.Timestamp:
@@ -209,17 +232,59 @@ def _before(series: pd.Series | None, when) -> float:
     return float(earlier.iloc[-1]) if not earlier.empty else float("nan")
 
 
-def close_groups(d: Data, f: F, groups, day: pd.Timestamp, year_ref: pd.Timestamp
-                 ) -> tuple[list[MarketGroup], pd.Timestamp | None]:
+def _market(key: str) -> Market | None:
+    return next((m for groups in (CLOSE_CHILE, CLOSE_WORLD) for _, markets in groups for m in markets if m.key == key),
+                None)
+
+
+def _series(d: Data, m: Market, day, press: dict[str, PressClose] | None) -> pd.Series | None:
+    """The market's series, with the day's close from the press when the official series has no value that day."""
+    s = m.series(d)
+    p = (press or {}).get(m.key)
+    if p is None or s is None or pd.Timestamp(day) in s.index:
+        return s
+    return pd.concat([s[s.index < pd.Timestamp(day)], pd.Series([p.value], index=[pd.Timestamp(day)])])
+
+
+def checked_press(d: Data, press: dict[str, PressClose], day) -> tuple[dict[str, PressClose], list[str]]:
+    """The press closes the close may use, and why the others are left out: one is used only when the official series
+    has no value on the day and the change it implies against the last official close agrees with the change the
+    report gave, within PRESS_TOLERANCE points."""
+    kept, notes = {}, []
+    for key, p in press.items():
+        m = _market(key)
+        s = m.series(d) if m is not None else None
+        if s is None or s.empty:
+            notes.append(f"{key}: no official series to check the press close against")
+            continue
+        if pd.Timestamp(day) in s.index:
+            continue  # the official close is in: the press close is not needed
+        before = _before(s, day)
+        if not _ok(before) or not before:
+            notes.append(f"{key}: no official close before {pd.Timestamp(day):%Y-%m-%d}")
+            continue
+        implied = (p.value / before - 1) * 100
+        if abs(implied - p.change) > PRESS_TOLERANCE:
+            notes.append(f"{key}: the press close {p.value:g} implies {implied:+.2f}% against the last official close "
+                         f"{before:g} ({s.index[s.index < pd.Timestamp(day)][-1]:%Y-%m-%d}), the report said "
+                         f"{p.change:+.2f}%: left out")
+            continue
+        kept[key] = p
+    return kept, notes
+
+
+def close_groups(d: Data, f: F, groups, day: pd.Timestamp, year_ref: pd.Timestamp,
+                 press: dict[str, PressClose] | None = None) -> tuple[list[MarketGroup], pd.Timestamp | None]:
     """The tables' rows: each series' last value on or before ``day``, its change against the observation before it
     (1 día), against its last value on or before seven days before its own date (1 semana) and against the last value
-    of last year (En el año). A row older than the latest market day among the rows carries its own day in brackets.
+    of last year (En el año). A row older than the latest market day among the rows carries its own day in brackets,
+    and a row whose day's close came from the press (``press``, checked by checked_press) names the outlet there.
     Rows whose series is missing are left out."""
     computed = []
     for title, markets in groups:
         rows = []
         for m in markets:
-            s = m.series(d)
+            s = _series(d, m, day, press)
             when, value = _on_or_before(s, day)
             if when is None:
                 continue
@@ -234,6 +299,8 @@ def close_groups(d: Data, f: F, groups, day: pd.Timestamp, year_ref: pd.Timestam
             _, week = _on_or_before(s, when - pd.Timedelta(days=7))
             _, year = _on_or_before(s, year_ref)
             dated = f"({short(f, when)})" if m.dated and last_day is not None and when < last_day else ""
+            if m.key in (press or {}) and when == pd.Timestamp(day):
+                dated = f"({f.t('según', 'per')} {press[m.key].outlet})"
             made.append(MarketRow(f.t(*m.label), dated, _value_text(f, m, value), _move(f, m, value, week),
                                   _move(f, m, value, year), chart_url(f, m.page, m.chart),
                                   day=_move(f, m, value, _before(s, when))))
@@ -242,14 +309,15 @@ def close_groups(d: Data, f: F, groups, day: pd.Timestamp, year_ref: pd.Timestam
     return out, last_day
 
 
-def _on_the_day(d: Data, groups, key: str, day) -> tuple[float, float] | None:
+def _on_the_day(d: Data, groups, key: str, day, press: dict[str, PressClose] | None = None
+                ) -> tuple[float, float] | None:
     """A market's value on ``day`` and its change from the observation before it, in percent, or None when the series
-    has no value dated that day (the lede then says nothing of it)."""
+    has no value dated that day (the lede then says nothing of it). A press close counts as the day's value."""
     for _, markets in groups:
         for m in markets:
             if m.key != key:
                 continue
-            s = m.series(d)
+            s = _series(d, m, day, press)
             if s is None or pd.Timestamp(day) not in s.index:
                 return None
             value, before = float(s.loc[pd.Timestamp(day)]), _before(s, day)
@@ -262,7 +330,7 @@ def _on_the_day(d: Data, groups, key: str, day) -> tuple[float, float] | None:
 UP_DOWN = (("subió", "bajó", "no varió"), ("rose", "fell", "was unchanged"))
 
 
-def lede(d: Data, f: F, day) -> list[str]:
+def lede(d: Data, f: F, day, press: dict[str, PressClose] | None = None) -> list[str]:
     """The day's moves as one paragraph (a list of one, or none): the observed dollar the Banco Central computed with
     the day's trades, then the IPSA, copper and the S&P 500, each only when it has a value dated that day. The verbs
     follow the signs as printed."""
@@ -281,7 +349,7 @@ def lede(d: Data, f: F, day) -> list[str]:
     for key, groups_of, es, en in (("ipsa", CLOSE_CHILE, "el IPSA", "the IPSA"),
                                    ("copper", CLOSE_CHILE, "el cobre", "copper"),
                                    ("sp500", CLOSE_WORLD, "el S&P 500", "the S&P 500")):
-        got = _on_the_day(d, groups_of, key, day)
+        got = _on_the_day(d, groups_of, key, day, press)
         if got is None:
             continue
         moved = f.moved(got[1], *UP_DOWN)
@@ -307,11 +375,14 @@ def lede(d: Data, f: F, day) -> list[str]:
     return [" ".join(out)] if out else []
 
 
-def columns_note(f: F, year_ref: pd.Timestamp, news: bool = False) -> str:
-    press = f.t("Las noticias citan el último precio del dólar en el día, que puede moverse distinto del observado. ",
-                "News reports quote the dollar's last trade of the day, which can move differently from the observed "
-                "rate. ") if news else ""
-    return press + f.t(f"1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al "
+def columns_note(f: F, year_ref: pd.Timestamp, news: bool = False, press: bool = False) -> str:
+    closes = f.t("Según un medio: el cierre del día que informó ese medio, hasta que llegue la cifra oficial. ",
+                 "Per an outlet: the day's close as that outlet reported it, until the official figure comes in. "
+                 ) if press else ""
+    dollar = f.t("Las noticias citan el último precio del dólar en el día, que puede moverse distinto del observado. ",
+                 "News reports quote the dollar's last trade of the day, which can move differently from the observed "
+                 "rate. ") if news else ""
+    return closes + dollar + f.t(f"1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al "
                f"último dato de {year_ref.year}. Colores en 1 día: verde si suben precios, índices y monedas o bajan "
                f"tasas, spreads y el VIX, rojo al revés.",
                f"1 day: against the value before. 1 week: against the value seven days earlier. Year: against the last "
@@ -416,6 +487,31 @@ def news_path(emails_dir, day) -> Path:
     return issue_dir(Path(emails_dir or EMAILS), KIND, pd.Timestamp(day).strftime("%Y-%m-%d")) / "news.json"
 
 
+def load_press(path) -> dict[str, PressClose]:
+    """The day's closes the news step took from news reports (``closes`` in news.json), {} without any: markets in
+    PRESS_KEYS with a positive value, a change, an outlet of ``news.OUTLETS`` and an https link on its host."""
+    try:
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    from chilometro.mail.news import OUTLETS, _host_ok
+
+    out = {}
+    closes = raw.get("closes") if isinstance(raw, dict) else None
+    for key, item in (closes.items() if isinstance(closes, dict) else []):
+        if key not in PRESS_KEYS or not isinstance(item, dict):
+            continue
+        outlet, url = str(item.get("outlet") or "").strip(), str(item.get("url") or "").strip()
+        try:
+            value, change = float(item.get("value")), float(item.get("change"))
+        except (TypeError, ValueError):
+            continue
+        if value > 0 and _ok(value) and _ok(change) and outlet in OUTLETS and url.startswith("https://") and \
+                _host_ok(url, OUTLETS[outlet]):
+            out[key] = PressClose(value, change, outlet, url)
+    return out
+
+
 def load_news(path, lang: str) -> list[NewsItem]:
     """The news step's items for the day in ``lang``, [] without a file (the format is in chilometro.mail.news). Items
     without text, or whose link is not an https address of an outlet in ``news.OUTLETS``, are left out, and at most
@@ -453,7 +549,7 @@ def _next_releases(d: Data, f: F, day) -> list[Coming]:
     return []
 
 
-def _subject(f: F, d: Data, day) -> str:
+def _subject(f: F, d: Data, day, press: dict[str, PressClose] | None = None) -> str:
     t = f.t
     name = t(f"Cierre del {weekday_day(f, day)}", f"Close for {weekday_day(f, day)}")
     parts = []
@@ -462,7 +558,7 @@ def _subject(f: F, d: Data, day) -> str:
         parts.append(t("dólar observado", "observed dollar") +
                      f" ${f.num(dollar[0], 2)} ({f.pct(dollar[1], 1, signed=True)})")
     for key, groups, label in (("ipsa", CLOSE_CHILE, "IPSA"), ("sp500", CLOSE_WORLD, "S&P 500")):
-        got = _on_the_day(d, groups, key, day)
+        got = _on_the_day(d, groups, key, day, press)
         if got is not None:
             parts.append(f"{label} {f.pct(got[1], 1, signed=True)}")
     return f"{name}: {', '.join(parts)}" if parts else name
@@ -476,8 +572,9 @@ def build_close(d: Data, lang: str, day, site=None, emails_dir=None) -> Close:
     f = F(ES if lang == "es" else EN, today=day)
     t = f.t
     year_ref = pd.Timestamp(day.year - 1, 12, 31)
-    chile, chile_day = close_groups(d, f, CLOSE_CHILE, day, year_ref)
-    world, world_day = close_groups(d, f, CLOSE_WORLD, day, year_ref)
+    press, warnings = checked_press(d, load_press(news_path(emails_dir, day)), day)
+    chile, chile_day = close_groups(d, f, CLOSE_CHILE, day, year_ref, press)
+    world, world_day = close_groups(d, f, CLOSE_WORLD, day, year_ref, press)
     last_day = max([x for x in (chile_day, world_day) if x is not None], default=None)
     releases, missing = release_rows(d, f, day, day)
     also = ""
@@ -487,7 +584,7 @@ def build_close(d: Data, lang: str, day, site=None, emails_dir=None) -> Close:
     news = load_news(news_path(emails_dir, day), lang)
     stamp = day.strftime("%Y-%m-%d")
     dateline = f.long_day(day)
-    opening = lede(d, f, day)
+    opening = lede(d, f, day, press)
     labels = {
         "brand": SITE_NAME, "tagline": t(*SUBTITLE), "web": t("Leer en la web", "Read on the web"),
         "news": t("Noticias del día", "Today's news"),
@@ -531,14 +628,14 @@ def build_close(d: Data, lang: str, day, site=None, emails_dir=None) -> Close:
                       "Before: the same series' figure for the previous period, named next to it, with any revisions to "
                       "date. Each title and figure opens its chart on Chilómetro.")
     return Close(
-        lang=lang, issue=stamp, subject=_subject(f, d, day),
+        lang=lang, issue=stamp, subject=_subject(f, d, day, press),
         preheader=opening[0] if opening else t("Los mercados del día, lo que se publicó y lo que viene.",
                                                "The day's markets, what came out and what comes next."),
         kicker=t(*NAME), dateline=dateline[0].upper() + dateline[1:], lede=opening, news=news,
         news_note=t("Resumidas con IA, con enlace a cada nota", "Summarized with AI, with a link to each story")
         if news else "",
         chile=chile, world=world,
-        markets_note=markets_note(d, f, last_day, year_ref, columns_note(f, year_ref, bool(news))),
+        markets_note=markets_note(d, f, last_day, year_ref, columns_note(f, year_ref, bool(news), bool(press))),
         pick=chart_of_the_day(d, f, day, releases, _history(day, emails_dir), site),
         releases=releases, also=also, releases_note=releases_note if releases else "",
         coming=_next_releases(d, f, day),
@@ -547,7 +644,7 @@ def build_close(d: Data, lang: str, day, site=None, emails_dir=None) -> Close:
                       "Santiago time. Survey: the median of the Banco Central's latest survey that asks about the "
                       "figure."),
         web_url=WEB + stamp + ("/" if f.es else "/en/"), site_url=SITE + ("?lang=en" if not f.es else ""),
-        labels=labels, footer=footer)
+        labels=labels, footer=footer, press={k: p.outlet for k, p in press.items()}, warnings=warnings)
 
 
 __all__ = [
@@ -556,14 +653,17 @@ __all__ = [
     "KIND",
     "MOVERS",
     "Close",
+    "PressClose",
     "build_close",
     "business_day",
     "chart_of_the_day",
+    "checked_press",
     "close_groups",
     "daily_score",
     "latest_close",
     "lede",
     "load_news",
+    "load_press",
     "news_path",
     "next_business_day",
 ]

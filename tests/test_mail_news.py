@@ -36,6 +36,22 @@ def test_each_rule_is_checked():
     assert any("characters" in p for p in problems(news(item(es="x" * 400), item(), item())))
 
 
+def test_the_days_closes_are_checked():
+    three = [item(), item(), item()]
+    good = {"ipsa": {"value": 10539.8, "change": 0.2, "outlet": "Diario Financiero", "url": "https://www.df.cl/x"},
+            "sp500": {"value": 6932.05, "change": -0.7, "outlet": "CNBC", "url": "https://www.cnbc.com/x"}}
+    assert problems({"items": three, "closes": good}) == []
+
+    def flaws(**ipsa):
+        return problems({"items": three, "closes": {"ipsa": {**good["ipsa"], **ipsa}}})
+
+    assert any("positive number" in p for p in flaws(value="10.539,80"))  # numbers, not text
+    assert any("change" in p for p in flaws(change=21.0))
+    assert any("outlet" in p for p in flaws(outlet="Blog"))
+    assert any("link" in p for p in flaws(url="https://www.cnbc.com/x"))
+    assert any("'dow'" in p for p in problems({"items": three, "closes": {"dow": good["ipsa"]}}))
+
+
 def test_every_outlet_has_its_own_site():
     assert all(hosts and all("." in h for h in hosts) for hosts in OUTLETS.values())
 

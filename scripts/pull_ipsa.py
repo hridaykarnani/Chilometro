@@ -116,8 +116,9 @@ def main(argv: list[str] | None = None) -> int:
         new[pd.Timestamp(day)], changes[pd.Timestamp(day)] = close.value, close.change
         files[day.isoformat()] = {"url": bulletin_url(day), "bytes": len(response.content),
                                   "sha256": hashlib.sha256(response.content).hexdigest(),
-                                  # when the exchange posted it: the evening email (19:30 Santiago) needs the day's
-                                  # close, so the run logs this to measure how early the bulletin appears
+                                  # when the exchange posted it, if its server says: the bulletin comes out the next
+                                  # morning (December 23, 2026's between 7:50 and 9:15 on the 24th), after the evening
+                                  # close, which takes the day's close from the press (chilometro.mail.close)
                                   "last_modified": (getattr(response, "headers", None) or {}).get("Last-Modified")}
     left = len(todo) - asked
     fresh = pd.Series(new, dtype="float64").sort_index()

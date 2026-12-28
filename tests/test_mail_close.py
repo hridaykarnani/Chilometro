@@ -68,6 +68,74 @@ def test_the_close_goes_out_on_business_days():
     assert not business_day("2026-12-26") and not business_day("2027-01-01")
     assert latest_close("2026-12-27") == DAY  # Sunday: the Thursday before
     assert next_business_day(DAY) == pd.Timestamp("2026-12-28")
+    # December 31 is a bank holiday: the exchange and the banks close, and there is no observed dollar for it.
+    assert not business_day("2026-12-31") and next_business_day("2026-12-30") == pd.Timestamp("2027-01-04")
+
+
+def with_ipsa(tmp_path, closes: dict) -> Data:
+    """The synthetic setup with the exchange's IPSA closes (made up) in data/licensed, as the site workflow keeps them."""
+    from chilometro.bolsa import SOURCE
+    from chilometro.markets import write_closes
+
+    setup(tmp_path)
+    series = pd.Series(list(closes.values()), index=pd.to_datetime(list(closes)))
+    write_closes(series, tmp_path / "licensed" / "ipsa_daily.csv", {"source": SOURCE})
+    return Data(tmp_path / "series", tmp_path / "calendar.csv", today=DAY)
+
+
+def write_news(tmp_path, closes: dict) -> Path:
+    path = news_path(tmp_path / "emails", DAY)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    item = {"scope": "mundo", "es": "Texto.", "en": "Text.", "outlet": "Reuters", "url": "https://www.reuters.com/a"}
+    path.write_text(json.dumps({"items": [item] * 3, "closes": closes}), encoding="utf-8")
+    return path
+
+
+def test_a_press_close_fills_the_day_until_the_official_one_arrives(tmp_path):
+    from chilometro.mail.close import CLOSE_CHILE, checked_press, lede, load_press
+
+    # The exchange's bulletin for the day is not out yet: the closes end the day before.
+    d = with_ipsa(tmp_path, {"2026-12-17": 10400.0, "2026-12-22": 10500.0, "2026-12-23": 10516.23})
+    ok = {"value": 10539.8, "change": 0.2, "outlet": "Diario Financiero", "url": "https://www.df.cl/mercados/x"}
+    path = write_news(tmp_path, {"ipsa": ok,
+                                 "sp500": {"value": 1, "change": 0, "outlet": "Blog", "url": "https://x.example/"},
+                                 "dow": ok})
+    press = load_press(path)
+    assert list(press) == ["ipsa"]  # an outlet not listed and a market not in PRESS_KEYS are left out
+    kept, notes = checked_press(d, press, DAY)
+    assert list(kept) == ["ipsa"] and notes == []
+    f = F(ES, today=DAY)
+    groups, last_day = close_groups(d, f, CLOSE_CHILE[:1], DAY, pd.Timestamp("2025-12-31"), kept)
+    row = next(r for g in groups for r in g.rows if r.label == "IPSA")
+    assert row.value == "10.539,80" and row.dated == "(según Diario Financiero)" and row.day.text == "+0,2%"
+    assert row.week.text == "+1,3%"  # against the close of December 17
+    assert last_day == DAY
+    assert "El IPSA subió 0,2%" in lede(d, f, DAY, kept)[0]
+    english = close_groups(d, F(EN, today=DAY), CLOSE_CHILE[:1], DAY, pd.Timestamp("2025-12-31"), kept)[0]
+    assert next(r for g in english for r in g.rows if r.label == "IPSA").dated == "(per Diario Financiero)"
+
+    # A close that does not match the change the report gave is left out and the build says why.
+    wrong = dict(ok, value=10639.8)
+    kept, notes = checked_press(d, {"ipsa": load_press(write_news(tmp_path, {"ipsa": wrong}))["ipsa"]}, DAY)
+    assert kept == {} and "left out" in notes[0]
+
+    # Once the official close is in, the press close is not used.
+    official = with_ipsa(tmp_path / "later", {"2026-12-23": 10516.23, "2026-12-24": 10539.8})
+    assert checked_press(official, press, DAY) == ({}, [])
+
+
+def test_the_built_close_names_the_outlet_of_a_press_close(tmp_path):
+    d = with_ipsa(tmp_path, {"2026-12-22": 10500.0, "2026-12-23": 10516.23})
+    write_news(tmp_path, {"ipsa": {"value": 10539.8, "change": 0.2, "outlet": "Diario Financiero",
+                                   "url": "https://www.df.cl/mercados/x"}})
+    letter = build_close(d, "es", DAY, emails_dir=tmp_path / "emails")
+    assert letter.press == {"ipsa": "Diario Financiero"} and letter.warnings == []
+    assert "Según un medio: el cierre del día que informó ese medio, hasta que llegue la cifra oficial." in \
+        letter.markets_note
+    assert "IPSA +0,2%" in letter.subject
+    html = render(letter).html
+    assert "según Diario Financiero" in html and "10.539,80" in html
+    assert guard.problems(visible_text(html), letter.strings()) == []
 
 
 def test_each_row_moves_over_a_day_a_week_and_the_year(tmp_path):
@@ -171,7 +239,8 @@ def test_the_lede_drops_a_repeated_verb(tmp_path):
     moves = {"ipsa": (100.2, 0.2), "copper": (5.42, 0.9), "sp500": (7000.0, -0.7)}
     original = close._on_the_day
     try:
-        close._on_the_day = lambda d, groups, key, day: moves.get(key) if key != "usd" else original(d, groups, key, day)
+        close._on_the_day = lambda d, groups, key, day, press=None: (
+            moves.get(key) if key != "usd" else original(d, groups, key, day))
         es = close.lede(d, F(ES, today=DAY), DAY)[0]
         en = close.lede(d, F(EN, today=DAY), DAY)[0]
     finally:

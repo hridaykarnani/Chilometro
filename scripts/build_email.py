@@ -107,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         "charts": {lang: [p.cid for p in w.picks if p.image] for lang, w in letters.items()},
         "releases": {lang: [r.title for r in w.releases] for lang, w in letters.items()},
         "news": {lang: len(getattr(w, "news", [])) for lang, w in letters.items()},
+        "press": getattr(letters["es"], "press", {}),
         "checks": checks,
         "sent": False,
     }
@@ -124,6 +125,11 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Subject (en): {meta['subject']['en']}")
     print(f"Releases: {len(letters['es'].releases)}, charts: {len(meta['charts']['es'])}, "
           f"coming: {len(letters['es'].coming)}" + (f", news: {meta['news']['es']}" if kind == "cierre" else ""))
+    if kind == "cierre":
+        older = [f"{r.label} {r.dated}" for g in letters["es"].chile + letters["es"].world for r in g.rows if r.dated]
+        print("Rows not from the day's official data: " + (", ".join(older) if older else "none"))
+        for note in letters["es"].warnings:
+            print(f"::warning title=Press close::{note}")
     return 0
 
 

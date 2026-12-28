@@ -7,8 +7,8 @@ the account allows. Modes:
 
 - ``dry`` sends nothing and counts who would get it;
 - ``test`` sends only to readers marked as testers (the owner's address, which works while SES is in its sandbox),
-  every time it runs, and marks nothing: it is a preview, so a rebuilt issue can be tested again and the real send
-  still reaches the testers;
+  whatever emails they chose, so an email not yet offered to readers can be previewed too, every time it runs, and
+  marks nothing: it is a preview, so a rebuilt issue can be tested again and the real send still reaches the testers;
 - ``all`` sends to every confirmed reader of the list, only when registry/mail.json says ``sending``, the issue's
   checks passed, it is not older than ``MAX_AGE_DAYS`` and it has not gone out before.
 
@@ -150,11 +150,12 @@ def send_issue(folder: Path, mode: str, store, ses, settings: Settings, *, today
     list_name = (lists.get(list_key) or {}).get("name_es", list_key)
     bodies = {lang: ((folder / f"mail-{lang}.html").read_text(encoding="utf-8"),
                      (folder / f"mail-{lang}.txt").read_text(encoding="utf-8")) for lang in ("es", "en")}
-    readers = sorted(store.active(list_key), key=lambda r: r["id"])
-    if mode == "test":
-        readers = [r for r in readers if r.get("tester")]
+    if mode == "test":  # every confirmed tester, whatever emails they chose
+        readers = sorted(store.testers(), key=lambda r: r["id"])
         if not readers:
-            raise SendRefused("No tester on the list: subscribe with the test address and confirm it first.")
+            raise SendRefused("No tester yet: subscribe with the test address and confirm it first.")
+    else:
+        readers = sorted(store.active(list_key), key=lambda r: r["id"])
     result = Result(mode, list_key, issue, readers=len(readers))
     preview = mode == "test"  # a test goes out every time and marks no one
     todo = readers if preview else [r for r in readers if force or str(r.get(f"sent_{list_key}") or "") != issue]

@@ -256,6 +256,18 @@ class Store:
                 return items
             kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
 
+    def testers(self) -> list[dict]:
+        """Every confirmed reader marked as a tester, whatever emails they chose (the sending step's test mode)."""
+        from boto3.dynamodb.conditions import Attr
+
+        items, kwargs = [], {"FilterExpression": Attr("status").eq("active") & Attr("tester").eq(True)}
+        while True:
+            page = self.table.scan(**kwargs)
+            items += page.get("Items") or []
+            if "LastEvaluatedKey" not in page:
+                return items
+            kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+
     def mark_sent(self, rid: str, list_key: str, issue: str) -> None:
         self.update(rid, {f"sent_{list_key}": issue})
 
@@ -294,6 +306,9 @@ class MemoryStore:
 
     def active(self, list_key):
         return [dict(i) for i in self.items.values() if i.get("status") == "active" and list_key in (i.get("lists") or [])]
+
+    def testers(self):
+        return [dict(i) for i in self.items.values() if i.get("status") == "active" and i.get("tester") is True]
 
     def mark_sent(self, rid, list_key, issue):
         self.update(rid, {f"sent_{list_key}": issue})

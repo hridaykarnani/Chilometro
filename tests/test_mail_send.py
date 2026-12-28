@@ -112,6 +112,21 @@ def test_test_mode_needs_a_tester(tmp_path):
         go(issue(tmp_path), "test", MemoryStore([reader(1)]), FakeSES())
 
 
+def test_test_mode_reaches_testers_of_any_list_for_an_email_not_offered_yet(tmp_path):
+    # The evening close is not offered to readers yet: its test goes to the confirmed testers whatever they chose, and
+    # an unsubscribed tester gets nothing.
+    folder = issue(tmp_path, kind="cierre")
+    store = MemoryStore([reader(1, tester=True), reader(2, tester=True, status="unsubscribed"), reader(3)])
+    ses = FakeSES()
+    result, _ = go(folder, "test", store, ses)
+    assert result.sent == 1 and result.list_key == "cierre"
+    msg = email.message_from_bytes(ses.sent[0]["Content"]["Raw"]["Data"], policy=default)
+    assert msg["To"] == "r1@example.com" and msg["List-Id"] == "Cierre de mercados <cierre.chilometro.example.org>"
+    assert "list=cierre" in msg["List-Unsubscribe"]
+    dry, _ = go(folder, "dry", store, ses)
+    assert dry.readers == 0  # nobody has chosen the close yet
+
+
 @pytest.mark.parametrize("change,reason", [
     ({"settings": Settings(**{**SETTINGS.__dict__, "sending": False})}, "off"),
     ({"settings": Settings(**{**SETTINGS.__dict__, "role": ""})}, "no API"),
