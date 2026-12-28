@@ -6,7 +6,8 @@ name: mail-api
 # stored. Then checks that the API answers and sends as registry/mail.json's "from" says, and prints SES's limits
 # (sandbox or production access). It also asks DNS for the domain's records (registry/dns.csv: SES's and the site's).
 # Runs when that code, those records or the site's address change on main, and by hand. Until registry/mail.json names the role,
-# it only says so (and still checks DNS).
+# it only says so (and still checks DNS). By hand with "simulate", it also signs up the SES mailbox simulator's bounce and
+# complaint addresses and checks that the API takes both off every list (scripts/simulate_bounces.py).
 
 on:
   push:
@@ -20,6 +21,11 @@ on:
       - "scripts/package_mail_api.py"
       - ".github/workflows/mail-api.yml"
   workflow_dispatch:
+    inputs:
+      simulate:
+        description: "Sign up the SES mailbox simulator's bounce and complaint addresses and check the API takes them off"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -197,3 +203,13 @@ jobs:
               sys.exit(1)
           print(f"The API sends as {ascii(stored)}, as registry/mail.json says")
           EOF
+
+      # SES's mailbox simulator: its bounce address rejects the confirmation email and its complaint address reports it as
+      # spam, through the configuration set's SNS topic, as a reader's mailbox would. Outcomes by kind, never addresses.
+      - name: Bounces and complaints, with the mailbox simulator
+        if: steps.cfg.outputs.ready == 'true' && inputs.simulate
+        env:
+          API: ${{ steps.cfg.outputs.api }}
+        run: |
+          pip install -q boto3
+          python scripts/simulate_bounces.py --api "$API" --label "run${GITHUB_RUN_ID}" --wait 300

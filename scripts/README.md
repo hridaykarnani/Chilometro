@@ -49,6 +49,7 @@ fails if a script is missing here.
 | `build_site.py` | Builds the site into a folder (`_site/` by default), with the web copies of the issued emails. |
 | `build_email.py` | Builds an email into `emails/<kind>/<date>/` (workflow `mail`): the weekly, "Datos de la semana" (`--kind semana`, the default), or the evening close, "Cierre de mercados" (`--kind cierre`, a business day). Sends nothing. |
 | `check_news.py` | Checks the evening close's news file before it is saved (`chilometro/mail/news.py`): three to five items, both languages, an https link of a listed outlet, no semicolon or forecast, every number declared. |
+| `simulate_bounces.py` | Signs up the SES mailbox simulator's bounce and complaint addresses through the reader API and checks that the API takes both off every list (the `mail-api` workflow with `simulate`). Prints outcomes by kind, never addresses. |
 | `send_email.py` | Sends an issue through Amazon SES to the reader list (`--mode dry`, `test` for testers, `all` once `registry/mail.json` allows it), workflow `mail`. Prints counts, never addresses. |
 | `package_mail_api.py` | Zips the reader API (`chilometro/mail/readers.py` and `registry/mail_lists.csv`) for its Lambda function. Workflow `mail-api` uploads it. |
 | `check_addresses.py` | After each deploy (job `addresses` in `site.yml`): whether the site answers at `SITE` and its http, www and old github.io addresses lead to it. Notices only. |
