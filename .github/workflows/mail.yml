@@ -1,24 +1,29 @@
 name: mail
 
-# Builds the weekly email, "Datos de la semana" (scripts/build_email.py), saves it to the mail-preview branch for review
-# and, with "keep", keeps the issue in the repository under emails/semana/<date>/ (the web copies, the emails with each
-# reader's links as placeholders, the charts as PNG and meta.json) and calls the site workflow, which publishes the web
-# copy at correo/semana/<date>/.
+# Builds an email (scripts/build_email.py): the weekly, "Datos de la semana" (kind semana), or the evening close,
+# "Cierre de mercados" (kind cierre). It saves the issue to the mail-preview branch for review and, with "keep", keeps it
+# in the repository under emails/<kind>/<date>/ (the web copies, the emails with each reader's links as placeholders,
+# the charts as PNG and meta.json) and calls the site workflow, which publishes the web copy at correo/<kind>/<date>/.
 #
 # "send" then sends the kept issue through Amazon SES (scripts/send_email.py, aws/chilometro-mail.yaml) once the site has
 # published its charts: "test" to the readers marked as testers, "all" to every confirmed reader, which
 # registry/mail.json must allow ("sending"). The job assumes the role in registry/mail.json with GitHub's OIDC token:
 # no AWS keys are stored. After "all", the issue's meta.json and sent.json record the send. The log shows counts only.
 #
-# Started by hand for now (Actions > mail > Run workflow), with the Saturday's date or empty for the latest Saturday.
+# Started by hand for now (Actions > mail > Run workflow), with the issue's date or empty for the latest one.
 # The site's licensed closes (IPSA, S&P 500, VIX) come from the site workflow's cache and appear only as figures in the
 # email, never as files.
 
 on:
   workflow_dispatch:
     inputs:
+      kind:
+        description: "semana (the weekly) or cierre (the evening close)"
+        type: choice
+        options: [semana, cierre]
+        default: semana
       date:
-        description: "The Saturday the email goes out (YYYY-MM-DD). Empty: the Saturday on or before today in Santiago."
+        description: "The weekly's Saturday or the close's business day (YYYY-MM-DD). Empty: the latest, Santiago time."
         required: false
         default: ""
       keep:
@@ -67,47 +72,54 @@ jobs:
       - name: Build the site (the charts are drawn from it)
         run: python scripts/build_site.py --out _site
 
-      - name: Build the weekly email
+      - name: Build the email
         id: email
         env:
           ISSUE: ${{ inputs.date }}
+          KIND: ${{ inputs.kind }}
         run: |
           set +e
           if [ -n "$ISSUE" ]; then
-            python scripts/build_email.py --site _site --date "$ISSUE" > email.txt 2>&1
+            python scripts/build_email.py --kind "$KIND" --site _site --date "$ISSUE" > email.txt 2>&1
           else
-            python scripts/build_email.py --site _site > email.txt 2>&1
+            python scripts/build_email.py --kind "$KIND" --site _site > email.txt 2>&1
           fi
           status=$?
           set -e
           cat email.txt
           level=notice; [ "$status" -eq 0 ] || level=error
-          echo "::${level} title=Weekly email::$(sed 's/%/%25/g' email.txt | awk 'BEGIN{ORS="%0A"} {print}')"
+          echo "::${level} title=Email (${KIND})::$(sed 's/%/%25/g' email.txt | awk 'BEGIN{ORS="%0A"} {print}')"
           exit "$status"
 
       # For review before anything is kept or published: the issue on the mail-preview branch (one commit, replaced on
       # every run), as the bde workflow does with the inspect output.
       - name: Save the issue to the mail-preview branch
+        if: steps.email.outputs.issue != ''
+        env:
+          KIND: ${{ inputs.kind }}
         run: |
           header="$(git config --get http.https://github.com/.extraheader)"
-          mkdir -p "$RUNNER_TEMP/preview" && cp -r emails/semana "$RUNNER_TEMP/preview/"
+          mkdir -p "$RUNNER_TEMP/preview" && cp -r "emails/$KIND" "$RUNNER_TEMP/preview/"
           cd "$RUNNER_TEMP/preview"
           git init -q -b mail-preview
-          git add semana
+          git add "$KIND"
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Weekly email preview from run ${GITHUB_RUN_ID}"
+            commit -q -m "Email preview (${KIND}) from run ${GITHUB_RUN_ID}"
           git -c http.https://github.com/.extraheader="$header" push -q -f "https://github.com/${GITHUB_REPOSITORY}.git" mail-preview
 
       - name: Keep the issue for 30 days as an artifact
+        if: steps.email.outputs.issue != ''
         uses: actions/upload-artifact@v4
         with:
-          name: weekly-email
-          path: emails/semana/
+          name: email-${{ inputs.kind }}
+          path: emails/${{ inputs.kind }}/
           retention-days: 30
 
       - name: Commit the issue
         id: keep
-        if: inputs.keep
+        if: inputs.keep && steps.email.outputs.issue != ''
+        env:
+          KIND: ${{ inputs.kind }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -117,7 +129,7 @@ jobs:
             echo "kept=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git commit -q -m "Weekly email: Datos de la semana (workflow run ${GITHUB_RUN_ID})"
+          git commit -q -m "Email (${KIND}): issue kept (workflow run ${GITHUB_RUN_ID})"
           for attempt in 1 2 3; do
             if git pull -q --rebase origin main && git push -q origin HEAD:main; then
               echo "kept=true" >> "$GITHUB_OUTPUT"
@@ -125,7 +137,7 @@ jobs:
             fi
             sleep $((attempt * 10))
           done
-          echo "::error title=Weekly email::Could not push the issue to main."
+          echo "::error title=Email::Could not push the issue to main."
           exit 1
 
   site:
@@ -179,14 +191,15 @@ jobs:
       - name: Send
         env:
           ISSUE: ${{ needs.build.outputs.issue }}
+          KIND: ${{ inputs.kind }}
           MODE: ${{ inputs.send }}
         run: |
-          if [ ! -f "emails/semana/$ISSUE/meta.json" ]; then
-            echo "::error title=Sending::emails/semana/$ISSUE is not in the repository: run with keep."
+          if [ ! -f "emails/$KIND/$ISSUE/meta.json" ]; then
+            echo "::error title=Sending::emails/$KIND/$ISSUE is not in the repository: run with keep."
             exit 1
           fi
           set +e
-          python scripts/send_email.py --issue "emails/semana/$ISSUE" --mode "$MODE" > send.txt 2>&1
+          python scripts/send_email.py --issue "emails/$KIND/$ISSUE" --mode "$MODE" > send.txt 2>&1
           status=$?
           set -e
           cat send.txt
@@ -198,12 +211,13 @@ jobs:
         if: inputs.send == 'all'
         env:
           ISSUE: ${{ needs.build.outputs.issue }}
+          KIND: ${{ inputs.kind }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "emails/semana/$ISSUE"
+          git add "emails/$KIND/$ISSUE"
           if git diff --cached --quiet; then exit 0; fi
-          git commit -q -m "Weekly email sent: Datos de la semana $ISSUE (workflow run ${GITHUB_RUN_ID})"
+          git commit -q -m "Email sent (${KIND}): $ISSUE (workflow run ${GITHUB_RUN_ID})"
           for attempt in 1 2 3; do
             if git pull -q --rebase origin main && git push -q origin HEAD:main; then exit 0; fi
             sleep $((attempt * 10))

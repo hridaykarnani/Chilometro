@@ -1,13 +1,17 @@
-"""Build the weekly email, "Datos de la semana", from the site's data.
+"""Build an email from the site's data: the weekly, "Datos de la semana", or the evening close, "Cierre de mercados".
 
-Usage:  python scripts/build_email.py [--date YYYY-MM-DD] [--out emails] [--site _site] [--no-images] [--force]
+Usage:  python scripts/build_email.py [--kind semana|cierre] [--date YYYY-MM-DD] [--out emails] [--site _site]
+                                      [--no-images] [--force]
 
---date is the Saturday the email goes out (default: the Saturday on or before today in Santiago). The issue is written
-to <out>/semana/<date>/ (chilometro.mail.archive): the web copies, the emails with each reader's links as placeholders,
-the charts as PNG and meta.json. The charts are drawn from the built site in --site (scripts/build_site.py) by headless
+--kind is the email: "semana" (default), the weekly, or "cierre", the evening close. --date is the Saturday the weekly
+goes out (default: the Saturday on or before today in Santiago) or the business day the close is about (default: the
+business day on or before today in Santiago; a weekend or a Chilean holiday writes nothing). The issue is written to
+<out>/<kind>/<date>/ (chilometro.mail.archive): the web copies, the emails with each reader's links as placeholders,
+the charts as PNG and meta.json. A close reads the day's news from news.json in that folder when the news step wrote
+one (chilometro.mail.close). The charts are drawn from the built site in --site (scripts/build_site.py) by headless
 Chrome or Chromium through Playwright; with --no-images, or without a browser, the email goes without them and links
 to them. Every email is checked first (chilometro.mail.guard): a semicolon, a forecast of a policy decision or a
-number missing from the week's figures stops the build (exit 1) unless --force. Nothing is sent: sending is a
+number missing from the email's figures stops the build (exit 1) unless --force. Nothing is sent: sending is a
 separate step.
 """
 
@@ -23,18 +27,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from chilometro.mail import archive, guard
+from chilometro.mail import archive, close, guard, weekly
 from chilometro.mail.render import render, visible_text
-from chilometro.mail.weekly import WEB, build_weekly, latest_issue
 from chilometro.site.data import Data
 from chilometro.site.pages import santiago
-
-KIND = "semana"
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--date", help="the Saturday the email goes out, YYYY-MM-DD")
+    parser.add_argument("--kind", choices=["semana", "cierre"], default="semana",
+                        help="semana (the weekly) or cierre (the evening close)")
+    parser.add_argument("--date", help="the weekly's Saturday or the close's business day, YYYY-MM-DD")
     parser.add_argument("--out", default=str(archive.EMAILS))
     parser.add_argument("--series-dir", default=str(ROOT / "data" / "series"))
     parser.add_argument("--calendar", default=str(ROOT / "registry" / "calendar.csv"))
@@ -45,15 +48,28 @@ def main(argv: list[str] | None = None) -> int:
 
     now = datetime.now(UTC)
     today = santiago(now).date()
-    issue = date.fromisoformat(args.date) if args.date else latest_issue(today).date()
+    kind = args.kind
+    if kind == "cierre":
+        issue = date.fromisoformat(args.date) if args.date else close.latest_close(today).date()
+        if not close.business_day(issue):
+            print(f"{issue} is not a business day in Chile: no close.")
+            return 0
+        web = close.WEB
+    else:
+        issue = date.fromisoformat(args.date) if args.date else weekly.latest_issue(today).date()
+        web = weekly.WEB
     d = Data(args.series_dir, args.calendar, today=today)
     site = Path(args.site)
     # The built site gives each chart its panel's title and reading, and the issues kept so far say when each chart
-    # last went out, so the charts take turns (chilometro.mail.weekly.picks).
+    # last went out, so the charts take turns (chilometro.mail.weekly.picks, chilometro.mail.close.chart_of_the_day).
     built = site if (site / "index.html").exists() else None
-    letters = {lang: build_weekly(d, lang, issue, site=built, emails_dir=Path(args.out)) for lang in ("es", "en")}
+    if kind == "cierre":
+        letters = {lang: close.build_close(d, lang, issue, site=built, emails_dir=Path(args.out)) for lang in ("es", "en")}
+    else:
+        letters = {lang: weekly.build_weekly(d, lang, issue, site=built, emails_dir=Path(args.out))
+                   for lang in ("es", "en")}
     stamp = issue.strftime("%Y-%m-%d")
-    folder = archive.issue_dir(Path(args.out), KIND, stamp)
+    folder = archive.issue_dir(Path(args.out), kind, stamp)
 
     drawn = {}
     wanted = [(lang, p.page, p.cid) for lang, w in letters.items() for p in w.picks]
@@ -71,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
         for p in w.picks:
             path = drawn.get((lang, p.cid))
             if path is not None:
-                p.image = f"{WEB}{stamp}/img/{path.name}"
+                p.image = f"{web}{stamp}/img/{path.name}"
 
     emails = {lang: render(w) for lang, w in letters.items()}
     webs = {lang: render(w, web_copy=True) for lang, w in letters.items()}
@@ -83,13 +99,14 @@ def main(argv: list[str] | None = None) -> int:
             guard.problems(visible_text(webs[lang].html), allowed, reader_copy=True)
         checks[lang] = sorted(set(found))
     meta = {
-        "kind": KIND, "issue": stamp, "built": now.isoformat(timespec="seconds"),
+        "kind": kind, "issue": stamp, "built": now.isoformat(timespec="seconds"),
         "data_as_of": d.current_as_of(),
         "subject": {lang: w.subject for lang, w in letters.items()},
         "preheader": {lang: w.preheader for lang, w in letters.items()},
         "web": {lang: w.web_url for lang, w in letters.items()},
         "charts": {lang: [p.cid for p in w.picks if p.image] for lang, w in letters.items()},
         "releases": {lang: [r.title for r in w.releases] for lang, w in letters.items()},
+        "news": {lang: len(getattr(w, "news", [])) for lang, w in letters.items()},
         "checks": checks,
         "sent": False,
     }
@@ -106,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Subject (es): {meta['subject']['es']}")
     print(f"Subject (en): {meta['subject']['en']}")
     print(f"Releases: {len(letters['es'].releases)}, charts: {len(meta['charts']['es'])}, "
-          f"next week: {len(letters['es'].coming)}")
+          f"coming: {len(letters['es'].coming)}" + (f", news: {meta['news']['es']}" if kind == "cierre" else ""))
     return 0
 
 

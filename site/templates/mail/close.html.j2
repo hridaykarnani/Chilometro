@@ -1,0 +1,212 @@
+{#- "Cierre de mercados" as HTML for mail programs, in the weekly's design (weekly.html.j2): tables for layout, styles
+    inline, one column up to 640 px, dark mode and narrow screens in the <style> block where the program reads it.
+    Every text comes from chilometro.mail.close; this file only arranges it. -#}
+{%- set ink = "#1d1f23" -%}
+{%- set slate = "#5c6168" -%}
+{%- set rule = "#dcdee2" -%}
+{%- set copper = "#a5532a" -%}
+{%- set band = "#7b3f22" -%}
+{%- set font = "Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif" -%}
+{%- macro tone_color(change) -%}
+{%- if change.tone == "up" -%}#1B7A4B{%- elif change.tone == "down" -%}#C0392B{%- else -%}{{ ink }}{%- endif -%}
+{%- endmacro -%}
+{%- macro tone_weight(change) -%}
+{%- if change.tone in ("up", "down") -%}font-weight:600;{%- endif -%}
+{%- endmacro -%}
+{%- macro title_link(url, text) -%}
+<a href="{{ url }}" class="lnk" style="color:{{ copper }};text-decoration:none;">{{ text }}</a>
+{%- endmacro -%}
+{%- macro figure_link(url, text, color) -%}
+<a href="{{ url }}" style="color:{{ color }};text-decoration:none;">{{ text }}</a>
+{%- endmacro -%}
+{%- macro heading(text) -%}
+<tr><td style="padding:28px 0 0 0;"><div style="border-top:2px solid {{ ink }};padding-top:10px;font-family:{{ font }};font-size:19px;line-height:1.25;font-weight:700;color:{{ ink }};">{{ text }}</div></td></tr>
+{%- endmacro -%}
+{%- macro market_table(name, groups) -%}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:{{ font }};font-size:14px;line-height:1.35;color:{{ ink }};font-variant-numeric:tabular-nums;">
+  <tr>
+    <th align="left" style="padding:6px 6px 6px 0;border-bottom:1px solid {{ ink }};font-weight:700;font-size:14px;">{{ name }}</th>
+    <th align="right" style="padding:6px 5px;border-bottom:1px solid {{ ink }};font-weight:600;font-size:12.5px;color:{{ slate }};white-space:nowrap;">{{ w.labels.col_last }}</th>
+    <th align="right" style="padding:6px 5px;border-bottom:1px solid {{ ink }};font-weight:600;font-size:12.5px;color:{{ slate }};white-space:nowrap;">{{ w.labels.col_day }}</th>
+    <th align="right" style="padding:6px 5px;border-bottom:1px solid {{ ink }};font-weight:600;font-size:12.5px;color:{{ slate }};white-space:nowrap;">{{ w.labels.col_week }}</th>
+    <th align="right" style="padding:6px 0 6px 5px;border-bottom:1px solid {{ ink }};font-weight:600;font-size:12.5px;color:{{ slate }};white-space:nowrap;">{{ w.labels.col_year }}</th>
+  </tr>
+  {%- for g in groups %}
+  <tr><td colspan="5" style="padding:10px 0 2px 0;font-size:12.5px;font-weight:600;color:{{ slate }};">{{ g.title }}</td></tr>
+  {%- for r in g.rows %}
+  <tr>
+    <td style="padding:5px 6px 5px 0;border-bottom:1px solid {{ rule }};">{{ figure_link(r.url, r.label, ink) }}{% if r.dated %} <span class="muted" style="color:{{ slate }};font-size:12.5px;white-space:nowrap;">{{ r.dated }}</span>{% endif %}</td>
+    <td align="right" style="padding:5px 5px;border-bottom:1px solid {{ rule }};white-space:nowrap;">{{ figure_link(r.url, r.value, ink) }}</td>
+    <td align="right"{% if r.day.tone %} class="{{ r.day.tone }}"{% endif %} style="padding:5px 5px;border-bottom:1px solid {{ rule }};white-space:nowrap;{{ tone_weight(r.day) }}">{{ figure_link(r.url, r.day.text, tone_color(r.day)) }}</td>
+    <td align="right" style="padding:5px 5px;border-bottom:1px solid {{ rule }};white-space:nowrap;">{{ figure_link(r.url, r.week.text, ink) }}</td>
+    <td align="right" style="padding:5px 0 5px 5px;border-bottom:1px solid {{ rule }};white-space:nowrap;">{{ figure_link(r.url, r.year.text, ink) }}</td>
+  </tr>
+  {%- endfor %}
+  {%- endfor %}
+</table>
+{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="{{ w.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="x-apple-disable-message-reformatting">
+<title>{{ w.subject }}</title>
+<style>
+  @media (prefers-color-scheme: dark) {
+    .page, .sheet { background:#141517 !important; }
+    .sheet td, .sheet th, .sheet div, .sheet p, .sheet span, .sheet a { color:#e8e9eb !important; border-color:#2d3034 !important; }
+    .sheet .muted, .sheet .muted a { color:#a8acb2 !important; }
+    .sheet a.lnk { color:#dc7840 !important; }
+    .sheet .up, .sheet .up a { color:#4cc38a !important; }
+    .sheet .down, .sheet .down a { color:#f0776a !important; }
+  }
+  a[x-apple-data-detectors] { color:inherit !important; text-decoration:none !important; font-size:inherit !important;
+    font-family:inherit !important; font-weight:inherit !important; line-height:inherit !important; }
+  @media (max-width: 520px) {
+    .sheet { width:100% !important; }
+    .pad { padding-left:14px !important; padding-right:14px !important; }
+    .big { font-size:24px !important; }
+    .num td, .num th { font-size:12.5px !important; }
+  }
+</style>
+</head>
+<body class="page" style="margin:0;padding:0;background:#ffffff;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{{ w.preheader }}</div>
+<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;">
+<tr><td align="center" style="padding:0;">
+<table role="presentation" class="sheet" width="640" cellpadding="0" cellspacing="0" border="0" style="width:640px;max-width:100%;background:#ffffff;">
+
+  {#- the masthead: the site's one bold element #}
+  <tr><td class="pad" style="background:{{ band }};padding:18px 24px 16px 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td style="font-family:{{ font }};color:#ffffff;">
+          <div style="font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-0.01em;color:#ffffff;">{{ w.labels.brand }}</div>
+          <div style="font-size:13px;line-height:1.3;color:#f2d6c6;padding-top:2px;">{{ w.labels.tagline }}</div>
+        </td>
+        <td align="right" valign="top" style="font-family:{{ font }};font-size:12.5px;"><a href="{{ w.web_url }}" style="color:#ffffff;text-decoration:underline;">{{ w.labels.web }}</a></td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <tr><td class="pad" style="padding:0 24px 8px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+
+    <tr><td style="padding:20px 0 0 0;font-family:{{ font }};">
+      <div class="big" style="font-size:28px;line-height:1.15;font-weight:800;color:{{ ink }};">{{ w.kicker }}</div>
+      <div class="muted" style="font-size:14px;line-height:1.4;color:{{ slate }};padding-top:4px;">{{ w.dateline }}</div>
+    </td></tr>
+
+    {%- for p in w.lede %}
+    <tr><td style="padding:{{ '14px' if loop.first else '10px' }} 0 0 0;font-family:{{ font }};font-size:16px;line-height:1.55;color:{{ ink }};">{{ p }}</td></tr>
+    {%- endfor %}
+
+    {%- if w.news %}
+    {{ heading(w.labels.news) }}
+    <tr><td class="muted" style="padding:6px 0 0 0;font-family:{{ font }};font-size:12.5px;line-height:1.45;color:{{ slate }};">{{ w.news_note }}</td></tr>
+    <tr><td style="padding:4px 0 0 0;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:{{ font }};font-size:15px;line-height:1.5;color:{{ ink }};">
+        {%- for item in w.news %}
+        <tr><td valign="top" style="padding:8px 8px 0 2px;width:10px;color:{{ copper }};">&#8226;</td><td style="padding:8px 0 0 0;">{{ item.text }}{% if item.outlet %} {{ title_link(item.url, item.outlet) }}{% else %} {{ title_link(item.url, w.labels.see) }}{% endif %}</td></tr>
+        {%- endfor %}
+      </table>
+    </td></tr>
+    {%- endif %}
+
+    {%- if w.chile or w.world %}
+    {{ heading(w.labels.markets) }}
+    {%- if w.chile %}<tr><td class="num" style="padding:10px 0 0 0;">{{ market_table(w.labels.chile, w.chile) }}</td></tr>{% endif %}
+    {%- if w.world %}<tr><td class="num" style="padding:18px 0 0 0;">{{ market_table(w.labels.world, w.world) }}</td></tr>{% endif %}
+    <tr><td class="muted" style="padding:10px 0 0 0;font-family:{{ font }};font-size:12px;line-height:1.45;color:{{ slate }};">{{ w.markets_note }}</td></tr>
+    {%- endif %}
+
+    {%- if w.pick %}
+    {%- set p = w.pick %}
+    {{ heading(w.labels.pick) }}
+    <tr><td style="padding:14px 0 0 0;font-family:{{ font }};">
+      {%- if p.kicker %}<div class="muted" style="font-size:12.5px;line-height:1.4;color:{{ slate }};padding-bottom:3px;">{{ p.kicker }}</div>{% endif %}
+      <div style="font-size:16px;line-height:1.35;font-weight:700;color:{{ ink }};">{{ p.title }}</div>
+      {%- if p.image %}
+      <div style="padding-top:8px;"><a href="{{ p.url }}"><img src="{{ p.image }}" width="592" alt="{{ p.alt }}" style="display:block;width:100%;max-width:592px;height:auto;border:1px solid {{ rule }};"></a></div>
+      {%- endif %}
+      {%- if p.what %}<div class="muted" style="font-size:12.5px;line-height:1.45;color:{{ slate }};padding-top:6px;">{{ p.what }}{% if p.methods %} {{ title_link(p.methods, w.labels.methods) }}.{% endif %}</div>{% endif %}
+      {%- if p.points %}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin-top:6px;font-family:{{ font }};font-size:14.5px;line-height:1.5;color:{{ ink }};">
+        {%- for point in p.points %}
+        <tr><td valign="top" style="padding:3px 8px 0 2px;width:10px;color:{{ copper }};">&#8226;</td><td style="padding:3px 0 0 0;">{{ point }}</td></tr>
+        {%- endfor %}
+      </table>
+      {%- elif p.reading %}<div style="font-size:15px;line-height:1.5;color:{{ ink }};padding-top:8px;">{{ p.reading }}</div>{% endif %}
+      <div style="font-size:13.5px;line-height:1.4;padding-top:8px;font-weight:600;">{{ title_link(p.url, w.labels.see) }}</div>
+    </td></tr>
+    {%- endif %}
+
+    {%- if w.releases or w.also %}
+    {{ heading(w.labels.released) }}
+    {%- for r in w.releases %}
+    <tr><td style="padding:14px 0 0 0;font-family:{{ font }};">
+      <div style="font-size:15.5px;line-height:1.35;font-weight:700;">{{ title_link(r.url, r.title) }}</div>
+      <div class="muted" style="font-size:12.5px;line-height:1.4;color:{{ slate }};padding-top:2px;">{{ r.meta }}</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin-top:6px;font-size:14px;line-height:1.4;color:{{ ink }};font-variant-numeric:tabular-nums;">
+        <tr>
+          <th align="left" width="{{ '36%' if w.any_survey else '50%' }}" style="padding:4px 8px 4px 0;border-bottom:1px solid {{ rule }};font-size:12px;font-weight:600;color:{{ slate }};">{{ w.labels.col_value }}</th>
+          <th align="left" width="{{ '32%' if w.any_survey else '50%' }}" style="padding:4px {{ '8px' if w.any_survey else '0' }} 4px 8px;border-bottom:1px solid {{ rule }};font-size:12px;font-weight:600;color:{{ slate }};">{{ w.labels.col_before }}</th>
+          {%- if w.any_survey %}
+          <th align="left" width="32%" style="padding:4px 0 4px 8px;border-bottom:1px solid {{ rule }};font-size:12px;font-weight:600;color:{{ slate }};">{{ w.labels.col_survey }}</th>
+          {%- endif %}
+        </tr>
+        <tr>
+          <td valign="top" style="padding:5px 8px 0 0;">{% for line in r.value %}<div style="{{ 'font-weight:700;font-size:15px;' if loop.first else '' }}">{{ figure_link(r.url, line, ink) }}</div>{% endfor %}</td>
+          <td valign="top" style="padding:5px {{ '8px' if w.any_survey else '0' }} 0 8px;">{% for line in r.before %}<div>{{ line }}</div>{% else %}<div>{{ w.labels.dash }}</div>{% endfor %}{% if r.before_period %}<div class="muted" style="font-size:12px;line-height:1.4;color:{{ slate }};padding-top:2px;">{{ r.before_period }}</div>{% endif %}</td>
+          {%- if w.any_survey %}
+          <td valign="top" class="muted" style="padding:5px 0 0 8px;color:{{ slate }};">{{ r.survey }}</td>
+          {%- endif %}
+        </tr>
+      </table>
+    </td></tr>
+    {%- endfor %}
+    {%- if w.also %}
+    <tr><td style="padding:12px 0 0 0;font-family:{{ font }};font-size:14px;line-height:1.5;color:{{ ink }};">{{ w.also }}</td></tr>
+    {%- endif %}
+    {%- if w.releases %}
+    <tr><td class="muted" style="padding:10px 0 0 0;font-family:{{ font }};font-size:12.5px;line-height:1.45;color:{{ slate }};">{{ w.releases_note }}</td></tr>
+    {%- endif %}
+    {%- endif %}
+
+    {{ heading(w.labels.coming) }}
+    {%- if not w.coming %}
+    <tr><td style="padding:10px 0 0 0;font-family:{{ font }};font-size:15px;line-height:1.5;color:{{ ink }};">{{ w.labels.none_coming }}</td></tr>
+    {%- endif %}
+    {%- for c in w.coming %}
+    <tr><td style="padding:12px 0 10px 0;border-bottom:1px solid {{ rule }};font-family:{{ font }};">
+      <div class="muted" style="font-size:12.5px;line-height:1.4;color:{{ slate }};font-weight:600;">{{ c.day }}{% if c.time %}, {{ c.time }}{% endif %}</div>
+      <div style="font-size:15px;line-height:1.4;font-weight:700;padding-top:2px;">{{ title_link(c.url, c.title) }}</div>
+      <div style="font-size:13.5px;line-height:1.45;color:{{ ink }};padding-top:2px;">{{ c.source }}.{% if c.survey %} {{ w.labels.col_survey }}: {{ c.survey }}.{% endif %}{% if c.before %} {{ c.before }}{% endif %}</div>
+    </td></tr>
+    {%- endfor %}
+    {%- if w.coming %}
+    <tr><td class="muted" style="padding:10px 0 0 0;font-family:{{ font }};font-size:12px;line-height:1.45;color:{{ slate }};">{{ w.coming_note }}</td></tr>
+    {%- endif %}
+
+    {#- the footer #}
+    <tr><td style="padding:30px 0 28px 0;">
+      <div class="muted" style="border-top:1px solid {{ rule }};padding-top:14px;font-family:{{ font }};font-size:12.5px;line-height:1.55;color:{{ slate }};">
+        <p style="margin:0 0 8px 0;">{{ w.footer[0] }} <a href="{{ unsubscribe_list }}" style="color:{{ slate }};text-decoration:underline;">{{ w.labels.unsubscribe_list }}</a>, <a href="{{ unsubscribe_all }}" style="color:{{ slate }};text-decoration:underline;">{{ w.labels.unsubscribe_all }}</a> {{ "o" if w.lang == "es" else "or" }} <a href="{{ manage }}" style="color:{{ slate }};text-decoration:underline;">{{ w.labels.manage }}</a>.</p>
+        {%- for line in w.footer[1:] %}
+        <p style="margin:0 0 8px 0;">{{ line }}</p>
+        {%- endfor %}
+        <p style="margin:0;">{{ w.labels.forwarded }} <a href="{{ subscribe }}" style="color:{{ slate }};text-decoration:underline;">{{ w.labels.subscribe }}</a>.</p>
+      </div>
+    </td></tr>
+
+  </table>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>

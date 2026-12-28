@@ -1,4 +1,4 @@
-"""The weekly email as HTML for mail programs and as plain text (site/templates/mail).
+"""The emails as HTML for mail programs and as plain text (site/templates/mail): the weekly and the evening close.
 
 The links to unsubscribe and to manage a subscription stay as placeholders ({{unsubscribe_list_url}} and so on) that
 the sending step fills for each reader. The web copy, which no reader is subscribed through, gets the site's address
@@ -41,10 +41,12 @@ def links(w: weekly.Weekly, web_copy: bool = False) -> dict[str, str]:
             "manage": weekly.MANAGE, "subscribe": weekly.SUBSCRIBE}
 
 
-def render(w: weekly.Weekly, web_copy: bool = False) -> Rendered:
+def render(w, web_copy: bool = False) -> Rendered:
+    """An email as HTML and plain text, from its template (``w.template``: "weekly" or "close")."""
     values = links(w, web_copy)
-    page = _env(True).get_template("weekly.html.j2").render(w=w, **values)
-    text = _env(False).get_template("weekly.txt.j2").render(w=w, **values)
+    name = getattr(w, "template", "weekly")
+    page = _env(True).get_template(f"{name}.html.j2").render(w=w, **values)
+    text = _env(False).get_template(f"{name}.txt.j2").render(w=w, **values)
     text = re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
     return Rendered(w.subject, w.preheader, page, text)
 

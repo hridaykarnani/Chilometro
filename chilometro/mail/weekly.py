@@ -83,6 +83,7 @@ class MarketRow:
     week: Change
     year: Change
     url: str
+    day: Change | None = None  # the change over one day: the evening close's first column (chilometro.mail.close)
 
 
 @dataclass
@@ -912,7 +913,10 @@ def market_groups(d: Data, f: F, groups, end: pd.Timestamp, week_ref: pd.Timesta
     return out, last_day
 
 
-def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Timestamp) -> str:
+def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Timestamp, columns: str | None = None
+                 ) -> str:
+    """The note under the market tables: what each row is and when it is from, then what the columns compare
+    (``columns``, the weekly's Semana and En el año by default)."""
     t = f.t
     parts = [t("Cada fila abre su gráfico en Chilómetro.", "Each row opens its chart on Chilómetro.")]
     if last_day is not None:
@@ -949,12 +953,11 @@ def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Time
                    "published on Mondays, carried day by day by Chilómetro with its weights and the Banco Central's "
                    "parities. Gold: the Banco Central dates it the next business day. Oil: the WTI spot price at Cushing, "
                    "which the US EIA posts once a week, so it usually carries a date."))
-    parts.append(t(f"Semana: frente al último dato de la semana anterior. En el año: frente al último dato de "
-                   f"{year_ref.year}. Colores en Semana: verde si suben precios, índices y monedas o bajan tasas, spreads "
-                   f"y el VIX, rojo al revés.",
-                   f"Week: against the last value of the week before. Year: against the last value of {year_ref.year}. "
-                   f"Colors in Week: green when prices, indices and currencies rise or rates, spreads and the VIX fall, "
-                   f"red the other way."))
+    parts.append(columns or t(
+        f"Semana: frente al último dato de la semana anterior. En el año: frente al último dato de {year_ref.year}. "
+        f"Colores en Semana: verde si suben precios, índices y monedas o bajan tasas, spreads y el VIX, rojo al revés.",
+        f"Week: against the last value of the week before. Year: against the last value of {year_ref.year}. Colors in "
+        f"Week: green when prices, indices and currencies rise or rates, spreads and the VIX fall, red the other way."))
     return " ".join(parts)
 
 
@@ -1139,11 +1142,12 @@ def news_score(d: Data, driver: Driver, start, end, week_ref) -> float | None:
     return change_score(series, when)
 
 
-def chart_history(issue, emails_dir=None) -> dict[str, str]:
-    """When each chart last went out: the latest issue before ``issue`` whose meta.json lists it (ISO date)."""
+def chart_history(issue, emails_dir=None, kind: str = "semana") -> dict[str, str]:
+    """When each chart last went out in the emails of ``kind`` (the weekly's "semana", the evening close's
+    "cierre"): the latest issue before ``issue`` whose meta.json lists it (ISO date)."""
     from chilometro.mail.archive import EMAILS
 
-    base = Path(emails_dir or EMAILS) / "semana"
+    base = Path(emails_dir or EMAILS) / kind
     day = pd.Timestamp(issue).strftime("%Y-%m-%d")
     out: dict[str, str] = {}
     for meta_path in sorted(base.glob("*/meta.json")):
