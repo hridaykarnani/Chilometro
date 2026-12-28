@@ -185,8 +185,13 @@ jobs:
               quota = account.get("SendQuota", {})
               mode = "production access" if account.get("ProductionAccessEnabled") else "sandbox"
               state = "on" if account.get("SendingEnabled") else "off"
+              # A request for production access, once made in the console, shows here with AWS's review status
+              # (PENDING, GRANTED, DENIED or FAILED): only the status, never the request's text or contact addresses.
+              review = (account.get("Details") or {}).get("ReviewDetails") or {}
+              asked = f"request for production access {review.get('Status', 'unknown').lower()}" if review else \
+                  "no request for production access yet"
               print(f"::notice title=SES::{mode}, {quota.get('Max24HourSend', 0):.0f} emails a day, "
-                    f"{quota.get('MaxSendRate', 0):g} a second, sending {state}")
+                    f"{quota.get('MaxSendRate', 0):g} a second, sending {state}, {asked}")
           if stored != wanted:
               print(f"::error title=Sender::The API sends as {ascii(stored)}, registry/mail.json says {ascii(wanted)}")
               sys.exit(1)
