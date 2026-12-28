@@ -289,3 +289,46 @@ def test_the_sender_name_reaches_ses_encoded():
     assert str(make_header(decode_header(sender.split(" <")[0]))) == "Chilómetro"
     assert readers.mime_sender("datos@example.org") == "datos@example.org"
     assert ses.calls[0]["ConfigurationSetName"] == "chilometro"
+
+
+def test_a_confirmation_tells_the_site_who_signed_up(capsys):
+    """A first confirmation sends one note to the site's own address, so the owner knows who signs up."""
+    import dataclasses
+
+    config = dataclasses.replace(CONFIG, notify="datos@chilometro.example.org")
+    store, mailer = MemoryStore(), FakeMailer()
+    call(store, mailer, event("/subscribe", {"email": "ana@example.com", "lang": "en", "lists": ["semana", "cierre"]}),
+         config=config)
+    t = token_in(mailer.sent[-1]["text"])
+    assert body(call(store, mailer, event("/confirm", {"t": t}), now=T0 + 60, config=config))["ok"]
+    note = mailer.sent[-1]
+    assert note["to"] == "datos@chilometro.example.org" and note["subject"] == "Nueva suscripción: ana@example.com"
+    assert "ana@example.com confirmó su suscripción" in note["text"] and "dic 2026" in note["text"]
+    assert "Correos: Datos de la semana y Cierre del día." in note["text"] and "Idioma: inglés." in note["text"]
+    assert ";" not in note["text"] and "ana@example.com" in note["html"]
+    sent = len(mailer.sent)
+    call(store, mailer, event("/confirm", {"t": t}), now=T0 + 120, config=config)  # a second click is not news
+    assert len(mailer.sent) == sent
+
+    class Failing(FakeMailer):
+        def send(self, to, subject, text, page):
+            if to == config.notify:
+                raise RuntimeError(f"cannot send to {to}")
+            super().send(to, subject, text, page)
+
+    store, failing = MemoryStore(), Failing()
+    call(store, failing, event("/subscribe", {"email": "bea@example.com", "lists": ["semana"]}), config=config)
+    t = token_in(failing.sent[-1]["text"])
+    assert body(call(store, failing, event("/confirm", {"t": t}), now=T0 + 60, config=config))["ok"]
+    out = capsys.readouterr().out
+    assert "notify: RuntimeError" in out and "example" not in out
+    assert body(call(MemoryStore(), FakeMailer(), event("/confirm", {"t": "x"})))["error"] == "invalid"
+
+
+def test_the_note_goes_to_the_senders_own_address_unless_set(monkeypatch):
+    monkeypatch.setenv("FROM_ADDRESS", "Chilómetro <datos@chilometro.example.org>")
+    monkeypatch.delenv("NOTIFY_ADDRESS", raising=False)
+    assert Config.from_env().notify == "datos@chilometro.example.org"
+    monkeypatch.setenv("NOTIFY_ADDRESS", "Someone@Example.org")
+    assert Config.from_env().notify == "someone@example.org"
+    assert readers.santiago_time(T0).endswith("(hora de Santiago)") or readers.santiago_time(T0).endswith("(UTC)")

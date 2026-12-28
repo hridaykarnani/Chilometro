@@ -117,9 +117,11 @@ def privacy(f: F) -> list[str]:
     t = f.t
     return [
         t("Guardamos tu dirección, el idioma seleccionado, los eventos que elegiste y las fechas en que te suscribiste y "
-          "confirmaste. Los datos están protegidos en AWS, y solo se usan para enviarte estos correos.",
+          "confirmaste. Los datos están protegidos en AWS, y solo se usan para enviarte estos correos. Cuando confirmas, "
+          "el autor del sitio recibe un aviso con tu dirección.",
           "We keep your address, your chosen language, the emails you chose and the dates you subscribed and confirmed. "
-          "The data are protected on AWS and used only to send you these emails."),
+          "The data are protected on AWS and used only to send you these emails. When you confirm, the site's author "
+          "gets a notice with your address."),
         t("No los compartimos ni los vendemos, y no medimos si abres los correos o haces clic en sus enlaces.",
           "We do not share or sell them, and we do not track whether you open the emails or click their links."),
         t("Cada correo trae enlaces para darte de baja con un clic, cambiar tus preferencias o borrar tus datos. También "

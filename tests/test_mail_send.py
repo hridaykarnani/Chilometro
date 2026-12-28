@@ -171,8 +171,8 @@ def test_settings_read_the_templates_output_keys(tmp_path):
     s = load_settings(path)
     assert s.ready and s.sender == "Chilómetro <datos@chilometro.example.org>" and s.api.endswith(".aws/")
     assert not s.signup and not s.sending
-    committed = load_settings()  # the repository's file: nothing deployed yet, both switches off
-    assert not committed.sending and not committed.signup
+    committed = load_settings()  # the repository's file: sign-up is open, and sending waits for the owner's go-ahead
+    assert not committed.sending  # (CLAUDE.md, rule 16)
 
 
 def test_the_package_runs_without_the_rest_of_the_code(tmp_path):

@@ -67,16 +67,19 @@ class Config:
     site: str = SITE
     tester: str = ""  # the owner's test address: marked as a tester when it confirms (the sending step's test mode)
     daily_cap: int = 300  # emails the form may send in a day, all addresses together
+    notify: str = ""  # where each confirmation is reported (the site's own address, which forwards to its author)
 
     @classmethod
     def from_env(cls) -> Config:
         """SITE_URL in the environment overrides the address packaged with the code, which is the usual source."""
         env = os.environ
         site = env.get("SITE_URL") or packaged_site() or SITE
-        return cls(table=env.get("TABLE", cls.table), sender=env.get("FROM_ADDRESS", cls.sender),
+        sender = env.get("FROM_ADDRESS", cls.sender)
+        return cls(table=env.get("TABLE", cls.table), sender=sender,
                    reply_to=env.get("REPLY_TO", ""), config_set=env.get("CONFIG_SET", ""),
                    site=site if site.endswith("/") else site + "/", tester=normalize(env.get("TEST_ADDRESS")) or "",
-                   daily_cap=int(env.get("DAILY_CAP") or cls.daily_cap))
+                   daily_cap=int(env.get("DAILY_CAP") or cls.daily_cap),
+                   notify=normalize(env.get("NOTIFY_ADDRESS")) or normalize(parseaddr(sender)[1]) or "")
 
 
 def packaged_site(folder: Path | None = None) -> str:
@@ -353,6 +356,48 @@ def form_email(kind: str, lang: str, link: str, list_names: str, site: str) -> t
     return t["subject"], text, page
 
 
+MONTHS_ES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+
+
+def santiago_time(now: float) -> str:
+    """"23 dic 2026, 15:13 (hora de Santiago)", or the time in UTC where the runtime has no time zone data."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        moment, zone = datetime.fromtimestamp(now, ZoneInfo("America/Santiago")), "hora de Santiago"
+    except Exception:  # noqa: BLE001 - no time zone data: say UTC rather than guess the offset
+        moment, zone = datetime.fromtimestamp(now, UTC), "UTC"
+    return f"{moment.day} {MONTHS_ES[moment.month - 1]} {moment.year}, {moment:%H:%M} ({zone})"
+
+
+def owner_note(reader: dict, lists: dict, now: float) -> tuple[str, str, str]:
+    """The note the site's own address gets when someone confirms: who, which emails, which language and when."""
+    email = reader.get("email") or ""
+    chosen = names(lists, list(reader.get("lists") or []), "es") or "ningún correo"
+    lines = [f"{email} confirmó su suscripción a Chilómetro el {santiago_time(now)}.", f"Correos: {chosen}.",
+             f"Idioma: {'inglés' if reader.get('lang') == 'en' else 'español'}."]
+    if reader.get("tester"):
+        lines.append("Es la dirección de prueba.")
+    e = html.escape
+    page = ('<!doctype html><html lang="es"><head><meta charset="utf-8"></head>'
+            '<body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;color:#1d1f23;">'
+            + "".join(f'<p style="margin:0 0 8px 0;font-size:15px;line-height:1.5;">{e(line)}</p>' for line in lines)
+            + "</body></html>")
+    return f"Nueva suscripción: {email}", "\n".join(lines) + "\n", page
+
+
+def notify_owner(mailer, config: Config, reader: dict, lists: dict, now: float) -> None:
+    """Each first confirmation sends one note to ``config.notify``, the site's own address, which forwards to the
+    owner's inbox, so the owner knows who signs up. Best effort: a failed note never stops a confirmation, and the log
+    names the error's kind only, never the address."""
+    if not config.notify or mailer is None:
+        return
+    try:
+        mailer.send(config.notify, *owner_note(reader, lists, now))
+    except Exception as err:  # noqa: BLE001 - the reader's confirmation stands whatever happens to the note
+        print(f"notify: {type(err).__name__}")
+
+
 def mime_sender(sender: str) -> str:
     """The sender as SES takes it: a name outside ASCII ("Chilómetro") goes as an RFC 2047 encoded word."""
     name, address = parseaddr(sender)
@@ -511,7 +556,7 @@ def subscribe(req: Request, store, mailer, config: Config, lists: dict, now: flo
     return answer("revisa")
 
 
-def confirm(req: Request, store, config: Config, now: float) -> dict:
+def confirm(req: Request, store, config: Config, now: float, mailer=None, lists: dict | None = None) -> dict:
     reader = verified(store, req.body.get("t"))
     if reader is None:
         return _json(400, {"ok": False, "error": "invalid"})
@@ -522,6 +567,7 @@ def confirm(req: Request, store, config: Config, now: float) -> dict:
             values["tester"] = True
         store.update(reader["id"], values, remove=("expires",))
         status = "active"
+        notify_owner(mailer, config, {**reader, **values}, lists or {}, now)
     if status != "active":  # an old confirmation link of someone who later left: they must sign up again
         return _json(400, {"ok": False, "error": "expired"})
     return _json(200, {"ok": True, "status": status, "lang": reader.get("lang") or "es",
@@ -630,7 +676,7 @@ def route(req: Request, store, mailer, config: Config, lists: dict, now: float) 
     if req.path == "/subscribe":
         return subscribe(req, store, mailer, config, lists, now)
     if req.path == "/confirm":
-        return confirm(req, store, config, now)
+        return confirm(req, store, config, now, mailer, lists)
     if req.path == "/prefs":
         return prefs(req, store)
     if req.path == "/save":

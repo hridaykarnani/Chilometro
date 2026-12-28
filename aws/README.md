@@ -85,8 +85,12 @@ To update the stack after the template changes, run `git -C Chilometro pull` in 
    answers within 96 hours through a support case, and if it asks how the emails work, the use-case text in the owner's
    guide (the Claude Doc "Chilómetro emails: Amazon SES setup") answers. The `mail-api` notice gives the request's
    status. AWS granted it on December 27, 2026, minutes after it was filed: 50,000 emails a day, 14 a second.
-5. After AWS grants production access, `signup: true` opens the form to everyone and `sending: true` lets the `mail`
-   workflow's `send: all` reach every reader.
+5. After AWS grants production access, `signup: true` opens the form to everyone (since December 27, 2026) and
+   `sending: true` lets the `mail` workflow's `send: all` reach every reader. Each first confirmation sends one
+   note to the sender's own address (or `NOTIFY_ADDRESS` in the function's environment, if set), naming the
+   reader's address, emails and language. The note travels by email only: the function logs no address.
+6. To see every reader at any time: the AWS console, DynamoDB, Tables, `chilometro-readers`, Explore table items
+   (address, language, lists, status, dates). The `_meter#<day>` items count the form's emails each day.
 
 ## Cost
 
