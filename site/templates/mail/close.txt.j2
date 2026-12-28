@@ -15,7 +15,7 @@
 {{ w.news_note }}
 
 {% for item in w.news %}
-- {{ item.text }}{% if item.outlet %} ({{ item.outlet }}){% endif %} {{ item.url }}
+- {{ item.text }} {{ item.outlet }}: {{ item.url }}
 {% endfor %}
 
 {% endif %}

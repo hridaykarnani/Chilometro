@@ -1,0 +1,80 @@
+{
+  "items": [
+    {
+      "scope": "chile",
+      "es": "La Bolsa de Santiago cerró a las 13:00 por la víspera de Navidad y transó menos de un tercio de lo habitual. El IPSA subió 0,2%, a 10.539,80 puntos, y Latam ganó 2% tras la baja reciente del petróleo.",
+      "en": "The Santiago exchange closed at 1 p.m. for Christmas Eve and traded less than a third of its usual volume. The IPSA rose 0.2% to 10,539.80, and LATAM Airlines gained 2% after oil's recent fall.",
+      "outlet": "Diario Financiero",
+      "url": "https://www.df.cl/mercados/bolsa-monedas/bolsas-hoy-igwkw",
+      "figures": {
+        "es": [
+          "13:00",
+          "0,2%",
+          "10.539,80",
+          "2%"
+        ],
+        "en": [
+          "1 p.m.",
+          "0.2%",
+          "10,539.80",
+          "2%"
+        ]
+      }
+    },
+    {
+      "scope": "chile",
+      "es": "El dólar cerró en $1.015,50, unos $2 sobre el miércoles, y terminó la semana al alza tras dos semanas de bajas. Renta4 lo atribuyó a coberturas antes del fin de semana largo.",
+      "en": "The dollar closed at $1,015.50, about $2 above Wednesday, and ended the week higher after two weeks of declines. Renta4 put it down to hedging before the long weekend.",
+      "outlet": "La Tercera",
+      "url": "https://www.latercera.com/pulso/noticia/el-valor-del-dolar-en-chile-el-24-de-diciembre-de-2026/",
+      "figures": {
+        "es": [
+          "$1.015,50",
+          "$2",
+          "Renta4"
+        ],
+        "en": [
+          "$1,015.50",
+          "$2",
+          "Renta4"
+        ]
+      }
+    },
+    {
+      "scope": "mundo",
+      "es": "En Londres, el cobre cerró su mejor semana desde octubre. Anglo American extendió por 15 días hábiles la suspensión de la mina Los Bronces, y Estados Unidos y China prorrogaron su tregua comercial hasta julio.",
+      "en": "In London, copper had its best week since October. Anglo American extended the suspension at its Los Bronces mine by 15 business days, and the United States and China extended their trade truce to July.",
+      "outlet": "Reuters",
+      "url": "https://es-us.noticias.yahoo.com/cobre-registra-semana-meses-freno-181203091.html",
+      "figures": {
+        "es": [
+          "15"
+        ],
+        "en": [
+          "15"
+        ]
+      }
+    },
+    {
+      "scope": "mundo",
+      "es": "En Nueva York, en una sesión acortada por Nochebuena, el S&P 500 subió 0,7%, el Dow Jones 0,9% y el Nasdaq 0,6%, con alzas de Nvidia, Oracle y Microsoft, lo que alimentó la esperanza de un alza de fin de año.",
+      "en": "In New York, in a session shortened for Christmas Eve, the S&P 500 rose 0.7%, the Dow 0.9% and the Nasdaq 0.6%, led by Nvidia, Oracle and Microsoft, feeding hopes of a year-end rally.",
+      "outlet": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/23/stock-market-today-live-updates.html",
+      "figures": {
+        "es": [
+          "500",
+          "0,7%",
+          "0,9%",
+          "0,6%"
+        ],
+        "en": [
+          "500",
+          "0.7%",
+          "0.9%",
+          "0.6%"
+        ]
+      }
+    }
+  ]
+}

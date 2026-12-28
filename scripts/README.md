@@ -48,6 +48,7 @@ fails if a script is missing here.
 | `check_measures.py` | Rebuilds each house measure in `measures/` and compares it with the site and the benchmarks. |
 | `build_site.py` | Builds the site into a folder (`_site/` by default), with the web copies of the issued emails. |
 | `build_email.py` | Builds an email into `emails/<kind>/<date>/` (workflow `mail`): the weekly, "Datos de la semana" (`--kind semana`, the default), or the evening close, "Cierre de mercados" (`--kind cierre`, a business day). Sends nothing. |
+| `check_news.py` | Checks the evening close's news file before it is saved (`chilometro/mail/news.py`): three to five items, both languages, an https link of a listed outlet, no semicolon or forecast, every number declared. |
 | `send_email.py` | Sends an issue through Amazon SES to the reader list (`--mode dry`, `test` for testers, `all` once `registry/mail.json` allows it), workflow `mail`. Prints counts, never addresses. |
 | `package_mail_api.py` | Zips the reader API (`chilometro/mail/readers.py` and `registry/mail_lists.csv`) for its Lambda function. Workflow `mail-api` uploads it. |
 | `check_addresses.py` | After each deploy (job `addresses` in `site.yml`): whether the site answers at `SITE` and its http, www and old github.io addresses lead to it. Notices only. |

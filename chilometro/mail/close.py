@@ -277,20 +277,41 @@ def lede(d: Data, f: F, day) -> list[str]:
             out.append(t(f"El dólar observado {moved}, a {level}.", f"The observed dollar {moved}, to {level}."))
         else:
             out.append(t(f"El dólar observado {moved}, en {level}.", f"The observed dollar {moved}, at {level}."))
-    moves = []
-    for key, groups, es, en in (("ipsa", CLOSE_CHILE, "el IPSA", "the IPSA"), ("copper", CLOSE_CHILE, "el cobre", "copper"),
-                                ("sp500", CLOSE_WORLD, "el S&P 500", "the S&P 500")):
-        got = _on_the_day(d, groups, key, day)
-        if got is not None:
-            moves.append(f"{t(es, en)} {f.moved(got[1], *UP_DOWN)}")
-    if moves:
-        sentence = moves[0] if len(moves) == 1 else ", ".join(moves[:-1]) + t(" y ", " and ") + moves[-1]
+    groups: list[tuple[str, list[tuple[str, str]]]] = []  # consecutive moves with the same verb share it
+    for key, groups_of, es, en in (("ipsa", CLOSE_CHILE, "el IPSA", "the IPSA"),
+                                   ("copper", CLOSE_CHILE, "el cobre", "copper"),
+                                   ("sp500", CLOSE_WORLD, "el S&P 500", "the S&P 500")):
+        got = _on_the_day(d, groups_of, key, day)
+        if got is None:
+            continue
+        moved = f.moved(got[1], *UP_DOWN)
+        verb, _, size = moved.rpartition(" ") if "%" in moved else (moved, "", "")
+        if size and groups and groups[-1][0] == verb:
+            groups[-1][1].append((t(es, en), size))
+        else:
+            groups.append((verb, [(t(es, en), size)]))
+    clauses = []
+    for verb, items in groups:
+        (name, size), rest = items[0], items[1:]
+        clause = f"{name} {verb} {size}".strip()
+        for i, (other, other_size) in enumerate(rest):  # "el IPSA subió 0,2% y el cobre, 0,9%"
+            joint = t(" y ", " and ") if i == len(rest) - 1 else ", "
+            clause += joint + t(f"{other}, {other_size}", f"{other} {other_size}")
+        clauses.append(clause)
+    if clauses:
+        if len(clauses) == 2:
+            sentence = clauses[0] + t(", mientras ", ", while ") + clauses[1]
+        else:
+            sentence = ", ".join(clauses[:-1]) + (t(" y ", " and ") if len(clauses) > 1 else "") + clauses[-1]
         out.append(sentence[0].upper() + sentence[1:] + ".")
     return [" ".join(out)] if out else []
 
 
-def columns_note(f: F, year_ref: pd.Timestamp) -> str:
-    return f.t(f"1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al "
+def columns_note(f: F, year_ref: pd.Timestamp, news: bool = False) -> str:
+    press = f.t("Las noticias citan el último precio del dólar en el día, que puede moverse distinto del observado. ",
+                "News reports quote the dollar's last trade of the day, which can move differently from the observed "
+                "rate. ") if news else ""
+    return press + f.t(f"1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al "
                f"último dato de {year_ref.year}. Colores en 1 día: verde si suben precios, índices y monedas o bajan "
                f"tasas, spreads y el VIX, rojo al revés.",
                f"1 day: against the value before. 1 week: against the value seven days earlier. Year: against the last "
@@ -396,21 +417,26 @@ def news_path(emails_dir, day) -> Path:
 
 
 def load_news(path, lang: str) -> list[NewsItem]:
-    """The news step's items for the day in ``lang``, [] without a file: {"items": [{"es": ..., "en": ..., "outlet":
-    ..., "url": "https://...", "figures": {"es": [...], "en": [...]}}]}. Items without text or an https link are left
-    out, and at most MAX_NEWS are kept."""
+    """The news step's items for the day in ``lang``, [] without a file (the format is in chilometro.mail.news). Items
+    without text, or whose link is not an https address of an outlet in ``news.OUTLETS``, are left out, and at most
+    MAX_NEWS are kept."""
     try:
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
+    from chilometro.mail.news import OUTLETS, _host_ok
+
     out = []
     for item in raw.get("items", []) if isinstance(raw, dict) else []:
+        if not isinstance(item, dict):
+            continue
         text, url = str(item.get(lang) or "").strip(), str(item.get("url") or "").strip()
-        if not text or not url.startswith("https://"):
+        outlet = str(item.get("outlet") or "").strip()
+        if not text or not url.startswith("https://") or outlet not in OUTLETS or not _host_ok(url, OUTLETS[outlet]):
             continue
         figures = item.get("figures") or {}
         figures = figures.get(lang, []) if isinstance(figures, dict) else figures
-        out.append(NewsItem(text, str(item.get("outlet") or "").strip(), url, [str(x) for x in figures]))
+        out.append(NewsItem(text, outlet, url, [str(x) for x in figures]))
     return out[:MAX_NEWS]
 
 
@@ -509,9 +535,10 @@ def build_close(d: Data, lang: str, day, site=None, emails_dir=None) -> Close:
         preheader=opening[0] if opening else t("Los mercados del día, lo que se publicó y lo que viene.",
                                                "The day's markets, what came out and what comes next."),
         kicker=t(*NAME), dateline=dateline[0].upper() + dateline[1:], lede=opening, news=news,
-        news_note=t("Resumidas con IA, con enlace a cada nota.", "Summarized with AI, with a link to each story.")
+        news_note=t("Resumidas con IA, con enlace a cada nota", "Summarized with AI, with a link to each story")
         if news else "",
-        chile=chile, world=world, markets_note=markets_note(d, f, last_day, year_ref, columns_note(f, year_ref)),
+        chile=chile, world=world,
+        markets_note=markets_note(d, f, last_day, year_ref, columns_note(f, year_ref, bool(news))),
         pick=chart_of_the_day(d, f, day, releases, _history(day, emails_dir), site),
         releases=releases, also=also, releases_note=releases_note if releases else "",
         coming=_next_releases(d, f, day),

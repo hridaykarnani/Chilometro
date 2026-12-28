@@ -23,7 +23,7 @@ from chilometro.mail.close import (
 from chilometro.mail.render import render, visible_text
 from chilometro.mail.weekly import RED, Market
 from chilometro.site.data import Data
-from chilometro.site.fmt import ES, F
+from chilometro.site.fmt import EN, ES, F
 from chilometro.tidy import write_meta, write_series
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,17 +117,19 @@ def test_news_come_from_the_news_steps_file(tmp_path):
     path = news_path(tmp_path / "emails", DAY)
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps({"items": [
-        {"es": "Wall Street cerró al alza, con el S&P 500 subiendo 0,7%.",
+        {"scope": "mundo", "es": "Wall Street cerró al alza, con el S&P 500 subiendo 0,7%.",
          "en": "Wall Street closed higher, the S&P 500 up 0.7%.",
-         "outlet": "Medio de prueba", "url": "https://example.com/nota", "figures": {"es": ["0,7%"], "en": ["0.7%"]}},
-        {"es": "Sin enlace seguro.", "en": "No safe link.", "outlet": "X", "url": "http://example.com/"},
+         "outlet": "Reuters", "url": "https://www.reuters.com/markets/prueba", "figures": {"es": ["0,7%"], "en": ["0.7%"]}},
+        {"scope": "chile", "es": "Sin enlace seguro.", "en": "No safe link.", "outlet": "Emol", "url": "http://www.emol.com/"},
+        {"scope": "chile", "es": "Un medio que no está en la lista.", "en": "An outlet not on the list.",
+         "outlet": "Otro", "url": "https://example.com/nota"},
     ]}), encoding="utf-8")
-    assert [n.outlet for n in load_news(path, "es")] == ["Medio de prueba"]
+    assert [n.outlet for n in load_news(path, "es")] == ["Reuters"]
     assert load_news(tmp_path / "none.json", "es") == []
     for lang in ("es", "en"):
         c = build_close(d, lang, DAY, emails_dir=tmp_path / "emails")
         mail = render(c)
-        assert len(c.news) == 1 and "example.com/nota" in mail.html
+        assert len(c.news) == 1 and "reuters.com/markets/prueba" in mail.html
         assert guard.problems(visible_text(mail.html), c.strings()) == []
     es = build_close(d, "es", DAY, emails_dir=tmp_path / "emails")
     assert "y de las notas enlazadas" in es.footer[1]
@@ -160,6 +162,22 @@ def test_the_chart_of_the_day_follows_the_news_then_takes_turns(tmp_path):
 
     assert _history(DAY, tmp_path / "emails") == {MOVERS[0].figure.chart: "2026-12-23",
                                                    MOVERS[1].figure.chart: "2026-12-19"}
+
+
+def test_the_lede_drops_a_repeated_verb(tmp_path):
+    from chilometro.mail import close
+
+    d = setup(tmp_path)
+    moves = {"ipsa": (100.2, 0.2), "copper": (5.42, 0.9), "sp500": (7000.0, -0.7)}
+    original = close._on_the_day
+    try:
+        close._on_the_day = lambda d, groups, key, day: moves.get(key) if key != "usd" else original(d, groups, key, day)
+        es = close.lede(d, F(ES, today=DAY), DAY)[0]
+        en = close.lede(d, F(EN, today=DAY), DAY)[0]
+    finally:
+        close._on_the_day = original
+    assert es.endswith("El IPSA subió 0,2% y el cobre, 0,9%, mientras el S&P 500 bajó 0,7%.")
+    assert en.endswith("The IPSA rose 0.2% and copper 0.9%, while the S&P 500 fell 0.7%.")
 
 
 def test_a_move_is_scored_against_the_series_daily_moves():
