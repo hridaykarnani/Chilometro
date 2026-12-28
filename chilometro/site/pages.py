@@ -1348,16 +1348,16 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "Cochilco, iguales hasta el cuarto decimal en los meses que comparten. El dólar es el promedio mensual del "
               "dólar observado, fechado por el día en que rige, como lo calculan el Banco Central y el SII. El tipo de "
               "cambio real es el índice del Banco Central (1986 = 100). En nivel, cada serie se divide por su promedio de "
-              "2019. La variación en 12 meses compara cada mes con el mismo mes del año anterior. Las correlaciones de la "
-              "lectura usan esas variaciones desde 1990, sin un mes que no ha terminado. Se puede quitar una serie y "
+              "2019. La variación en 12 meses compara cada mes con el mismo mes del año anterior. La correlación de la "
+              "lectura, entre el cobre y el dólar, usa esas variaciones desde 1990, sin un mes que no ha terminado. Se puede quitar una serie y "
               "volver a agregarla, y cada una mantiene su color.",
               "On Markets, Peso and copper, one chart puts three series together as monthly averages since 1990. Copper is the London Metal Exchange's cash price: the monthly average the Banco Central publishes, "
               "whose series starts in 1960, and after its last month the average of Cochilco's daily prices, equal to the "
               "fourth decimal in the months both have. The dollar is the monthly average of the observed dollar, dated by "
               "the day it applies, as the Banco Central and the SII compute it. The real exchange rate is the Banco "
               "Central's index (1986 = 100). In levels, each series is divided by its 2019 average. The 12-month change "
-              "compares each month with the same month a year earlier. The reading's correlations use those changes since "
-              "1990, leaving out a month not yet over. A series can be removed and added back, and each keeps its color."),
+              "compares each month with the same month a year earlier. The reading's correlation, between copper and the "
+              "dollar, uses those changes since 1990, leaving out a month not yet over. A series can be removed and added back, and each keeps its color."),
         ]),
         Topic("tendencia", t("Tendencia de la inflación", "Inflation trend"), [
             t("Con los índices por producto del IPC que publica el INE (canasta 2023, unos 300 productos) se calcula la variación "

@@ -101,12 +101,15 @@ def test_the_level_view_is_an_index_of_each_series_2019_average(data):
     assert values[values.index.year == 2019].mean() == pytest.approx(100.0, abs=0.01)
 
 
-def test_the_reading_shares_a_verb_names_the_month_to_date_and_has_no_semicolon(data):
+def test_the_reading_gives_the_changes_and_the_correlation_in_two_sentences(data):
+    """Short, so the panel ends near the real exchange rate's beside it: the levels are in the panels above and the
+    chart marks December to date, so the reading names neither."""
     es, en = reading(data, F(ES)), reading(data, F(EN))
-    assert es.startswith("En nov 2026, el cobre promedió US$")
-    assert "En dic 2026, el cobre promedia" in es and "hasta el 15" in es
-    assert "Desde 1990" in es and "correlación" in es
-    assert en.startswith("In Nov 2026, copper averaged US$") and "to the 15th" in en
+    assert es.startswith("En nov 2026, frente a un año antes, ")
+    assert en.startswith("In Nov 2026, from a year earlier, ")
+    assert "Desde 1990" in es and "correlación de sus variaciones" in es and "Since 1990" in en
+    assert "US$" not in es and "promedia" not in es and "hasta el" not in es and "dic 2026" not in es
+    assert es.count(". ") == 1 and en.count(". ") == 1  # two sentences
     assert ";" not in es and ";" not in en
 
 
