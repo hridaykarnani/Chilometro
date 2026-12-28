@@ -13,6 +13,16 @@ from chilometro.site.trackers import (CONTRIBUTIONS, beveridge, gdp_tracker, ima
                                        job_ads_per_unemployed)
 
 
+# Each sector with its article, as a Spanish sentence names it: "lo que más aportó fue el resto de bienes".
+ARTICLES = {"imacec_contrib_mining": "la", "imacec_contrib_industry": "la", "imacec_contrib_other_goods": "el",
+            "imacec_contrib_commerce": "el", "imacec_contrib_services": "los", "imacec_contrib_taxes": "los"}
+
+
+def _named(row) -> str:
+    key, es = row[0], row[1]
+    return f"{ARTICLES[key]} {es.lower()}" if key in ARTICLES else es.lower()
+
+
 def sectors_section(d: Data, f: F) -> Section | None:
     t = f.t
     when, rows, total = imacec_contributions(d)
@@ -24,10 +34,10 @@ def sectors_section(d: Data, f: F) -> Section | None:
     lift = [r for r in reversed(ordered) if r[3] > 0]
     parts_es, parts_en = [], []
     if lift:
-        parts_es.append(f"lo que más aportó fue {lift[0][1].lower()} ({f.pp(lift[0][3])})")
+        parts_es.append(f"lo que más aportó fue {_named(lift[0])} ({f.pp(lift[0][3])})")
         parts_en.append(f"{lift[0][2].lower()} added the most ({f.pp(lift[0][3])})")
     if drag:
-        parts_es.append(f"lo que más restó, {drag[0][1].lower()} ({f.pp(drag[0][3])})")
+        parts_es.append(f"lo que más restó, {_named(drag[0])} ({f.pp(drag[0][3])})")
         parts_en.append(f"{drag[0][2].lower()} took away the most ({f.pp(drag[0][3])})")
     table = bar_table(f, t(f"Aporte al crecimiento en 12 meses, {month}, puntos porcentuales",
                            f"Contribution to 12-month growth, {month}, percentage points"),
