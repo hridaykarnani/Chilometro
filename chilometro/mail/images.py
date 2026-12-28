@@ -11,6 +11,8 @@ from __future__ import annotations
 import base64
 import functools
 import http.server
+import json
+import re
 import threading
 from contextlib import contextmanager
 from pathlib import Path
@@ -18,6 +20,37 @@ from pathlib import Path
 from chilometro.site.fmt import SITE
 
 WIDTH = 720  # the browser's width: the site's one-column layout, so a chart is about as wide as the email
+# A decomposition (stacked bars by part, the total a line) shows its last three years in every email, so its bars stay
+# legible in a narrow image. Other charts keep their own opening view unless a figure sets its years.
+STACK_YEARS = 3
+SPEC = re.compile(r'<script type="application/json" class="chart-spec">(.*?)</script>', re.S)
+
+
+def spec_of(site_dir: str | Path, slug: str, target: str) -> dict | None:
+    """The spec of the chart whose body has the id ``target`` ("es-chart-cpi-contributions") on the built page, as
+    the page carries it beside the body, or None."""
+    path = Path(site_dir) / slug / "index.html" if slug else Path(site_dir) / "index.html"
+    try:
+        page = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    at = page.find(f'id="{target}"')
+    found = SPEC.search(page, at) if at >= 0 else None
+    if found is None:
+        return None
+    try:
+        return json.loads(found.group(1))
+    except ValueError:
+        return None
+
+
+def window_years(spec: dict | None, years: int = 0) -> int:
+    """How many of its last years a chart's image shows: ``years`` when the figure sets them, STACK_YEARS for a
+    decomposition, else 0 (the chart's own opening view). The page's script only narrows a chart's view."""
+    if years:
+        return years
+    kinds = {s.get("kind") for s in (spec or {}).get("series", []) if isinstance(s, dict)}
+    return STACK_YEARS if "stack" in kinds else 0
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -51,9 +84,9 @@ def _launch(playwright):
 def draw(site_dir: str | Path, charts: list[tuple], out_dir: str | Path, timeout_ms: int = 20000
          ) -> dict[tuple[str, str], Path]:
     """Draw each (language, page, chart id) of ``charts`` from the built site in ``site_dir`` into ``out_dir`` as
-    <chart id>-<language>.png. A fourth element, a number of years, draws only the chart's last years (the release
-    emails' decompositions: three). Returns {(language, chart id): path} for the charts drawn; a chart the page lacks
-    is left out."""
+    <chart id>-<language>.png. A fourth element, a number of years, draws only the chart's last years, and a
+    decomposition draws its last STACK_YEARS without one (``window_years``). Returns {(language, chart id): path} for
+    the charts drawn; a chart the page lacks is left out."""
     from playwright.sync_api import sync_playwright
 
     site_dir, out_dir = Path(site_dir), Path(out_dir)
@@ -76,6 +109,7 @@ def draw(site_dir: str | Path, charts: list[tuple], out_dir: str | Path, timeout
             page.evaluate("id => { location.hash = id; }", target)
             page.wait_for_selector(f"#{target} svg", state="attached", timeout=timeout_ms)
             page.evaluate("id => document.getElementById(id).scrollIntoView()", target)
+            years = window_years(spec_of(site_dir, slug, target), years)
             if years:
                 page.evaluate("([id, n]) => window.ChilometroCharts.view(document.getElementById(id)"
                               ".closest('figure.chart'), n)", [target, years])

@@ -258,6 +258,70 @@ def test_a_meeting_the_statements_table_lacks_comes_from_the_rate(tmp_path):
     assert "unánime" not in es.lede[0]
 
 
+def test_a_decomposition_shows_its_last_three_years_in_every_email(tmp_path):
+    """The email's images read each chart's spec from the built page: stacked bars (a decomposition) show their last
+    STACK_YEARS, other charts their own opening view, unless a figure sets its years (synthetic page)."""
+    import json
+
+    from chilometro.mail.images import STACK_YEARS, spec_of, window_years
+
+    page = tmp_path / "inflacion" / "index.html"
+    page.parent.mkdir(parents=True)
+    stack = {"series": [{"name": "Energía", "kind": "stack"}, {"name": "IPC", "kind": "total"}], "view": "2021-01-01"}
+    line = {"series": [{"name": "IPC", "kind": "line"}]}
+    page.write_text(
+        '<figure class="chart"><div class="chart-body" id="es-chart-parts"></div><script type="application/json" '
+        f'class="chart-spec">{json.dumps(stack)}</script></figure><figure class="chart"><div class="chart-body" '
+        f'id="es-chart-line"></div><script type="application/json" class="chart-spec">{json.dumps(line)}</script>'
+        "</figure>", encoding="utf-8")
+    assert spec_of(tmp_path, "inflacion", "es-chart-parts") == stack
+    assert window_years(spec_of(tmp_path, "inflacion", "es-chart-parts")) == STACK_YEARS == 3
+    assert window_years(spec_of(tmp_path, "inflacion", "es-chart-line")) == 0
+    assert window_years(spec_of(tmp_path, "inflacion", "es-chart-line"), 5) == 5  # a figure's own years win
+    assert spec_of(tmp_path, "inflacion", "es-chart-missing") is None and spec_of(tmp_path, "otra", "x") is None
+
+
+def test_the_day_status_names_the_emails_to_write(tmp_path):
+    """scripts/release_status.py: the calendar's time, whether the data have the release, and whether its issue is
+    kept, so the scheduled task writes each email's text once."""
+    d = cpi_setup(tmp_path)
+    emails = tmp_path / "emails"
+    rows = {s.kind: s for s in release.status(d, "2026-12-07", emails)}
+    assert (rows["ipc"].calendar, rows["ipc"].data, rows["ipc"].kept, rows["ipc"].todo) == ("8:00", True, False, True)
+    assert not rows["imacec"].data and not rows["imacec"].todo and rows["imacec"].calendar == ""
+    (emails / "ipc" / "2026-12-07").mkdir(parents=True)
+    (emails / "ipc" / "2026-12-07" / "meta.json").write_text("{}", encoding="utf-8")
+    rows = {s.kind: s for s in release.status(d, "2026-12-07", emails)}
+    assert rows["ipc"].kept and not rows["ipc"].todo
+    assert not release.status(d, "2026-12-08", emails)[0].data  # no CPI that day
+
+
+def test_a_statement_is_read_from_the_archive(tmp_path):
+    """scripts/statement_text.py: the archive folder for a meeting's statement, then the statement from it (a synthetic
+    page in the archive's layout, tests/fixtures/rpm)."""
+    import gzip
+    import importlib.util
+    import json
+
+    spec = importlib.util.spec_from_file_location("statement_text", ROOT / "scripts" / "statement_text.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    url = "https://www.bcentral.cl/contenido/-/detalle/comunicado-rpm-marzo-2031"
+    table = tmp_path / "rpm.csv"
+    pd.DataFrame([{"date": "2031-03-26", "url": url}]).to_csv(table, index=False)
+    assert script.statement_url("2031-03-26", table) == url and script.statement_url("2031-03-27", table) == ""
+    folder = script.folder(url)
+    assert folder == "web/www.bcentral.cl_contenido_-_detalle_comunicado-rpm-marzo-2031"
+    raw = tmp_path / "archive" / folder / "20310326T220000000000Z.raw.gz"
+    raw.parent.mkdir(parents=True)
+    raw.write_bytes(gzip.compress((ROOT / "tests" / "fixtures" / "rpm" / "statement_cut_synthetic.html").read_bytes()))
+    raw.with_name("20310326T220000000000Z.meta.json").write_text(json.dumps({"meta": {"url": url}}), encoding="utf-8")
+    out = script.text(tmp_path / "archive", url, "2031-03-26")
+    assert out.splitlines()[1] == "Decisión: cut -50 pb, TPM 3.25%"
+    assert "Minuta: 2031-04-10 08:30" in out and "Las holguras de capacidad son mayores que lo previsto." in out
+    assert script.text(tmp_path / "empty", url, "2031-03-26") == ""
+
+
 def test_hours_read_as_people_say_them():
     es, en = F(ES), F(EN)
     assert release.hour(es, "08:00") == "8:00" and release.hour(es, "18:00") == "18:00"
@@ -287,9 +351,7 @@ def test_each_release_email_builds_from_the_committed_data():
             page = render(w)
             assert guard.problems(visible_text(page.html), w.strings()) == [], (key, lang)
             assert guard.problems(page.text, w.strings()) == [], (key, lang)
-    # The decompositions show their last three years, the GDP tracker its 12-month changes, read as such.
+    # The GDP tracker comes in its 12-month changes, read as such.
     w = release.build_release(d, "es", "imacec")
-    years = {p.cid: p.years for p in w.picks}
-    assert years["chart-imacec-sectors"] == release.DECOMPOSITION_YEARS and years["chart-imacec-levels"] == 0
     tracker = next(p for p in w.picks if p.cid == "chart-gdp-tracker-yoy")
     assert tracker.points and "un año antes" in tracker.points[0] and "anualizad" not in " ".join(tracker.points)

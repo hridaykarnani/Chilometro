@@ -1392,13 +1392,15 @@
       if (body && body.clientWidth) { try { draw(figure); } catch (err) { /* the table stays */ } }
     },
     // For the emails (chilometro/mail/images.py): the chart's last ``years`` years, as if a reader had chosen them on
-    // the range bar, so a decomposition with many bars stays legible in a narrow image.
+    // the range bar, so a decomposition with many bars stays legible in a narrow image. It only narrows: a chart that
+    // opens on fewer years keeps its own view.
     view: function (figure, years) {
       var spec = window.ChilometroCharts.spec(figure);
       if (spec.xy || !(years > 0)) return;
       var full = figure._full || (figure._full = normalize(spec));
       if (!full.length) return;
-      var ext = extent(full), start = Math.max(ext[0], yearsBefore(ext[1], years));
+      var ext = extent(full), now = windowOf(figure, spec, full) || ext;
+      var start = Math.max(now[0], yearsBefore(ext[1], years));
       if (!spec.range && !spec.view) spec.view = new Date(start).toISOString().slice(0, 10);
       figure._win = [start, ext[1]];
       var body = figure.querySelector(".chart-body");

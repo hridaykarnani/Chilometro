@@ -723,27 +723,23 @@ def _rpm(d: Data, f: F, when: pd.Timestamp, day: pd.Timestamp) -> Content | None
 # ---------------------------------------------------------------- the kinds
 
 BCCH_SOURCE = ("Fuente: Banco Central de Chile.", "Source: Banco Central de Chile.")
-# A decomposition (stacked bars by part, the total as a line) shows its last three years in these emails, so its bars
-# stay legible in a narrow image. Lines keep the chart's own opening view.
-DECOMPOSITION_YEARS = 3
+# Each kind's charts, in the order the email shows them. A decomposition among them shows its last three years, as in
+# every email (chilometro.mail.images.STACK_YEARS).
 KINDS: dict[str, Kind] = {
     "ipc": Kind("ipc", "cpi_var", "precios al consumidor", "INE", "inflacion",
-                (Figure("inflacion", "chart-cpi-contributions", years=DECOMPOSITION_YEARS),
-                 Figure("inflacion", "chart-inflation-pace"),
+                (Figure("inflacion", "chart-cpi-contributions"), Figure("inflacion", "chart-inflation-pace"),
                  Figure("inflacion", "chart-underlying-median")),
                 ("Fuentes: INE y Banco Central de Chile.", "Sources: INE and Banco Central de Chile."), _cpi, "08:00"),
     "imacec": Kind("imacec", "imacec", "imacec", "BCCh", "actividad",
-                   (Figure("actividad", "chart-imacec-sectors", years=DECOMPOSITION_YEARS),
-                    Figure("actividad", "chart-gdp-tracker-yoy"), Figure("actividad", "chart-imacec-levels")),
+                   (Figure("actividad", "chart-imacec-sectors"), Figure("actividad", "chart-gdp-tracker-yoy"),
+                    Figure("actividad", "chart-imacec-levels")),
                    BCCH_SOURCE, _imacec, "08:30"),
     "empleo": Kind("empleo", "unemployment_nsa", "empleo nacional", "INE", "empleo",
-                   (Figure("empleo", "chart-employment-category", years=DECOMPOSITION_YEARS),
-                    Figure("empleo", "chart-unemployment-age"),
+                   (Figure("empleo", "chart-employment-category"), Figure("empleo", "chart-unemployment-age"),
                     Figure("empleo", "chart-unemployment-rise")),
                    ("Fuentes: INE y Banco Central de Chile.", "Sources: INE and Banco Central de Chile."), _jobs, "09:00"),
     "pib": Kind("pib", "gdp_q", "cuentas nacionales trimestrales", "BCCh", "actividad",
-                (Figure("actividad", "chart-gdp-contributions", years=DECOMPOSITION_YEARS),
-                 Figure("actividad", "chart-national-income-level"),
+                (Figure("actividad", "chart-gdp-contributions"), Figure("actividad", "chart-national-income-level"),
                  Figure("actividad", "chart-recession-gdp")), BCCH_SOURCE, _gdp, "08:30"),
     "rpm": Kind("rpm", "tpm", "reunion de politica monetaria", "BCCh", "mercados",
                 (Figure("mercados", "chart-policy-path"), Figure("mercados", "chart-rules-expected"),
@@ -1059,10 +1055,40 @@ def build_release(d: Data, lang: str, key: str, day=None, site=None, emails_dir=
                  declared=declared if statement else [])
 
 
+@dataclass
+class Status:
+    """Where a release email stands on a day: the calendar's time for its release (empty when the calendar lists none
+    that day), whether the data have the release, and whether its issue and its text written with AI are kept."""
+
+    kind: str
+    calendar: str
+    data: bool
+    kept: bool
+    reading: bool
+
+    @property
+    def todo(self) -> bool:
+        return self.data and not self.kept
+
+
+def status(d: Data, day, emails_dir) -> list[Status]:
+    """Each kind's Status on ``day`` (scripts/release_status.py, for the scheduled task that writes the texts)."""
+    day = pd.Timestamp(day).normalize()
+    out = []
+    for key, kind in KINDS.items():
+        found = _entries(d, kind)
+        found = found[found["when"] == day]
+        time = clock(str(found.iloc[0].get("time") or "")) if not found.empty else ""
+        folder = issue_dir(Path(emails_dir), key, day.strftime("%Y-%m-%d"))
+        out.append(Status(key, (time or "listed") if not found.empty else "", release_of(d, key, day) is not None,
+                          (folder / "meta.json").exists(), (folder / "reading.json").exists()))
+    return out
+
+
 def latest_day(d: Data, key: str) -> pd.Timestamp | None:
     """The day of the latest release of ``key`` the data have."""
     found = release_of(d, key)
     return found[1] if found is not None else None
 
 
-__all__ = ["KINDS", "Flash", "build_release", "latest_day", "release_of", "web"]
+__all__ = ["KINDS", "Flash", "Status", "build_release", "latest_day", "release_of", "status", "web"]
