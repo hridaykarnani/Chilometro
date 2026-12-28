@@ -39,14 +39,14 @@
     <div class="mast-brand">
       {% if front %}<h1 class="wordmark-title"><a class="wordmark" href="{{ v.home }}">{{ brand.mark }}<span class="wordmark-text">{{ brand.name }}</span></a></h1>{% else %}<a class="wordmark" href="{{ v.home }}">{{ brand.mark }}<span class="wordmark-text">{{ brand.name }}</span></a>{% endif %}
       <p class="mast-sub">{{ v.s.subtitle }}</p>
-      {% if front and v.s.dateline %}<p class="mast-date">{{ v.s.dateline }}</p>{% endif %}
     </div>
-    {# The right of the band: the date on section pages and, while sign-up is open, the button to the emails' page
-       (not on that page or the pages that manage a subscription). #}
+    {# The right of the band, on every page: the date and, while sign-up is open, the button to the emails' page (not on
+       that page or the pages that manage a subscription). On phones the front page puts the button beside the name and
+       the date under the subtitle (style.css). #}
     {% set subscribe = mail_live and not (page_slug or '').startswith('correo') %}
-    {% if subscribe or (not front and v.s.dateline) %}
+    {% if subscribe or v.s.dateline %}
     <div class="mast-side">
-      {% if not front and v.s.dateline %}<p class="mast-date">{{ v.s.dateline }}</p>{% endif %}
+      {% if v.s.dateline %}<p class="mast-date">{{ v.s.dateline }}</p>{% endif %}
       {% if subscribe %}<a class="mast-subscribe" href="{{ href(prefix, 'correo', v.lang) }}" title="{{ v.s.subscribe_title }}"><svg class="mast-subscribe-icon" viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="13" rx="2"/><path d="M2.5 3l7.5 6 7.5-6"/></svg><span>{{ v.s.subscribe }}</span></a>{% endif %}
     </div>
     {% endif %}
