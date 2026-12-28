@@ -1,0 +1,98 @@
+Chilómetro, Métricas de la economía chilena
+
+Cierre de mercados
+Jueves 24 de diciembre de 2026
+Leer en la web: https://chilometro.cl/correo/cierre/2026-12-24/
+
+El dólar observado bajó 0,2%, a $1.015,18. El IPSA subió 0,2% y el cobre, 0,9%.
+
+Noticias del día
+================
+Resumidas con IA, con enlace a cada nota
+
+- La Bolsa de Santiago cerró a las 13:00 por la víspera de Navidad y transó menos de un tercio de lo habitual. El IPSA subió 0,2%, a 10.539,80 puntos, y Latam ganó 2% tras la baja reciente del petróleo. Diario Financiero: https://www.df.cl/mercados/bolsa-monedas/bolsas-hoy-igwkw
+- El dólar cerró en $1.015,50, unos $2 sobre el miércoles, y terminó la semana al alza tras dos semanas de bajas. Renta4 lo atribuyó a coberturas antes del fin de semana largo. La Tercera: https://www.latercera.com/pulso/noticia/el-valor-del-dolar-en-chile-el-24-de-diciembre-de-2026/
+- En Londres, el cobre cerró su mejor semana desde octubre. Anglo American extendió por 15 días hábiles la suspensión de la mina Los Bronces, y Estados Unidos y China prorrogaron su tregua comercial hasta julio. Reuters: https://es-us.noticias.yahoo.com/cobre-registra-semana-meses-freno-181203091.html
+- En Nueva York, en una sesión acortada por Nochebuena, el S&P 500 subió 0,7%, el Dow Jones 0,9% y el Nasdaq 0,6%, con alzas de Nvidia, Oracle y Microsoft, lo que alimentó la esperanza de un alza de fin de año. CNBC: https://www.cnbc.com/2026/12/23/stock-market-today-live-updates.html
+
+Mercados
+========
+
+Chile (Último, 1 día, 1 semana, En el año)
+Dólar, acciones y cobre
+  Dólar observado: $1.015,18, −0,2%, +0,2%, +11,9%
+  IPSA: 10.539,80, +0,2%, −0,9%, +0,6%
+  Cobre, US$ por libra: 5,42, +0,9%, +0,4%, −4,5%
+Tasas y riesgo
+  Tasa de política monetaria: 4,75%, 0 pb, 0 pb, +25 pb
+  Swap a 360 días: 5,06%, 0 pb, 0 pb, +74 pb
+  Swap a 2 años: 5,32%, −2 pb, +2 pb, +83 pb
+  Bono en pesos a 10 años (23 dic): 6,11%, +4 pb, +9 pb, +70 pb
+  Bono en UF a 10 años, real (23 dic): 2,76%, +3 pb, +2 pb, +43 pb
+  Compensación inflacionaria a 10 años (23 dic): 3,35%, +3 pb, +7 pb, +27 pb
+  Riesgo soberano, EMBI (22 dic): 117 pb, 0 pb, −9 pb, +27 pb
+
+Mundo (Último, 1 día, 1 semana, En el año)
+Acciones y volatilidad
+  S&P 500 (23 dic): 7.378,44, +0,8%, +5,8%, +7,8%
+  Volatilidad, VIX: 14,8, −0,9 pts, −5,6 pts, −0,1 pts
+Tasas de Estados Unidos
+  Tesoro a 2 años: 4,85%, −1 pb, +4 pb, +138 pb
+  Tesoro a 10 años: 5,04%, +1 pb, +5 pb, +86 pb
+Monedas
+  Dólar global, índice de la Fed: 125,3, −0,2%, −0,3%, +4,7%
+  Euro, US$ por euro: 1,0709, +0,3%, 0,0%, −8,9%
+Materias primas
+  Oro, US$ por onza: 3.632, +0,8%, −1,8%, −16,9%
+  Petróleo WTI, US$ por barril (22 dic): 86,64, +2,6%, +11,5%, +49,9%
+
+Cada fila abre su gráfico en Chilómetro. Último dato al cierre del jueves 24 de diciembre, salvo la fecha entre paréntesis, que es la del mercado. Dólar observado y euro: los que el Banco Central calculó con los negocios de ese día, que rigen el lunes 28 de diciembre. IPSA: cierre oficial del boletín de la Bolsa de Santiago. Cobre: precio contado de la Bolsa de Metales de Londres, de La Rueda de Cochilco. Bonos: el Banco Central publica sus tasas al día siguiente. EMBI: el de JP Morgan, que el Banco Central de Reserva del Perú publica uno o dos días hábiles después. Tesoro: curva diaria del Tesoro de Estados Unidos. Dólar global: el índice amplio de la Reserva Federal, publicado los lunes, llevado día a día por Chilómetro con sus ponderaciones y las paridades del Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Petróleo: el precio spot del WTI en Cushing que la EIA de Estados Unidos publica una vez por semana, por eso suele llevar fecha. Las noticias citan el último precio del dólar en el día, que puede moverse distinto del observado. 1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al último dato de 2025. Colores en 1 día: verde si suben precios, índices y monedas o bajan tasas, spreads y el VIX, rojo al revés.
+
+Gráfico del día
+===============
+Con datos de hoy: Precios de productor (IPP de industrias), noviembre
+Costos importados y precios de productor
+[Gráfico de Chilómetro: Costos importados y precios de productor.]
+Variación en 12 meses. Precios de importación de bienes del Banco Central, llevados a pesos con el dólar promedio de cada trimestre (trimestrales), e IPP de la industria manufacturera del INE (mensual). Detalles en Métodos: https://chilometro.cl/metodos/#comercio-metodo
+- En el 3er trim. 2026, los precios de las importaciones de bienes medidos en pesos subieron 7,1% en 12 meses (+10,2% en dólares, con un dólar 2,8% más barato que un año antes).
+- Los precios de productor de la industria manufacturera subieron 11,4% en los 12 meses a nov 2026.
+- Desde 2020, las dos variaciones se han movido juntas: su correlación entre trimestres es 0,92.
+Ver en Chilómetro: https://chilometro.cl/inflacion/#es-chart-ppi-imports
+
+Hoy se publicó
+==============
+
+Precios de productor (IPP de industrias), noviembre
+INE, jueves 24 dic, 9:00
+Dato: +19,7% a/a, −4,3% en el mes
+Antes (octubre): +24,0% a/a, +2,8% en el mes
+https://chilometro.cl/inflacion/#es-chart-ppi
+
+Antes: la cifra de la misma serie en el período anterior, que se indica junto a ella, con las revisiones que tenga a la fecha. Cada título y cada cifra abren su gráfico en Chilómetro.
+
+Próximas publicaciones
+======================
+
+miércoles 30 dic, 8:30
+Encuesta de Operadores Financieros (EOF) post RPM diciembre
+Banco Central. Antes: IPC de diciembre −0,1%, TPM en la próxima reunión 4,50% (10 dic).
+
+miércoles 30 dic, 9:00
+Empleo Nacional, período septiembre – noviembre 2026
+INE. Antes: desocupación 10,0%, +1,6 pp en un año (agosto a octubre).
+
+Hora de Santiago. Encuesta: la mediana de la última encuesta del Banco Central que pregunta por la cifra.
+
+----------
+Recibes Cierre de mercados porque te suscribiste en Chilómetro.
+Darte de baja de este correo: {{unsubscribe_list_url}}
+Darte de baja de todos los correos de Chilómetro: {{unsubscribe_all_url}}
+Cambiar tus correos y el idioma: {{manage_url}}
+
+Escrito con IA a partir de datos públicos y de las notas enlazadas, sin revisión humana antes del envío. Puede contener errores. Para corregir algo, responde este correo.
+
+Fuentes: Banco Central de Chile, INE, Cochilco, Bolsa de Santiago, Banco Central de Reserva del Perú, Tesoro y Reserva Federal de Estados Unidos, Cboe y S&P Dow Jones Indices, y para las noticias cada medio enlazado. Las transformaciones son de Chilómetro. No es asesoría financiera.
+
+Chilómetro es un proyecto de Hriday Karnani.
+
+¿Te lo reenviaron? Suscríbete en Chilómetro: https://chilometro.cl/correo/

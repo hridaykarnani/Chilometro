@@ -1,0 +1,98 @@
+Chilómetro, Metrics of the Chilean economy
+
+Market close
+Thursday, December 24, 2026
+Read on the web: https://chilometro.cl/correo/cierre/2026-12-24/en/
+
+The observed dollar fell 0.2%, to $1,015.18. The IPSA rose 0.2% and copper 0.9%.
+
+Today's news
+============
+Summarized with AI, with a link to each story
+
+- The Santiago exchange closed at 1 p.m. for Christmas Eve and traded less than a third of its usual volume. The IPSA rose 0.2% to 10,539.80, and LATAM Airlines gained 2% after oil's recent fall. Diario Financiero: https://www.df.cl/mercados/bolsa-monedas/bolsas-hoy-igwkw
+- The dollar closed at $1,015.50, about $2 above Wednesday, and ended the week higher after two weeks of declines. Renta4 put it down to hedging before the long weekend. La Tercera: https://www.latercera.com/pulso/noticia/el-valor-del-dolar-en-chile-el-24-de-diciembre-de-2026/
+- In London, copper had its best week since October. Anglo American extended the suspension at its Los Bronces mine by 15 business days, and the United States and China extended their trade truce to July. Reuters: https://es-us.noticias.yahoo.com/cobre-registra-semana-meses-freno-181203091.html
+- In New York, in a session shortened for Christmas Eve, the S&P 500 rose 0.7%, the Dow 0.9% and the Nasdaq 0.6%, led by Nvidia, Oracle and Microsoft, feeding hopes of a year-end rally. CNBC: https://www.cnbc.com/2026/12/23/stock-market-today-live-updates.html
+
+Markets
+=======
+
+Chile (Last, 1 day, 1 week, Year)
+Dollar, stocks and copper
+  Observed dollar: $1,015.18, −0.2%, +0.2%, +11.9%
+  IPSA: 10,539.80, +0.2%, −0.9%, +0.6%
+  Copper, US$ per pound: 5.42, +0.9%, +0.4%, −4.5%
+Rates and risk
+  Monetary policy rate: 4.75%, 0 bp, 0 bp, +25 bp
+  360-day swap: 5.06%, 0 bp, 0 bp, +74 bp
+  2-year swap: 5.32%, −2 bp, +2 bp, +83 bp
+  10-year peso bond (Dec 23): 6.11%, +4 bp, +9 bp, +70 bp
+  10-year UF bond, real (Dec 23): 2.76%, +3 bp, +2 bp, +43 bp
+  10-year inflation compensation (Dec 23): 3.35%, +3 bp, +7 bp, +27 bp
+  Sovereign risk, EMBI (Dec 22): 117 bp, 0 bp, −9 bp, +27 bp
+
+World (Last, 1 day, 1 week, Year)
+Stocks and volatility
+  S&P 500 (Dec 23): 7,378.44, +0.8%, +5.8%, +7.8%
+  Volatility, VIX: 14.8, −0.9 pts, −5.6 pts, −0.1 pts
+US rates
+  2-year Treasury: 4.85%, −1 bp, +4 bp, +138 bp
+  10-year Treasury: 5.04%, +1 bp, +5 bp, +86 bp
+Currencies
+  Broad dollar, Fed index: 125.3, −0.2%, −0.3%, +4.7%
+  Euro, US$ per euro: 1.0709, +0.3%, 0.0%, −8.9%
+Commodities
+  Gold, US$ per ounce: 3,632, +0.8%, −1.8%, −16.9%
+  WTI oil, US$ per barrel (Dec 22): 86.64, +2.6%, +11.5%, +49.9%
+
+Each row opens its chart on Chilómetro. Last value at the close on Thursday, December 24, except where a date in brackets gives the market's day. Observed dollar and euro: the rates the Banco Central computed from that day's trades, which apply on Monday, December 28. IPSA: official close in the Santiago exchange's bulletin. Copper: London Metal Exchange cash price, from Cochilco's La Rueda. Bonds: the Banco Central posts their yields the next day. EMBI: JP Morgan's, which Peru's central bank posts one or two business days later. Treasuries: the US Treasury's daily yield curve. Broad dollar: the Federal Reserve's broad index, published on Mondays, carried day by day by Chilómetro with its weights and the Banco Central's parities. Gold: the Banco Central dates it the next business day. Oil: the WTI spot price at Cushing, which the US EIA posts once a week, so it usually carries a date. News reports quote the dollar's last trade of the day, which can move differently from the observed rate. 1 day: against the value before. 1 week: against the value seven days earlier. Year: against the last value of 2025. Colors in 1 day: green when prices, indices and currencies rise or rates, spreads and the VIX fall, red the other way.
+
+Chart of the day
+================
+With today's data: Producer prices (industry PPI), November
+Import costs and producer prices
+[Chilómetro chart: Import costs and producer prices.]
+12-month change. The Banco Central's goods import prices, turned into pesos with each quarter's average dollar (quarterly), and INE's manufacturing PPI (monthly). Details in Methods: https://chilometro.cl/metodos/?lang=en#en-comercio-metodo
+- In Q3 2026, goods import prices measured in pesos rose 7.1% over 12 months (+10.2% in dollars, with the dollar 2.8% cheaper in pesos than a year earlier).
+- Manufacturing producer prices rose 11.4% in the 12 months to Nov 2026.
+- Since 2020 the two have moved together: their correlation across quarters is 0.92.
+See it on Chilómetro: https://chilometro.cl/inflacion/?lang=en#en-chart-ppi-imports
+
+Out today
+=========
+
+Producer prices (industry PPI), November
+INE, Thursday, Dec 24, 9:00
+Figure: +19.7% y/y, −4.3% in the month
+Before (October): +24.0% y/y, +2.8% in the month
+https://chilometro.cl/inflacion/?lang=en#en-chart-ppi
+
+Before: the same series' figure for the previous period, named next to it, with any revisions to date. Each title and figure opens its chart on Chilómetro.
+
+Coming up
+=========
+
+Wednesday, Dec 30, 8:30
+Encuesta de Operadores Financieros (EOF) post RPM diciembre
+Banco Central. Before: December CPI −0.1%, TPM at the next meeting 4.50% (Dec 10).
+
+Wednesday, Dec 30, 9:00
+Empleo Nacional, período septiembre – noviembre 2026
+INE. Before: unemployment 10.0%, +1.6 pp in a year (August to October).
+
+Santiago time. Survey: the median of the Banco Central's latest survey that asks about the figure.
+
+----------
+You get Market close because you subscribed on Chilómetro.
+Unsubscribe from this email: {{unsubscribe_list_url}}
+Unsubscribe from all Chilómetro emails: {{unsubscribe_all_url}}
+Change your emails and language: {{manage_url}}
+
+Written with AI from public data and the linked stories, without human review before sending. It may contain mistakes. To correct something, reply to this email.
+
+Sources: Banco Central de Chile, INE, Cochilco, Santiago exchange, Banco Central de Reserva del Perú, US Treasury and Federal Reserve, Cboe and S&P Dow Jones Indices, and for the news each linked outlet. Transformations are Chilómetro's. Not financial advice.
+
+Chilómetro is a project by Hriday Karnani.
+
+Forwarded to you? Subscribe on Chilómetro: https://chilometro.cl/correo/
