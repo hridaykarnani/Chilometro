@@ -1,0 +1,42 @@
+{
+  "kind": "cierre",
+  "issue": "2026-12-29",
+  "built": "2026-12-29T23:13:27+00:00",
+  "data_as_of": "2026-12-29T22:49:05+00:00",
+  "subject": {
+    "es": "Cierre del martes 29 dic: dólar observado $1.021,95 (+0,3%), S&P 500 −0,3%",
+    "en": "Close for Tuesday, Dec 29: observed dollar $1,021.95 (+0.3%), S&P 500 −0.3%"
+  },
+  "preheader": {
+    "es": "El dólar observado subió 0,3%, a $1.021,95. El cobre bajó 0,2% y el S&P 500, 0,3%.",
+    "en": "The observed dollar rose 0.3%, to $1,021.95. Copper fell 0.2% and the S&P 500 0.3%."
+  },
+  "web": {
+    "es": "https://chilometro.cl/correo/cierre/2026-12-29/",
+    "en": "https://chilometro.cl/correo/cierre/2026-12-29/en/"
+  },
+  "charts": {
+    "es": [
+      "chart-policy-path"
+    ],
+    "en": [
+      "chart-policy-path"
+    ]
+  },
+  "releases": {
+    "es": [],
+    "en": []
+  },
+  "news": {
+    "es": 4,
+    "en": 4
+  },
+  "press": {
+    "sp500": "AP"
+  },
+  "checks": {
+    "es": [],
+    "en": []
+  },
+  "sent": false
+}

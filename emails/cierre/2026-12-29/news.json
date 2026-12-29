@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "scope": "chile",
+      "es": "El IPSA se estabilizó en 10.526,95 puntos, con bajos montos transados, tras un lunes con pérdidas. La Bolsa de Santiago cierra temprano el miércoles y no opera el jueves, feriado bancario.",
+      "en": "The IPSA steadied at 10,526.95 on thin trading, after Monday's losses. The Santiago exchange closes early on Wednesday and is shut on Thursday, a bank holiday.",
+      "outlet": "Diario Financiero",
+      "url": "https://www.df.cl/mercados/bolsa-monedas/bolsas-hoy-g6ui7",
+      "figures": {"es": ["10.526,95"], "en": ["10,526.95"]}
+    },
+    {
+      "scope": "chile",
+      "es": "En la tarde, el dólar se cotizaba en $1.023,09, $5,81 sobre el cierre del lunes, y el cobre Comex recuperaba 0,7%.",
+      "en": "In the afternoon the dollar traded at $1,023.09, $5.81 above Monday's close, and Comex copper was up 0.7%.",
+      "outlet": "Diario Financiero",
+      "url": "https://www.df.cl/doble-click/lo-que-debes-saber-a-esta-hora-de-la-tarde-ijzhr",
+      "figures": {"es": ["$1.023,09", "$5,81", "0,7%"], "en": ["$1,023.09", "$5.81", "0.7%"]}
+    },
+    {
+      "scope": "chile",
+      "es": "El dólar iba camino a su tercera alza seguida por el temor ante el ataque de Estados Unidos contra Cuba, y el cobre subía por la paralización de la mina Los Bronces, de Anglo American, y la caída de los inventarios en China.",
+      "en": "The dollar was heading for a third straight rise on fear over the US attack on Cuba, and copper gained on the stoppage at Anglo American's Los Bronces mine and falling inventories in China.",
+      "outlet": "La Tercera",
+      "url": "https://www.latercera.com/pulso/noticia/el-valor-del-dolar-en-chile-el-29-de-diciembre-de-2026/",
+      "figures": {"es": [], "en": []}
+    },
+    {
+      "scope": "mundo",
+      "es": "En Nueva York, el S&P 500 cayó 0,3%, a 7.393,40 puntos, el Dow Jones 0,1% y el Nasdaq 0,6%, porque un nuevo retroceso de las grandes tecnológicas pesó más que las alzas en el resto del mercado. Cerca del 58% de las acciones del S&P 500 bajaron, subieron las tasas del Tesoro y cayó el petróleo.",
+      "en": "In New York, the S&P 500 fell 0.3% to 7,393.40, the Dow 0.1% and the Nasdaq 0.6%, as another pullback in Big Tech outweighed gains elsewhere in the market. Roughly 58% of S&P 500 stocks fell, Treasury yields rose and oil fell.",
+      "outlet": "AP",
+      "url": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-213323473.html",
+      "figures": {"es": ["500", "0,3%", "7.393,40", "0,1%", "0,6%", "58%"], "en": ["500", "0.3%", "7,393.40", "0.1%", "0.6%", "58%"]}
+    }
+  ],
+  "closes": {
+    "sp500": {"value": 7393.4, "change": -0.3, "outlet": "AP", "url": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-213323473.html"}
+  }
+}
