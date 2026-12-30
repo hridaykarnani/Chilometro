@@ -1,0 +1,108 @@
+Chilómetro, Metrics of the Chilean economy
+
+Market close
+Wednesday, December 30, 2026
+Read on the web: https://chilometro.cl/correo/cierre/2026-12-30/en/
+
+The observed dollar rose 0.4%, to $1,025.86. Copper rose 0.5%, while the S&P 500 fell 0.8%.
+
+Today's news
+============
+Summarized with AI, with a link to each story
+
+- In its last session of the year, which ended at 1:05 p.m., the Santiago exchange rose with global stocks: shortly before the close the IPSA was up 0.4% at 10,571.92, led by Pampa, Bci and ILC. It ends the year almost flat in pesos and down nearly 12% in dollars. Diario Financiero: https://www.df.cl/mercados/bolsa-monedas/bolsas-hoy-8vjwd
+- The dollar opened $3.2 higher at $1,029.3, on light global dollar buying ahead of New Year, despite Chile's improved terms of trade. It is up more than $120 this year, or 13.8%. Diario Financiero: https://www.df.cl/mercados/bolsa-monedas/dolar-hoy-7exsz
+- At 2:30 p.m. the dollar traded at $1,024.6, $1.8 below Tuesday's close, and copper on the London Metal Exchange was up 1% at US$5.46 a pound. Diario Financiero: https://www.df.cl/doble-click/lo-que-debes-saber-a-esta-hora-de-la-tarde-2aela
+- In New York, stocks fell for a third straight day in broad selling led by tech: the S&P 500 lost 0.8% to 7,331.44, the Dow 1% and the Nasdaq 0.8%. Nvidia slid 2.5% and Alphabet 1.2%. Volume was light, Treasury yields mostly eased and oil fell. AP: https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-214225572.html
+
+Markets
+=======
+
+Chile (Last, 1 day, 1 week, Year)
+Dollar, stocks and copper
+  Observed dollar: $1,025.86, +0.4%, +0.9%, +13.1%
+  IPSA (Dec 29): 10,526.95, −0.1%, +0.1%, +0.4%
+  Copper, US$ per pound: 5.44, +0.5%, +1.2%, −4.2%
+Rates and risk
+  Monetary policy rate: 4.75%, 0 bp, 0 bp, +25 bp
+  360-day swap: 5.10%, +2 bp, +3 bp, +78 bp
+  2-year swap: 5.35%, +3 bp, +1 bp, +85 bp
+  10-year peso bond (Dec 29): 6.12%, +1 bp, +5 bp, +71 bp
+  10-year UF bond, real (Dec 29): 2.74%, −1 bp, +1 bp, +41 bp
+  10-year inflation compensation (Dec 29): 3.38%, +2 bp, +6 bp, +30 bp
+  Sovereign risk, EMBI (Dec 29): 232 bp, +1 bp, +1 bp, −11 bp
+
+World (Last, 1 day, 1 week, Year)
+Stocks and volatility
+  S&P 500 (per AP): 7,331.44, −0.8%, −0.6%, +7.1%
+  Volatility, VIX (Dec 29): 15.6, +0.1 pts, −1.8 pts, +0.6 pts
+US rates
+  2-year Treasury: 4.83%, −2 bp, −3 bp, +136 bp
+  10-year Treasury: 5.06%, −1 bp, +3 bp, +88 bp
+Currencies
+  Broad dollar, Fed index: 126.1, +0.2%, +0.3%, +5.3%
+  Euro, US$ per euro: 1.0600, −0.3%, −0.7%, −9.8%
+Commodities
+  Gold, US$ per ounce: 3,518, −1.0%, −2.4%, −19.5%
+  WTI oil, US$ per barrel (Dec 22): 86.64, +2.6%, +11.5%, +49.9%
+
+Each row opens its chart on Chilómetro. Last value at the close on Wednesday, December 30, except where a date in brackets gives the market's day. Observed dollar and euro: the rates the Banco Central computed from that day's trades, which apply on Monday, January 4. IPSA: official close in the Santiago exchange's bulletin. Copper: London Metal Exchange cash price, from Cochilco's La Rueda. Bonds: the Banco Central posts their yields the next day. EMBI: JP Morgan's, which Peru's central bank posts one or two business days later. Treasuries: the US Treasury's daily yield curve. Broad dollar: the Federal Reserve's broad index, published on Mondays, carried day by day by Chilómetro with its weights and the Banco Central's parities. Gold: the Banco Central dates it the next business day. Oil: the WTI spot price at Cushing, which the US EIA posts once a week, so it usually carries a date. Per an outlet: the day's close as that outlet reported it, until the official figure comes in. News reports quote the dollar's last trade of the day, which can move differently from the observed rate. 1 day: against the value before. 1 week: against the value seven days earlier. Year: against the last value of 2025. Colors in 1 day: green when prices, indices and currencies rise or rates, spreads and the VIX fall, red the other way.
+
+Chart of the day
+================
+With today's data: Employment survey, September to November
+Labor market flows
+[Chilómetro chart: Labor market flows.]
+People who went from a job to unemployment, and from unemployment to a job, between two quarters three months apart, in thousands. Chilómetro follows the same people in INE's employment survey. Details in Methods: https://chilometro.cl/metodos/?lang=en#en-trabajo-metodo
+- Between Jun–Aug 2026 and Sep–Nov 2026, 3.5% of the employed became unemployed and 6.1% left the labor force, while 38.1% of the unemployed found a job.
+- That is about 324 thousand people who went from a job to unemployment and about 377 thousand who went the other way.
+- Among unemployed women, 34.6% found a job. Among men, 41.2%.
+See it on Chilómetro: https://chilometro.cl/empleo/?lang=en#en-chart-flows-levels
+
+Out today
+=========
+
+Employment survey, September to November
+INE, Wednesday, Dec 30, 9:00
+Figure: unemployment 9.7%, +1.3 pp in a year
+Before (August to October): unemployment 10.0%, +1.6 pp in a year
+https://chilometro.cl/empleo/?lang=en#en-chart-unemployment-both
+
+Financial Traders' Survey, Dec 30
+Banco Central, Wednesday, Dec 30, 8:30
+Figure: December CPI 0.0%, TPM at the next meeting 5.00%
+Before (Dec 10): December CPI −0.1%, TPM at the next meeting 4.50%
+https://chilometro.cl/mercados/?lang=en#en-chart-policy-path
+
+Before: the same series' figure for the previous period, named next to it, with any revisions to date. Each title and figure opens its chart on Chilómetro.
+
+Coming up
+=========
+
+Thursday, Dec 31, 9:00
+Permisos de Edificación Autorizada, período noviembre 2026
+INE. Before: 8,365 dwellings, +1.3% y/y (October).
+
+Thursday, Dec 31, 9:00
+Índice de Producción Industrial (IPI), período noviembre 2026
+INE. Before: −3.3% y/y, mining −5.9%, manufacturing −2.1% (October).
+
+Thursday, Dec 31, 9:00
+Índices de Actividad del Comercio (IAC), período noviembre 2026
+INE. Before: −1.7% y/y, supermarkets +0.1% (October).
+
+Santiago time. Survey: the median of the Banco Central's latest survey that asks about the figure.
+
+----------
+You get Market close because you subscribed on Chilómetro.
+Unsubscribe from this email: {{unsubscribe_list_url}}
+Unsubscribe from all Chilómetro emails: {{unsubscribe_all_url}}
+Change your emails and language: {{manage_url}}
+
+Written with AI from public data and the linked stories, without human review before sending. It may contain mistakes. To correct something, reply to this email.
+
+Sources: Banco Central de Chile, INE, Cochilco, Santiago exchange, Banco Central de Reserva del Perú, US Treasury and Federal Reserve, Cboe and S&P Dow Jones Indices, and for the news each linked outlet. Transformations are Chilómetro's. Not financial advice.
+
+Chilómetro is a project by Hriday Karnani.
+
+Forwarded to you? Subscribe on Chilómetro: https://chilometro.cl/correo/

@@ -1,0 +1,56 @@
+{
+  "items": [
+    {
+      "scope": "chile",
+      "es": "En su última sesión del año, que terminó a las 13:05, la Bolsa de Santiago subió junto con las bolsas globales: poco antes del cierre el IPSA ganaba 0,4%, a 10.571,92 puntos, con alzas de Pampa, Bci e ILC. Termina el año casi sin cambio en pesos y con una baja cercana a 12% en dólares.",
+      "en": "In its last session of the year, which ended at 1:05 p.m., the Santiago exchange rose with global stocks: shortly before the close the IPSA was up 0.4% at 10,571.92, led by Pampa, Bci and ILC. It ends the year almost flat in pesos and down nearly 12% in dollars.",
+      "outlet": "Diario Financiero",
+      "url": "https://www.df.cl/mercados/bolsa-monedas/bolsas-hoy-8vjwd",
+      "figures": {
+        "es": ["13:05", "0,4%", "10.571,92", "12%"],
+        "en": ["1:05 p.m.", "0.4%", "10,571.92", "12%"]
+      }
+    },
+    {
+      "scope": "chile",
+      "es": "El dólar abrió con un alza de $3,2, a $1.029,3, por leves compras globales de la divisa antes de Año Nuevo, pese a la mejora de los términos de intercambio de Chile. En el año acumula un alza de más de $120, un 13,8%.",
+      "en": "The dollar opened $3.2 higher at $1,029.3, on light global dollar buying ahead of New Year, despite Chile's improved terms of trade. It is up more than $120 this year, or 13.8%.",
+      "outlet": "Diario Financiero",
+      "url": "https://www.df.cl/mercados/bolsa-monedas/dolar-hoy-7exsz",
+      "figures": {
+        "es": ["$3,2", "$1.029,3", "$120", "13,8%"],
+        "en": ["$3.2", "$1,029.3", "$120", "13.8%"]
+      }
+    },
+    {
+      "scope": "chile",
+      "es": "A las 14:30, el dólar cotizaba en $1.024,6, $1,8 bajo el cierre del martes, y el cobre en la Bolsa de Metales de Londres subía 1%, a US$5,46 por libra.",
+      "en": "At 2:30 p.m. the dollar traded at $1,024.6, $1.8 below Tuesday's close, and copper on the London Metal Exchange was up 1% at US$5.46 a pound.",
+      "outlet": "Diario Financiero",
+      "url": "https://www.df.cl/doble-click/lo-que-debes-saber-a-esta-hora-de-la-tarde-2aela",
+      "figures": {
+        "es": ["14:30", "$1.024,6", "$1,8", "1%", "US$5,46"],
+        "en": ["2:30 p.m.", "$1,024.6", "$1.8", "1%", "US$5.46"]
+      }
+    },
+    {
+      "scope": "mundo",
+      "es": "En Nueva York, las acciones cayeron por tercer día seguido, con ventas amplias encabezadas por las tecnológicas: el S&P 500 bajó 0,8%, a 7.331,44 puntos, el Dow Jones 1% y el Nasdaq 0,8%. Nvidia cedió 2,5% y Alphabet 1,2%. El volumen fue bajo, las tasas del Tesoro bajaron en su mayoría y el petróleo cayó.",
+      "en": "In New York, stocks fell for a third straight day in broad selling led by tech: the S&P 500 lost 0.8% to 7,331.44, the Dow 1% and the Nasdaq 0.8%. Nvidia slid 2.5% and Alphabet 1.2%. Volume was light, Treasury yields mostly eased and oil fell.",
+      "outlet": "AP",
+      "url": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-214225572.html",
+      "figures": {
+        "es": ["500", "0,8%", "7.331,44", "1%", "2,5%", "1,2%"],
+        "en": ["500", "0.8%", "7,331.44", "1%", "2.5%", "1.2%"]
+      }
+    }
+  ],
+  "closes": {
+    "sp500": {
+      "value": 7331.44,
+      "change": -0.8,
+      "outlet": "AP",
+      "url": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-214225572.html"
+    }
+  }
+}
