@@ -2,6 +2,6 @@
  "source": "FRED (European Central Bank)",
  "series": "ECBDFR",
  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=ECBDFR",
- "updated": "2026-12-29T20:00:24+00:00",
- "rows": 10225
+ "updated": "2026-12-30T14:21:11+00:00",
+ "rows": 10226
 }

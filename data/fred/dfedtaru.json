@@ -2,6 +2,6 @@
  "source": "FRED (Federal Reserve)",
  "series": "DFEDTARU",
  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU",
- "updated": "2026-12-29T20:00:24+00:00",
- "rows": 6588
+ "updated": "2026-12-30T14:21:11+00:00",
+ "rows": 6589
 }
