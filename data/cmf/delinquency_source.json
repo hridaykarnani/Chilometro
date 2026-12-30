@@ -288,6 +288,11 @@
       "month": "2026-10",
       "sha256": "909a3d4a6cfdc234593ad0d49bfc01d0e521198ccb363436c8c93cb4a488a088",
       "url": "https://www.cmfchile.cl/portal/estadisticas/626/articles-115278_recurso_1.xlsx?ts=1796041214"
+    },
+    "2026-11": {
+      "month": "2026-11",
+      "sha256": "13aa47a5c2ded2c42e5332ad357ff816cb1a50fddfc36078633fe35ffe1588d1",
+      "url": "https://www.cmfchile.cl/portal/estadisticas/626/articles-115921_recurso_1.xlsx?ts=1798641040"
     }
   }
 }
