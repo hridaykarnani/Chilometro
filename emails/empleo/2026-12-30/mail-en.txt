@@ -1,0 +1,70 @@
+Chilómetro, Metrics of the Chilean economy
+
+On release: Jobs
+Jobs, September to November
+Wednesday, December 30, 2026
+Read on the web: https://chilometro.cl/correo/empleo/2026-12-30/en/
+
+The unemployment rate was 9.7% in the September to November quarter, 1.3 points higher than a year earlier. Employment grew 0.3% over 12 months, 32 thousand people more, and the labor force grew 1.7%. Seasonally adjusted, the rate was 9.8%, against 9.9% in Aug–Oct 2026.
+
+Released by INE at 9:00 a.m.
+The figures
+===========
+(Sep–Nov 2026, Sep–Nov 2025, Change)
+
+Unemployment rate: 9.7%, 8.4%, +1.3 pp
+Unemployment rate, seasonally adjusted: 9.8%, 8.6%, +1.2 pp
+Employed, thousands: 9,434, 9,402, +0.3%
+Labor force, thousands: 10,442, 10,266, +1.7%
+
+Moving quarters, against the same quarter a year earlier, as INE compares them. Rates have one decimal and their changes are the difference of the published figures, as INE reports them. Employment and the labor force change in percent.
+
+In charts
+=========
+
+Employment by category
+[Chilómetro chart: Employment by category.]
+12-month change in the number employed, in thousands, and what each category adds: employees, self-employed, employers, domestic workers and unpaid family workers.
+- In Sep–Nov 2026, against a year earlier, the number of wage earners fell by 66 thousand and that of own-account workers rose by 117 thousand.
+- Adding employers, domestic service and unpaid family workers, employment rose by 32 thousand.
+See it on Chilómetro: https://chilometro.cl/empleo/?lang=en#en-chart-employment-category
+
+Unemployment by age
+[Chilómetro chart: Unemployment by age.]
+Unemployment rate at ages 15 to 24 and 25 to 54, not seasonally adjusted. INE's National Employment Survey.
+- In Sep–Nov 2026, the unemployment rate of young people aged 15 to 24 was 25.1% (+3.7 pp over the year), against 9.0% among people aged 25 to 54.
+See it on Chilómetro: https://chilometro.cl/empleo/?lang=en#en-chart-unemployment-age
+
+Rise in unemployment from its low
+[Chilómetro chart: Rise in unemployment from its low.]
+INE's seasonally adjusted unemployment rate minus its low of the previous 12 months, in percentage points, as in the US Sahm rule. Details in Methods: https://chilometro.cl/metodos/?lang=en#en-trabajo-metodo
+- The seasonally adjusted unemployment rate for Sep–Nov 2026 (9.8%) is 1.3 points above its low of the previous 12 months (8.5%, Oct–Dec 2025).
+- It is the largest rise since Aug–Oct 2026.
+- In the United States, the Sahm rule links rises of 0.5 points or more with the start of recessions. The indicator is above that threshold.
+See it on Chilómetro: https://chilometro.cl/empleo/?lang=en#en-chart-unemployment-rise
+
+Our reading (Written with AI from this email's figures)
+===========
+
+Unemployment rose over the year because the labor force, those working plus those looking for work, grew faster than employment: 1.7% against 0.3%. The gain in employment came from own-account work, which added 117 thousand people from Sep–Nov 2025, more than the total rise of 32 thousand, while the number of wage earners fell by 66 thousand.
+
+Despite its slight fall from Aug–Oct 2026, the seasonally adjusted rate stood 1.2 points above a year earlier and 1.3 points above its low of the previous 12 months (8.5%, Oct–Dec 2025), more than the Sahm rule's 0.5-point threshold.
+
+By age, unemployment among young people aged 15 to 24 rose more than the total: 3.7 points over the year, to 25.1%. Among people aged 25 to 54, the rate was 9.0%.
+
+Next release: Friday, January 29, 2027, 9:00 a.m. Santiago time.
+More on jobs on Chilómetro: https://chilometro.cl/empleo/?lang=en
+
+----------
+You get On release: Jobs because you subscribed on Chilómetro.
+Unsubscribe from this email: {{unsubscribe_list_url}}
+Unsubscribe from all Chilómetro emails: {{unsubscribe_all_url}}
+Change your emails and language: {{manage_url}}
+
+The figures, the table and the charts come from Chilómetro's code and public data. The reading is written with AI from those figures, without human review before sending. It may contain mistakes. To correct something, reply to this email.
+
+Sources: INE and Banco Central de Chile. Transformations are Chilómetro's. Not financial advice.
+
+Chilómetro is a project by Hriday Karnani.
+
+Forwarded to you? Subscribe on Chilómetro: https://chilometro.cl/correo/

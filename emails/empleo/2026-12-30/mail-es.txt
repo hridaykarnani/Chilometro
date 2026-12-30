@@ -1,0 +1,70 @@
+Chilómetro, Métricas de la economía chilena
+
+Al publicarse: Empleo
+Empleo, septiembre a noviembre
+Miércoles 30 de diciembre de 2026
+Leer en la web: https://chilometro.cl/correo/empleo/2026-12-30/
+
+La tasa de desocupación fue 9,7% en el trimestre de septiembre a noviembre, 1,3 puntos más que un año antes. Los ocupados aumentaron 0,3% en 12 meses, 32 mil personas más, y la fuerza de trabajo creció 1,7%. Desestacionalizada, la tasa fue 9,8%, frente a 9,9% en ago–oct 2026.
+
+Publicado por el INE a las 9:00.
+Las cifras
+==========
+(sept–nov 2026, sept–nov 2025, Cambio)
+
+Tasa de desocupación: 9,7%, 8,4%, +1,3 pp
+Tasa de desocupación desestacionalizada: 9,8%, 8,6%, +1,2 pp
+Ocupados, miles: 9.434, 9.402, +0,3%
+Fuerza de trabajo, miles: 10.442, 10.266, +1,7%
+
+Trimestres móviles, frente al mismo trimestre de un año antes, como los compara el INE. Las tasas van con un decimal y sus cambios son la diferencia de las cifras publicadas, como los informa el INE. Los ocupados y la fuerza de trabajo cambian en porcentaje.
+
+En gráficos
+===========
+
+Ocupados por categoría
+[Gráfico de Chilómetro: Ocupados por categoría.]
+Cambio en 12 meses del número de ocupados, en miles, y lo que aporta cada categoría: asalariados, cuenta propia, empleadores, servicio doméstico y familiares no remunerados.
+- En sept–nov 2026, frente a un año antes, el número de asalariados disminuyó en 66 mil personas y el de trabajadores por cuenta propia aumentó en 117 mil personas.
+- Sumando empleadores, servicio doméstico y familiares no remunerados, la ocupación aumentó en 32 mil personas.
+Ver en Chilómetro: https://chilometro.cl/empleo/#es-chart-employment-category
+
+Desocupación por edad
+[Gráfico de Chilómetro: Desocupación por edad.]
+Tasa de desocupación de 15 a 24 años y de 25 a 54 años, sin desestacionalizar. Encuesta Nacional de Empleo del INE.
+- En sept–nov 2026, la tasa de desocupación de los jóvenes de 15 a 24 años fue 25,1% (+3,7 pp en un año), frente a 9,0% entre las personas de 25 a 54 años.
+Ver en Chilómetro: https://chilometro.cl/empleo/#es-chart-unemployment-age
+
+Alza de la desocupación desde su mínimo
+[Gráfico de Chilómetro: Alza de la desocupación desde su mínimo.]
+Tasa de desocupación desestacionalizada del INE menos su mínimo de los 12 meses anteriores, en puntos porcentuales, como en la regla de Sahm de Estados Unidos. Detalles en Métodos: https://chilometro.cl/metodos/#trabajo-metodo
+- La tasa de desocupación desestacionalizada de sept–nov 2026 (9,8%) está 1,3 puntos sobre su mínimo de los 12 meses anteriores (8,5%, oct–dic 2025).
+- Es el alza más grande desde ago–oct 2026.
+- En Estados Unidos, la regla de Sahm asocia alzas de 0,5 puntos o más con el comienzo de las recesiones. El indicador está por sobre ese umbral.
+Ver en Chilómetro: https://chilometro.cl/empleo/#es-chart-unemployment-rise
+
+Lectura (Escrita con IA a partir de las cifras de este correo)
+=======
+
+La desocupación subió en el año porque la fuerza de trabajo, que suma a quienes trabajan y a quienes buscan empleo, creció más que los ocupados: 1,7% frente a 0,3%. El aumento de los ocupados vino del trabajo por cuenta propia, que sumó 117 mil personas frente a sept–nov 2025, más que el alza total de 32 mil, mientras los asalariados disminuyeron en 66 mil.
+
+Pese a su leve baja frente a ago–oct 2026, la tasa desestacionalizada quedó 1,2 puntos por sobre la de un año antes y 1,3 puntos por sobre su mínimo de los 12 meses anteriores (8,5%, oct–dic 2025), más que el umbral de 0,5 puntos de la regla de Sahm.
+
+Por edad, la desocupación de los jóvenes de 15 a 24 años subió más que la total: 3,7 puntos en un año, a 25,1%. Entre las personas de 25 a 54 años, la tasa fue 9,0%.
+
+Próxima publicación: viernes 29 de enero de 2027, 9:00, hora de Santiago.
+Todo sobre empleo en Chilómetro: https://chilometro.cl/empleo/
+
+----------
+Recibes Al publicarse: Empleo porque te suscribiste en Chilómetro.
+Darte de baja de este correo: {{unsubscribe_list_url}}
+Darte de baja de todos los correos de Chilómetro: {{unsubscribe_all_url}}
+Cambiar tus correos y el idioma: {{manage_url}}
+
+Las cifras, la tabla y los gráficos los escribe el código de Chilómetro a partir de datos públicos. La lectura está escrita con IA a partir de esas cifras, sin revisión humana antes del envío. Puede contener errores. Para corregir algo, responde este correo.
+
+Fuentes: INE y Banco Central de Chile. Las transformaciones son de Chilómetro. No es asesoría financiera.
+
+Chilómetro es un proyecto de Hriday Karnani.
+
+¿Te lo reenviaron? Suscríbete en Chilómetro: https://chilometro.cl/correo/
