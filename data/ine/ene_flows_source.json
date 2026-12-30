@@ -1,5 +1,5 @@
 {
- "retrieved_at": "2026-12-29T22:06:25+00:00",
+ "retrieved_at": "2026-12-30T12:22:53+00:00",
  "format": 3,
  "files": {
   "2019-08": {
@@ -142,20 +142,20 @@
    "bytes": 39704972,
    "sha256": "fc30d7a58d5915d85d4889e08b3a21354a5a34eeacf710c4ea614c6e7a2db993"
   },
-  "2026-06": {
-   "url": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/bbdd/2026/csv/ene-2026-06-mjj.csv?sfvrsn=ceaec7e6_6&download=true",
-   "bytes": 39368428,
-   "sha256": "7f962c9bc022fa59c15b3a85d32adff053ac41120ef695fe8f63c48750c612d2"
+  "2026-07": {
+   "url": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/bbdd/2026/csv/ene-2026-07-jja.csv?sfvrsn=78a9dc41_6&download=true",
+   "bytes": 39195464,
+   "sha256": "9568b8e5748e71d76198ebc302ca26b04988bce4d3bacb4df94d6db988eab2bf"
   },
   "2026-08": {
    "url": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/bbdd/2026/csv/ene-2026-08-jas.csv?sfvrsn=11d31bf4_6&download=true",
    "bytes": 38984699,
    "sha256": "480e376d0f44ee05b2da0e25c1c106291fcb38621605c017736c9c0fe85ccaff"
   },
-  "2026-09": {
-   "url": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/bbdd/2026/csv/ene-2026-09-aso.csv?sfvrsn=922daa27_6&download=true",
-   "bytes": 38477914,
-   "sha256": "4b73ea17064f5f7c7ef1930285010a6387cb512ab07f96291facfa749458afea"
+  "2026-10": {
+   "url": "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/bbdd/2026/csv/ene-2026-10-son.csv?sfvrsn=391127f0_5&download=true",
+   "bytes": 38404976,
+   "sha256": "307400b739e95f2140b3025e8966b6add2266e1c1b9c4738c39577ea00e13b6d"
   }
  },
  "unusable": {}
