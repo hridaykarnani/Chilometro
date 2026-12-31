@@ -1,13 +1,9 @@
 {
  "source": "Comisión Chilena del Cobre (Cochilco), La Rueda and the monthly summary of LME prices",
  "format": 2,
- "updated": "2026-12-31T12:20:33+00:00",
- "rows": 759,
+ "updated": "2026-12-31T14:20:13+00:00",
+ "rows": 760,
  "latest_daily_created": [
-  [
-   "2026-12-23",
-   "2026-12-23T10:18:45-03:00"
-  ],
   [
    "2026-12-24",
    "2026-12-24T10:17:44-03:00"
@@ -23,6 +19,10 @@
   [
    "2026-12-30",
    "2026-12-30T10:22:12-03:00"
+  ],
+  [
+   "2026-12-31",
+   "2026-12-31T10:25:13-03:00"
   ]
  ],
  "files": {
@@ -763,6 +763,15 @@
    "read": "2026-12-30T14:21:06+00:00",
    "kind": "diaria",
    "day": "2026-12-30",
+   "ok": true
+  },
+  "https://www.cochilco.cl/web/download/1042/diciembre-2026/17310/rueda-31-12-2026.pdf": {
+   "bytes": 163796,
+   "sha256": "e718298c8fb55dbc1c4e4b157f05ca33998ea5eb944e7b38b00d80d5142d5e17",
+   "created": "2026-12-31T10:25:13-03:00",
+   "read": "2026-12-31T14:20:12+00:00",
+   "kind": "diaria",
+   "day": "2026-12-31",
    "ok": true
   }
  }
