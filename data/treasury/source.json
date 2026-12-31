@@ -1,17 +1,17 @@
 {
  "source": "US Treasury, Daily Treasury Par Yield Curve Rates",
- "updated": "2026-12-30T20:58:43+00:00",
+ "updated": "2026-12-31T19:52:24+00:00",
  "feeds": [
   {
    "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202611",
-   "last_modified": "Thu, 10 Dec 2026 21:03:02 GMT",
+   "last_modified": "Wed, 09 Dec 2026 14:04:47 GMT",
    "days": 19
   },
   {
    "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202612",
-   "last_modified": "Wed, 30 Dec 2026 20:45:02 GMT",
-   "days": 21
+   "last_modified": "Thu, 31 Dec 2026 19:39:32 GMT",
+   "days": 22
   }
  ],
- "rows": 40
+ "rows": 41
 }

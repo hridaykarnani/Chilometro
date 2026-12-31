@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-30T20:58:36+00:00",
+ "updated": "2026-12-31T19:52:17+00:00",
  "urls": [
-  "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD43671XD-PD43663XD-PD43669XD-PD43667XD-PD43665XD-PD43662XD-PD43670XD/json/2016-01-01/2026-12-30",
+  "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD43671XD-PD43663XD-PD43669XD-PD43667XD-PD43665XD-PD43662XD-PD43670XD/json/2016-01-01/2026-12-31",
   "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD38581XD-PD04709XD-PD04715XD-PD04713XD-PD04711XD-PD04708XD-PD38580XD/json/1998-01-01/2016-01-15"
  ],
- "rows": 7561,
+ "rows": 7562,
  "first": "1998-01-01",
- "last": "2026-12-29"
+ "last": "2026-12-30"
 }
