@@ -1,0 +1,44 @@
+{
+  "kind": "empleo",
+  "issue": "2026-12-30",
+  "built": "2027-01-02T17:25:55+00:00",
+  "data_as_of": "2027-01-02T15:43:13+00:00",
+  "subject": {
+    "es": "Empleo, sept–nov 2026: desocupación de 9,7%, +1,3 pp en un año",
+    "en": "Jobs, Sep–Nov 2026: unemployment at 9.7%, +1.3 pp in a year"
+  },
+  "preheader": {
+    "es": "Los ocupados aumentaron 0,3% en 12 meses, 32 mil personas más, y la fuerza de trabajo creció 1,7%.",
+    "en": "Employment grew 0.3% over 12 months, 32 thousand people more, and the labor force grew 1.7%."
+  },
+  "web": {
+    "es": "https://chilometro.cl/correo/empleo/2026-12-30/",
+    "en": "https://chilometro.cl/correo/empleo/2026-12-30/en/"
+  },
+  "charts": {
+    "es": [
+      "chart-employment-category",
+      "chart-unemployment-age",
+      "chart-unemployment-rise"
+    ],
+    "en": [
+      "chart-employment-category",
+      "chart-unemployment-age",
+      "chart-unemployment-rise"
+    ]
+  },
+  "releases": {
+    "es": [],
+    "en": []
+  },
+  "news": {
+    "es": 0,
+    "en": 0
+  },
+  "press": {},
+  "checks": {
+    "es": [],
+    "en": []
+  },
+  "sent": false
+}
