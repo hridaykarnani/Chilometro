@@ -299,14 +299,11 @@ def lede(d: Data, f: F, day, today: dict | None = None, emails_dir=None) -> list
     return [" ".join(out)] if out else []
 
 
-def columns_note(f: F, year_ref: pd.Timestamp, news: bool = False, press: bool = False) -> str:
-    closes = f.t("Según un medio: el cierre del día que informó ese medio, hasta que llegue la cifra oficial. ",
-                 "Per an outlet: the day's close as that outlet reported it, until the official figure comes in. "
-                 ) if press else ""
+def columns_note(f: F, year_ref: pd.Timestamp, news: bool = False) -> str:
     dollar = f.t("Las noticias citan el último precio del dólar en el día, que puede moverse distinto del observado. ",
                  "News reports quote the dollar's last trade of the day, which can move differently from the observed "
                  "rate. ") if news else ""
-    return closes + dollar + f.t(f"1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al "
+    return dollar + f.t(f"1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al "
                f"último dato de {year_ref.year}. Colores en 1 día: verde si suben precios, índices y monedas o bajan "
                f"tasas, spreads y el VIX, rojo al revés.",
                f"1 day: against the value before. 1 week: against the value seven days earlier. Year: against the last "
@@ -536,7 +533,7 @@ def build_close(d: Data, lang: str, day, site=None, emails_dir=None) -> Close:
         news_note=t("Resumidas con IA, con enlace a cada nota", "Summarized with AI, with a link to each story")
         if news else "",
         chile=chile, world=world,
-        markets_note=markets_note(d, f, last_day, year_ref, columns_note(f, year_ref, bool(news), bool(table.press)),
+        markets_note=markets_note(d, f, last_day, year_ref, columns_note(f, year_ref, bool(news)),
                                   table=table, compensation=True),
         pick=chart_of_the_day(d, f, day, releases, _history(day, emails_dir), site),
         releases=releases, also=also, releases_note=releases_note if releases else "",

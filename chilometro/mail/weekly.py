@@ -86,6 +86,7 @@ class MarketRow:
     year: Change
     url: str
     day: Change | None = None  # the change over one day: the evening close's first column (chilometro.mail.close)
+    key: str = ""  # the Market's key
 
 
 @dataclass
@@ -904,6 +905,10 @@ class Table:
     press: dict[str, str] = field(default_factory=dict)  # market key -> outlet of the rows a news report closed
     warnings: list[str] = field(default_factory=list)  # reports' closes left out, and why
 
+    def keys(self) -> set[str]:
+        """The keys of the markets the tables show."""
+        return {r.key for g in self.groups for r in g.rows}
+
 
 def row_series(d: Data, m: Market, day, today: dict | None = None, emails_dir=None
                ) -> tuple[pd.Series | None, reports.PressClose | None, str]:
@@ -986,7 +991,7 @@ def market_table(d: Data, f: F, groups, day, year_ref, week_ref=None, today: dic
             _, year = _on_or_before(s, year_ref)
             made.append(MarketRow(f.t(*m.label), dated, _value_text(f, m, value), _move(f, m, value, week),
                                   _move(f, m, value, year), chart_url(f, m.page, m.chart),
-                                  day=_day_move(f, m, s, when, value, used) if one_day else None))
+                                  day=_day_move(f, m, s, when, value, used) if one_day else None, key=m.key))
         if made:
             table.groups.append(MarketGroup(f.t(*title), made))
     return table
@@ -1011,8 +1016,9 @@ def rows_note(f: F, table: Table) -> str:
         parts.append(t(f"{places} no {'operaron' if several else 'operó'} el {day}: "
                        f"{'esas filas llevan' if len(table.closed) > 1 else 'esa fila lleva'} entre paréntesis su "
                        f"último día.",
-                       f"{places} did not trade on {day}: {'those rows carry' if len(table.closed) > 1 else 'that row carries'} "
-                       f"its last day in brackets."))
+                       f"{places} did not trade on {day}: "
+                       f"{'those rows carry their' if len(table.closed) > 1 else 'that row carries its'} last day in "
+                       f"brackets."))
     if table.left_out and table.last_day is not None:
         names = _names(f, table.left_out)
         day = f.long_day(table.last_day, year=False)
@@ -1025,9 +1031,16 @@ def rows_note(f: F, table: Table) -> str:
 def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Timestamp, columns: str | None = None,
                  table: Table | None = None, compensation: bool = False) -> str:
     """The note under the market tables: what each row is and when it is from, then what the columns compare
-    (``columns``, the weekly's Semana and En el año by default). ``table`` adds the markets shut on the last day and
-    the rows left out (rows_note), and ``compensation`` the swaps in UF."""
+    (``columns``, the weekly's Semana and En el año by default). ``table`` adds the markets shut on the last day, the
+    rows left out (rows_note) and the rows a news report closed, and limits the sources named to the rows shown.
+    ``compensation`` adds the swaps in UF."""
     t = f.t
+    shown = table.keys() if table is not None else None
+    press = table.press if table is not None else {}
+
+    def has(*keys: str) -> bool:
+        return shown is None or any(k in shown for k in keys)
+
     parts = [t("Cada fila abre su gráfico en Chilómetro.", "Each row opens its chart on Chilómetro.")]
     if last_day is not None:
         parts.append(t(f"Último dato al cierre del {f.long_day(last_day, year=False)}.",
@@ -1036,8 +1049,11 @@ def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Time
         note = rows_note(f, table)
         if note:
             parts.append(note)
+    if press:
+        parts.append(t("Según un medio: el cierre del día que informó ese medio, hasta que llegue la cifra oficial.",
+                       "Per an outlet: the day's close as that outlet reported it, until the official figure comes in."))
     observed = _s(d("usd_observed"))
-    if observed is not None and last_day is not None:
+    if has("usd", "eur") and observed is not None and last_day is not None:
         applies = observed.index[observed.index > last_day]
         if len(applies):
             day = applies[0]
@@ -1045,31 +1061,42 @@ def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Time
                            f"rigen el {f.long_day(day, year=False)}.",
                            f"Observed dollar and euro: the rates the Banco Central computed from that day's trades, "
                            f"which apply on {f.long_day(day, year=False)}."))
-    if d.ipsa_source() == "cmf":
-        parts.append(t("IPSA: estimación diaria a partir de un fondo indexado (CMF).",
-                       "IPSA: daily estimate from an index fund (CMF)."))
-    else:
-        parts.append(t("IPSA: cierre oficial del boletín de la Bolsa de Santiago.",
-                       "IPSA: official close in the Santiago exchange's bulletin."))
-    parts.append(t("Cobre: precio contado de la Bolsa de Metales de Londres, de La Rueda de Cochilco.",
-                   "Copper: London Metal Exchange cash price, from Cochilco's La Rueda."))
-    if compensation:
+    if has("ipsa") and "ipsa" not in press:
+        if d.ipsa_source() == "cmf":
+            parts.append(t("IPSA: estimación diaria a partir de un fondo indexado (CMF).",
+                           "IPSA: daily estimate from an index fund (CMF)."))
+        else:
+            parts.append(t("IPSA: cierre oficial del boletín de la Bolsa de Santiago.",
+                           "IPSA: official close in the Santiago exchange's bulletin."))
+    if has("copper"):
+        parts.append(t("Cobre: precio contado de la Bolsa de Metales de Londres, de La Rueda de Cochilco.",
+                       "Copper: London Metal Exchange cash price, from Cochilco's La Rueda."))
+    if compensation and has("spc_10y_uf", "comp10"):
         parts.append(t("Swaps: las tasas swap promedio cámara que el Banco Central publica el mismo día, en pesos y en "
                        "UF (real). La compensación inflacionaria es la diferencia entre ambas.",
                        "Swaps: the average interbank swap rates the Banco Central posts the same day, in pesos and in UF "
                        "(real). Inflation compensation is the difference between the two."))
-    else:
+    elif has("swap2", "swap10", "spc_360d", "spc_2y", "spc_10y"):
         parts.append(t("Swaps: las tasas swap promedio cámara que el Banco Central publica el mismo día.",
                        "Swaps: the average interbank swap rates the Banco Central posts the same day."))
-    parts.append(t("Tesoro: curva diaria del Tesoro de Estados Unidos. Dólar global: el índice amplio de la Reserva "
-                   "Federal, publicado los lunes, llevado día a día por Chilómetro con sus ponderaciones y las paridades del "
-                   "Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Petróleo: el cierre del contrato "
-                   "WTI en Nueva York que informó un medio, o el precio spot en Cushing que la EIA de Estados Unidos "
-                   "publica una vez por semana.",
-                   "Treasuries: the US Treasury's daily yield curve. Broad dollar: the Federal Reserve's broad index, "
-                   "published on Mondays, carried day by day by Chilómetro with its weights and the Banco Central's "
-                   "parities. Gold: the Banco Central dates it the next business day. Oil: the WTI contract's settlement "
-                   "in New York as an outlet reported it, or the Cushing spot price the US EIA posts once a week."))
+    if has("ust2", "ust10"):
+        parts.append(t("Tesoro: curva diaria del Tesoro de Estados Unidos.",
+                       "Treasuries: the US Treasury's daily yield curve."))
+    if has("broad"):
+        parts.append(t("Dólar global: el índice amplio de la Reserva Federal, publicado los lunes, llevado día a día por "
+                       "Chilómetro con sus ponderaciones y las paridades del Banco Central.",
+                       "Broad dollar: the Federal Reserve's broad index, published on Mondays, carried day by day by "
+                       "Chilómetro with its weights and the Banco Central's parities."))
+    if has("gold"):
+        parts.append(t("Oro: el Banco Central lo fecha el día hábil siguiente.",
+                       "Gold: the Banco Central dates it the next business day."))
+    if has("wti"):
+        if "wti" in press:
+            parts.append(t("Petróleo: el cierre del contrato WTI en Nueva York.",
+                           "Oil: the WTI contract's settlement in New York."))
+        else:
+            parts.append(t("Petróleo: el precio spot en Cushing que la EIA de Estados Unidos publica una vez por semana.",
+                           "Oil: the Cushing spot price the US EIA posts once a week."))
     parts.append(columns or t(
         f"Semana: frente al último dato de la semana anterior. En el año: frente al último dato de {year_ref.year}. "
         f"Colores en Semana: verde si suben precios, índices y monedas o bajan tasas, spreads y el VIX, rojo al revés.",

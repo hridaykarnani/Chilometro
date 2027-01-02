@@ -190,6 +190,12 @@ def test_a_row_is_from_its_markets_last_trading_day_or_left_out(tmp_path):
     note = markets_note(d, f, table.last_day, pd.Timestamp("2025-12-31"), table=table)
     assert "Londres no operó el lunes 28 de diciembre: esa fila lleva entre paréntesis su último día." in note
     assert "Sin el dato del lunes 28 de diciembre al armar este correo, por eso no aparece: Bono a 10 años." in note
+    # The note names the sources of the rows shown only.
+    assert "Swaps: las tasas swap promedio cámara" in note
+    assert "Petróleo" not in note and "IPSA:" not in note and "Tesoro:" not in note
+    en = markets_note(d, F(EN, today=monday), table.last_day, pd.Timestamp("2025-12-31"),
+                      table=close_groups(d, F(EN, today=monday), markets, monday, pd.Timestamp("2025-12-31")))
+    assert "London did not trade on Monday, December 28: that row carries its last day in brackets." in en
 
 
 def test_the_status_for_the_task_says_which_rows_need_a_report_or_a_pull(tmp_path, monkeypatch):
@@ -226,6 +232,7 @@ def test_the_built_close_names_the_outlet_of_a_press_close(tmp_path):
     assert letter.press == {"ipsa": "Diario Financiero"} and letter.warnings == []
     assert "Según un medio: el cierre del día que informó ese medio, hasta que llegue la cifra oficial." in \
         letter.markets_note
+    assert "IPSA: cierre oficial" not in letter.markets_note  # the row is the report's close, not the bulletin's
     assert "IPSA +0,2%" in letter.subject
     html = render(letter).html
     assert "según Diario Financiero" in html and "10.539,80" in html
