@@ -16,6 +16,7 @@ Unemployment rate: 9.7%, 8.4%, +1.3 pp
 Unemployment rate, seasonally adjusted: 9.8%, 8.6%, +1.2 pp
 Employed, thousands: 9,434, 9,402, +0.3%
 Labor force, thousands: 10,442, 10,266, +1.7%
+Informal employment rate: 22.6%, 22.2%, +0.4 pp
 
 Moving quarters, against the same quarter a year earlier, as INE compares them. Rates have one decimal and their changes are the difference of the published figures, as INE reports them. Employment and the labor force change in percent.
 

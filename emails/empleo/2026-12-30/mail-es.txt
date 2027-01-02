@@ -16,6 +16,7 @@ Tasa de desocupación: 9,7%, 8,4%, +1,3 pp
 Tasa de desocupación desestacionalizada: 9,8%, 8,6%, +1,2 pp
 Ocupados, miles: 9.434, 9.402, +0,3%
 Fuerza de trabajo, miles: 10.442, 10.266, +1,7%
+Tasa de ocupación informal: 22,6%, 22,2%, +0,4 pp
 
 Trimestres móviles, frente al mismo trimestre de un año antes, como los compara el INE. Las tasas van con un decimal y sus cambios son la diferencia de las cifras publicadas, como los informa el INE. Los ocupados y la fuerza de trabajo cambian en porcentaje.
 
