@@ -701,16 +701,23 @@ def _rpm(d: Data, f: F, when: pd.Timestamp, day: pd.Timestamp) -> Content | None
     if eof_day is not None:
         rows.append(Row(t(f"Esperada: Encuesta de Operadores Financieros del {f.short_day(eof_day)}",
                           f"Expected: Financial Traders' Survey of {f.short_day(eof_day)}"), [f.pct(eof_value, 2)], path))
+    # The swaps of the meeting's own day or none: an earlier day's rate is not shown in its place.
+    missing = False
     for key, es, en in (("spc_90d", "Swap promedio cámara a 90 días", "90-day interbank swap"),
                         ("spc_360d", "Swap promedio cámara a 360 días", "360-day interbank swap")):
         swap_day, value = _on_or_before(_s(d(key)), day)
-        if swap_day is not None and _ok(value) and swap_day >= pd.Timestamp(day) - pd.Timedelta(days=7):
+        if swap_day is not None and _ok(value) and swap_day == pd.Timestamp(day).normalize():
             rows.append(Row(t(f"{es}, {f.short_day(swap_day)}", f"{en}, {f.short_day(swap_day)}"), [f.pct(value, 2)],
                             path))
+        else:
+            missing = True
     note = t("Esperada: la mediana de la tasa que cada encuesta del Banco Central esperaba para esta reunión. Swaps: la "
-             "tasa del día de la reunión, o del último día con dato, que el mercado fija antes del comunicado de las 18:00.",
+             "tasa del día de la reunión, que el mercado fija antes del comunicado de las 18:00.",
              "Expected: the median rate each Banco Central survey expected for this meeting. Swaps: the rate on the "
-             "meeting's day, or the last day with data, which the market sets before the 6:00 p.m. statement.")
+             "meeting's day, which the market sets before the 6:00 p.m. statement.")
+    if missing:
+        note += t(" Los swaps de ese día no estaban publicados cuando se armó este correo.",
+                  " That day's swaps were not out when this email was built.")
     verb = (t("sube", "rises") if change > 0 else t("baja", "falls")) if change else t("se mantiene", "holds")
     size = t(f" {abs(change)} pb,", f" {abs(change)} bp,") if change else ""
     subject = t(f"RPM de {month}: la TPM {verb}{size} {'a' if change else 'en'} {f.pct(m.level, 2)}",

@@ -30,7 +30,9 @@ from chilometro.site.pages import santiago
 
 
 def status(d: Data, day) -> list[tuple[str, str, pd.Timestamp, pd.Timestamp | None, str]]:
-    """(key, label, the market's last trading day, the data's last day, what the row needs) for each market row."""
+    """(key, label, the market's last trading day, the data's last day, what the row needs) for each market row. The
+    email's IPSA is the exchange's official close, which a clone without the licensed closes lacks: there the IPSA
+    needs a news report whatever the index-fund estimate (chilometro.cmf) has, as it does when the close is built."""
     day = pd.Timestamp(day).normalize()
     out = []
     for _, markets in CLOSE_CHILE + CLOSE_WORLD:
@@ -39,6 +41,8 @@ def status(d: Data, day) -> list[tuple[str, str, pd.Timestamp, pd.Timestamp | No
                 continue
             expected = last_trading_day(m.calendar, day)
             series = m.series(d)
+            if m.key == "ipsa" and d.ipsa_source() != "bolsa":
+                series = None
             series = series[series.index <= day] if series is not None else None
             last = series.index[-1] if series is not None and not series.empty else None
             if last is not None and last >= expected:

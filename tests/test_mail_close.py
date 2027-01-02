@@ -192,6 +192,32 @@ def test_a_row_is_from_its_markets_last_trading_day_or_left_out(tmp_path):
     assert "Sin el dato del lunes 28 de diciembre al armar este correo, por eso no aparece: Bono a 10 años." in note
 
 
+def test_the_status_for_the_task_says_which_rows_need_a_report_or_a_pull(tmp_path, monkeypatch):
+    """scripts/close_status.py: a row with its market's day is ok, a press market without it needs a news report and
+    any other row is missing. The IPSA counts only with the exchange's closes: the index-fund estimate a clone without
+    the licensed closes reads is not the email's IPSA."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("close_status", ROOT / "scripts" / "close_status.py")
+    close_status = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(close_status)
+
+    def needs(d):
+        return {key: need for key, _, _, _, need in close_status.status(d, DAY)}
+
+    d = with_ipsa(tmp_path, {"2026-12-22": 10500.0, "2026-12-23": 10516.23})
+    status = needs(d)
+    assert status["usd"] == "ok" and status["spc_2y"] == "ok"
+    assert status["ipsa"] == status["sp500"] == status["wti"] == "news report"
+    assert status["spc_10y"] == "missing"
+    d = with_ipsa(tmp_path, {"2026-12-23": 10516.23, "2026-12-24": 10539.8})
+    assert needs(d)["ipsa"] == "ok"
+    estimate = pd.Series([10516.0, 10540.0], index=pd.to_datetime(["2026-12-23", "2026-12-24"]))
+    monkeypatch.setattr(Data, "ipsa_daily", lambda self: estimate)
+    monkeypatch.setattr(Data, "ipsa_source", lambda self: "cmf")
+    assert needs(d)["ipsa"] == "news report"
+
+
 def test_the_built_close_names_the_outlet_of_a_press_close(tmp_path):
     d = with_ipsa(tmp_path, {"2026-12-22": 10500.0, "2026-12-23": 10516.23})
     write_news(tmp_path, {"ipsa": {"value": 10539.8, "change": 0.2, "outlet": "Diario Financiero",

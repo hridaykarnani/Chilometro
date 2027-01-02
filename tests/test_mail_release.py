@@ -152,6 +152,25 @@ def test_the_meeting_email_gives_the_decision_the_surveys_and_the_vote(tmp_path)
         assert guard.problems(visible_text(render(w).html), w.strings()) == []
 
 
+def test_the_meeting_email_shows_the_swaps_of_the_meetings_day_or_none(tmp_path):
+    """The swaps of the meeting's own day, or no swap rows and a sentence in the note, never an earlier day's rate."""
+    d = rpm_setup(tmp_path)
+    write_series("spc_90d", pd.Series([4.61, 4.70], index=pd.to_datetime(["2026-12-14", "2026-12-15"])),
+                 tmp_path / "series")
+    write_series("spc_360d", pd.Series([4.55], index=pd.to_datetime(["2026-12-14"])), tmp_path / "series")
+    d = Data(tmp_path / "series", tmp_path / "calendar.csv", today=pd.Timestamp("2026-12-28").date())
+    es = release.build_release(d, "es", "rpm")
+    swaps = [(r.label, r.cells[0]) for r in es.rows if r.label.startswith("Swap")]
+    assert swaps == [("Swap promedio cámara a 90 días, 15 dic", "4,70%")]
+    assert es.table_note.endswith("Los swaps de ese día no estaban publicados cuando se armó este correo.")
+    write_series("spc_360d", pd.Series([4.55, 4.66], index=pd.to_datetime(["2026-12-14", "2026-12-15"])),
+                 tmp_path / "series")
+    d = Data(tmp_path / "series", tmp_path / "calendar.csv", today=pd.Timestamp("2026-12-28").date())
+    en = release.build_release(d, "en", "rpm")
+    assert [r.cells[0] for r in en.rows if r.label.startswith("360-day")] == ["4.66%"]
+    assert en.table_note.endswith("which the market sets before the 6:00 p.m. statement.")
+
+
 def test_the_meeting_email_names_the_votes_and_what_follows(tmp_path):
     """A split decision's vote by name, as the statement gives it (chilometro.rpm.parse_votes, made-up surnames), the
     minutes' day and hour the statement gives, and the calendar's report and next meeting, in order."""
