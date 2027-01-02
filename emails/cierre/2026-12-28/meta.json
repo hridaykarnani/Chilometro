@@ -1,15 +1,15 @@
 {
   "kind": "cierre",
   "issue": "2026-12-28",
-  "built": "2026-12-28T23:11:51+00:00",
-  "data_as_of": "2026-12-28T22:52:06+00:00",
+  "built": "2027-01-02T16:17:01+00:00",
+  "data_as_of": "2027-01-02T15:43:13+00:00",
   "subject": {
-    "es": "Cierre del lunes 28 dic: dólar observado $1.019,27 (+0,4%), S&P 500 −0,2%",
-    "en": "Close for Monday, Dec 28: observed dollar $1,019.27 (+0.4%), S&P 500 −0.2%"
+    "es": "Cierre del lunes 28 dic: dólar observado $1.019,27 (+0,4%), IPSA −0,1%, S&P 500 −0,2%",
+    "en": "Close for Monday, Dec 28: observed dollar $1,019.27 (+0.4%), IPSA −0.1%, S&P 500 −0.2%"
   },
   "preheader": {
-    "es": "El dólar observado subió 0,4%, a $1.019,27. El S&P 500 bajó 0,2%.",
-    "en": "The observed dollar rose 0.4%, to $1,019.27. The S&P 500 fell 0.2%."
+    "es": "El dólar observado subió 0,4%, a $1.019,27. El IPSA bajó 0,1% y el S&P 500, 0,2%.",
+    "en": "The observed dollar rose 0.4%, to $1,019.27. The IPSA fell 0.1% and the S&P 500 0.2%."
   },
   "web": {
     "es": "https://chilometro.cl/correo/cierre/2026-12-28/",
@@ -31,9 +31,7 @@
     "es": 4,
     "en": 4
   },
-  "press": {
-    "sp500": "Reuters"
-  },
+  "press": {},
   "checks": {
     "es": [],
     "en": []
