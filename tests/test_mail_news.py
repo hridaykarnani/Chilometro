@@ -50,6 +50,12 @@ def test_the_days_closes_are_checked():
     assert any("outlet" in p for p in flaws(outlet="Blog"))
     assert any("link" in p for p in flaws(url="https://www.cnbc.com/x"))
     assert any("'dow'" in p for p in problems({"items": three, "closes": {"dow": good["ipsa"]}}))
+    # The VIX and WTI too, with the day's change in their own units, and a close given alone.
+    more = {"vix": {"value": 16.8, "points": 1.2, "outlet": "Reuters", "url": "https://www.reuters.com/x"},
+            "wti": {"value": 80.93, "points": -0.52, "outlet": "AP", "url": "https://apnews.com/x"},
+            "ipsa": {k: v for k, v in good["ipsa"].items() if k != "change"}}
+    assert problems({"items": three, "closes": more}) == []
+    assert any("points" in p for p in problems({"items": three, "closes": {"wti": {**more["wti"], "points": 90}}}))
 
 
 def test_every_outlet_has_its_own_site():

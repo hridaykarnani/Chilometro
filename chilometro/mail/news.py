@@ -9,14 +9,17 @@ the outlets in ``OUTLETS``, writes three to five short items in Spanish and Engl
                 "outlet": "Diario Financiero", "url": "https://www.df.cl/...",
                 "figures": {"es": ["0,2%", "10.539,80"], "en": ["0.2%", "10,539.80"]}}],
      "closes": {"ipsa": {"value": 10539.8, "change": 0.2, "outlet": "Diario Financiero", "url": "https://www.df.cl/..."},
-                "sp500": {"value": 6932.05, "change": 0.7, "outlet": "CNBC", "url": "https://www.cnbc.com/..."}}}
+                "sp500": {"value": 6932.05, "change": 0.7, "outlet": "CNBC", "url": "https://www.cnbc.com/..."},
+                "vix": {"value": 16.8, "points": 1.2, "outlet": "Reuters", "url": "https://www.reuters.com/..."},
+                "wti": {"value": 80.93, "points": 0.45, "outlet": "AP", "url": "https://apnews.com/..."}}}
 
 Each item reports what the story says, as facts, in its own words (a quoted phrase at most, nothing from behind a
 paywall), with a link to the story. ``figures`` lists every number its text uses, copied from the story, because the
-email's check refuses any number that no figure declares. ``closes``, optional, gives the day's close of the IPSA and
-the S&P 500 as a story reported it (the level and the day's change in percent, plain numbers), for the rows whose
-official figure comes out after the close is built (chilometro.mail.close). ``problems`` checks a file before it is
-saved, and ``scripts/check_news.py`` runs it.
+email's check refuses any number that no figure declares. ``closes``, optional, gives the day's close of the IPSA, the
+S&P 500, the VIX and WTI (the NYMEX settlement, in dollars) as a story reported it, for the rows whose official figure
+comes out after the close is built (chilometro.mail.press): the level, and the day's change as the story gives it, in
+percent (``change``) or in the market's own units (``points``: index points, VIX points, dollars), plain numbers.
+``problems`` checks a file before it is saved, and ``scripts/check_news.py`` runs it.
 """
 
 from __future__ import annotations
@@ -42,8 +45,8 @@ OUTLETS: dict[str, tuple[str, ...]] = {
 SCOPES = ("chile", "mundo")
 MIN_ITEMS, MAX_ITEMS = 3, 5
 MAX_CHARS = 320
-CLOSES = ("ipsa", "sp500")  # the markets whose day's close may come from a story (chilometro.mail.close.PRESS_KEYS)
-MAX_DAY_CHANGE = 15.0  # percent: a larger daily change in a close is a typo
+CLOSES = ("ipsa", "sp500", "vix", "wti")  # the markets whose day's close may come from a story (press.PRESS_KEYS)
+MAX_DAY_CHANGE = 15.0  # percent: a larger daily change in a close is a typo (the VIX's, in points, is checked apart)
 
 
 def _host_ok(url: str, hosts: tuple[str, ...]) -> bool:
@@ -94,8 +97,9 @@ def _number(value) -> float | None:
 
 
 def _closes_problems(closes) -> list[str]:
-    """What is wrong with the optional ``closes``: markets in CLOSES, each with a positive level, a plausible change in
-    percent (plain numbers, not text), an outlet of OUTLETS and an https link on its host."""
+    """What is wrong with the optional ``closes``: markets in CLOSES, each with a positive level, the day's change in
+    percent (``change``) or in the market's units (``points``) when the story gives it, plain numbers within reason,
+    an outlet of OUTLETS and an https link on its host."""
     if closes is None:
         return []
     if not isinstance(closes, dict):
@@ -108,11 +112,19 @@ def _closes_problems(closes) -> list[str]:
         if not isinstance(item, dict):
             out.append(f"closes, {key}: not an object")
             continue
-        value, change = _number(item.get("value")), _number(item.get("change"))
+        value = _number(item.get("value"))
         if value is None or value <= 0:
             out.append(f"closes, {key}: value must be a positive number (the close as the story gives it)")
-        if change is None or abs(change) > MAX_DAY_CHANGE:
-            out.append(f"closes, {key}: change must be the day's change in percent, a number within ±{MAX_DAY_CHANGE:g}")
+        if "change" in item:
+            change = _number(item.get("change"))
+            if change is None or abs(change) > (100.0 if key == "vix" else MAX_DAY_CHANGE):
+                out.append(f"closes, {key}: change must be the day's change in percent, a plain number within "
+                           f"±{100 if key == 'vix' else MAX_DAY_CHANGE:g}")
+        if "points" in item:
+            points = _number(item.get("points"))
+            if points is None or (value is not None and abs(points) >= value):
+                out.append(f"closes, {key}: points must be the day's change in the market's units, a plain number "
+                           f"smaller than the close")
         outlet, url = str(item.get("outlet") or ""), str(item.get("url") or "")
         if outlet not in OUTLETS:
             out.append(f"closes, {key}: outlet {outlet!r} is not among {', '.join(OUTLETS)}")

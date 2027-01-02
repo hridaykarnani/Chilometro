@@ -144,11 +144,18 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"Releases: {len(letters['es'].releases)}, charts: {len(meta['charts']['es'])}, "
               f"coming: {len(letters['es'].coming)}" + (f", news: {meta['news']['es']}" if kind == "cierre" else ""))
-    if kind == "cierre":
-        older = [f"{r.label} {r.dated}" for g in letters["es"].chile + letters["es"].world for r in g.rows if r.dated]
-        print("Rows not from the day's official data: " + (", ".join(older) if older else "none"))
-        for note in letters["es"].warnings:
+    if kind in ("cierre", "semana"):
+        letter = letters["es"]
+        rows = [r for g in letter.chile + letter.world for r in g.rows]
+        press = [f"{r.label} {r.dated}" for r in rows if r.dated.startswith("(según")]
+        shut = [f"{r.label} {r.dated}" for r in rows if r.dated and not r.dated.startswith("(según")]
+        print("Rows from a news report: " + (", ".join(press) if press else "none"))
+        print("Rows of a market shut on the day: " + (", ".join(shut) if shut else "none"))
+        print("Rows left out, no value for the day: " + (", ".join(letter.left_out) if letter.left_out else "none"))
+        for note in letter.warnings:
             print(f"::warning title=Press close::{note}")
+        if letter.left_out:
+            print(f"::warning title=Rows left out::{', '.join(letter.left_out)}: no value for the day")
     return 0
 
 

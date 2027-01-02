@@ -25,8 +25,10 @@ import pandas as pd
 
 from chilometro import metrics
 from chilometro.calendar import _fold
-from chilometro.mail import research as studies
 from chilometro.dollar import market_days
+from chilometro.mail import press as reports
+from chilometro.mail import research as studies
+from chilometro.mail.fresh import last_trading_day, place, previous_trading_day
 from chilometro.releases import updates_site
 from chilometro.site.brand import NAME as SITE_NAME
 from chilometro.site.brand import SUBTITLE
@@ -143,6 +145,9 @@ class Weekly:
     footer: list[str] = field(default_factory=list)
     research: list[studies.Research] = field(default_factory=list)
     research_note: str = ""
+    left_out: list[str] = field(default_factory=list)  # market rows with no value for their market's last trading day
+    press: dict[str, str] = field(default_factory=dict)  # market key -> outlet, for the rows a report closed
+    warnings: list[str] = field(default_factory=list)  # reports' closes left out, and why
 
     @property
     def any_survey(self) -> bool:
@@ -778,7 +783,8 @@ class Market:
     prefix: str = ""
     suffix: str = ""
     inverted: bool = False  # rates, spreads and the VIX: a fall is green
-    dated: bool = True  # show the market day when it is older than the table's last day
+    dated: bool = True  # a market close, held to its market's trading days (False: a rate in force, the TPM)
+    calendar: str = "cl"  # the market's trading days (chilometro.mail.fresh): cl, london, nyse or us_bonds
 
 
 def _shifted(key: str):
@@ -806,37 +812,41 @@ def _licensed(name: str):
     return read
 
 
+# Every row is a close of its market's last trading day on or before the email's day (chilometro.mail.fresh), from a
+# source out by the time the email is built, or from a news report's close until the official one comes in
+# (chilometro.mail.press): the IPSA, the S&P 500, the VIX and WTI. The 10-year rate is the swap, which the Banco Central
+# posts the same evening, not the bond, whose yield comes a business day later. The EMBI, posted one or two business
+# days later, is on the site and not in the emails.
 CHILE = [
     (("Dólar, acciones y cobre", "Dollar, stocks and copper"), [
         Market("usd", ("Dólar observado", "Observed dollar"), _shifted("usd_observed"), "pct", 2, "mercados", "chart-usd",
                prefix="$"),
         Market("ipsa", ("IPSA", "IPSA"), lambda d: _s(d.ipsa_daily()), "pct", 2, "mercados", "chart-ipsa"),
         Market("copper", ("Cobre, US$ por libra", "Copper, US$ per pound"), lambda d: _s(d.copper()), "pct", 2,
-               "mercados", "chart-copper"),
+               "mercados", "chart-copper", calendar="london"),
     ]),
-    (("Tasas y riesgo", "Rates and risk"), [
+    (("Tasas", "Rates"), [
         Market("tpm", ("Tasa de política monetaria", "Monetary policy rate"), lambda d: _s(d("tpm")), "bp", 2,
                "mercados", "chart-tpm-history", suffix="%", inverted=True, dated=False),
         Market("swap2", ("Swap a 2 años", "2-year swap"), lambda d: _s(d("spc_2y")), "bp", 2, "mercados",
                "chart-policy-path", suffix="%", inverted=True),
-        Market("bcp10", ("Bono en pesos a 10 años", "10-year peso bond"), lambda d: _s(d("bcp_10y")), "bp", 2,
-               "mercados", "chart-yields", suffix="%", inverted=True),
-        Market("embig", ("Riesgo soberano, EMBI", "Sovereign risk, EMBI"), _embig_chile, "bp_level", 0, "mercados",
-               "chart-embig", inverted=True),
+        Market("swap10", ("Swap a 10 años", "10-year swap"), lambda d: _s(d("spc_10y")), "bp", 2, "mercados",
+               "chart-10y-parts", suffix="%", inverted=True),
     ]),
 ]
 
 WORLD = [
     (("Acciones y volatilidad", "Stocks and volatility"), [
-        Market("sp500", ("S&P 500", "S&P 500"), _licensed("sp500"), "pct", 2, "internacional", "chart-sp500"),
+        Market("sp500", ("S&P 500", "S&P 500"), _licensed("sp500"), "pct", 2, "internacional", "chart-sp500",
+               calendar="nyse"),
         Market("vix", ("Volatilidad, VIX", "Volatility, VIX"), _licensed("vix"), "pts", 1, "internacional", "chart-vix",
-               inverted=True),
+               inverted=True, calendar="nyse"),
     ]),
     (("Tasas de Estados Unidos", "US rates"), [
         Market("ust2", ("Tesoro a 2 años", "2-year Treasury"), lambda d: _s(d.us_yield("dgs2")), "bp", 2,
-               "internacional", "chart-us-10y", suffix="%", inverted=True),
+               "internacional", "chart-us-10y", suffix="%", inverted=True, calendar="us_bonds"),
         Market("ust10", ("Tesoro a 10 años", "10-year Treasury"), lambda d: _s(d.us_yield("dgs10")), "bp", 2,
-               "internacional", "chart-us-10y", suffix="%", inverted=True),
+               "internacional", "chart-us-10y", suffix="%", inverted=True, calendar="us_bonds"),
     ]),
     (("Monedas", "Currencies"), [
         Market("broad", ("Dólar global, índice de la Fed", "Broad dollar, Fed index"), lambda d: _s(d.broad_dollar()),
@@ -847,11 +857,10 @@ WORLD = [
     (("Materias primas", "Commodities"), [
         Market("gold", ("Oro, US$ por onza", "Gold, US$ per ounce"), _shifted("gold"), "pct", 0, "internacional",
                "chart-gold"),
-        # The US EIA's Cushing spot price, which the Banco Central republishes (oil_wti): public, but posted once a week,
-        # so on a Saturday its last day is usually the Monday or Tuesday before, shown with its date. Friday's NYMEX
-        # settlement waits for the news step.
+        # The NYMEX settlement as a news report gave it, until the US EIA posts its Cushing spot price (oil_wti,
+        # through the Banco Central), which it does once a week.
         Market("wti", ("Petróleo WTI, US$ por barril", "WTI oil, US$ per barrel"), lambda d: _s(d("oil_wti")), "pct", 2,
-               "comercio", "chart-commodities"),
+               "comercio", "chart-commodities", calendar="nyse"),
     ]),
 ]
 
@@ -883,48 +892,150 @@ def _move(f: F, m: Market, now: float, then: float) -> Change:
     return Change(text, (RED if up else GREEN) if m.inverted else (GREEN if up else RED))
 
 
-def market_groups(d: Data, f: F, groups, end: pd.Timestamp, week_ref: pd.Timestamp, year_ref: pd.Timestamp
-                  ) -> tuple[list[MarketGroup], pd.Timestamp | None]:
-    """The tables' rows: the last value on or before ``end`` (the week's last day), its change against the last
-    value on or before ``week_ref`` (the end of the week before) and ``year_ref`` (the end of last year). Rows whose
-    series is missing are left out."""
+@dataclass
+class Table:
+    """An email's market tables: the groups of rows, the last market day among them, and what the note and the
+    build's log say about the rows."""
+
+    groups: list[MarketGroup]
+    last_day: pd.Timestamp | None = None  # the last market day among the rows: the one the note names
+    left_out: list[str] = field(default_factory=list)  # rows with no value for their market's last trading day
+    closed: list[tuple[str, pd.Timestamp, str]] = field(default_factory=list)  # (label, day, calendar): shut since
+    press: dict[str, str] = field(default_factory=dict)  # market key -> outlet of the rows a news report closed
+    warnings: list[str] = field(default_factory=list)  # reports' closes left out, and why
+
+
+def row_series(d: Data, m: Market, day, today: dict | None = None, emails_dir=None
+               ) -> tuple[pd.Series | None, reports.PressClose | None, str]:
+    """A market's series for an email whose markets close on ``day``: the official one with the closes news reports
+    gave on the days it lacks (those the emails kept before ``day``, checked, and ``today``'s report, the day's close,
+    when it checks out), the report used on ``day`` if any, and why a report on ``day`` was left out."""
+    official = m.series(d)
+    if m.key not in reports.PRESS_KEYS:
+        return official, None, ""
+    before = reports.earlier(emails_dir, m.key, official, m.calendar, day)
+    used, note = None, ""
+    p = (today or {}).get(m.key)
+    if p is not None:
+        ok, note = reports.check(official, m.key, p, day, m.calendar, before)
+        used = p if ok else None
+    return reports.history(official, before, day, used), used, note
+
+
+def _reported_before(p: reports.PressClose) -> float | None:
+    """The close before the report's, as the change the report gave implies."""
+    if p.points is not None:
+        return p.value - p.points
+    if p.change is not None and p.change > -100:
+        return p.value / (1 + p.change / 100)
+    return None
+
+
+def _day_move(f: F, m: Market, s: pd.Series, when, value: float, used: reports.PressClose | None) -> Change:
+    """The change over one day: against the market's previous trading day, else, for a report's close, the change the
+    report gave, else against the last value before."""
+    earlier = s[s.index < pd.Timestamp(when)]
+    if earlier.empty:
+        return Change(DASH)
+    if used is not None and m.dated and earlier.index[-1] < previous_trading_day(m.calendar, when):
+        before = _reported_before(used)
+        if before is not None:
+            return _move(f, m, value, before)
+    return _move(f, m, value, float(earlier.iloc[-1]))
+
+
+def market_table(d: Data, f: F, groups, day, year_ref, week_ref=None, today: dict | None = None, emails_dir=None,
+                 one_day: bool = False) -> Table:
+    """The market rows of an email whose markets close on ``day``. Each row is its series' last value on or before
+    ``day``, which must be its market's last trading day on or before ``day`` (chilometro.mail.fresh): a row without
+    it is left out and named in the note, never shown with an older value. A row a news report closed names the
+    outlet in brackets (chilometro.mail.press), and one whose market shut before the table's last market day shows its
+    own day there. Changes: against the value on or before ``week_ref`` (the weekly's Semana) or seven days before
+    the row's own day (the close's 1 semana), against ``year_ref`` (En el año) and, with ``one_day``, over its
+    market's last day (the close's 1 día). Rows whose series is missing are left out."""
+    day = pd.Timestamp(day).normalize()
+    table = Table([])
     computed = []
     for title, markets in groups:
         rows = []
         for m in markets:
-            s = m.series(d)
-            when, value = _on_or_before(s, end)
+            s, used, note = row_series(d, m, day, today, emails_dir)
+            if note:
+                table.warnings.append(note)
+            when, value = _on_or_before(s, day)
             if when is None:
                 continue
-            rows.append((m, s, when, value))
+            if m.dated and when < last_trading_day(m.calendar, day):
+                table.left_out.append(f.t(*m.label))
+                continue
+            rows.append((m, s, when, value, used if used is not None and when == day else None))
         computed.append((title, rows))
-    days = [when for _, rows in computed for m, _, when, _ in rows if m.dated]
-    last_day = max(days) if days else None
-    out = []
+    days = [when for _, rows in computed for m, _, when, _, _ in rows if m.dated]
+    table.last_day = max(days) if days else None
     for title, rows in computed:
         made = []
-        for m, s, when, value in rows:
-            _, week = _on_or_before(s, week_ref)
+        for m, s, when, value, used in rows:
+            dated = ""
+            if used is not None:
+                dated = f"({f.t('según', 'per')} {used.outlet})"
+                table.press[m.key] = used.outlet
+            elif m.dated and table.last_day is not None and when < table.last_day:
+                dated = f"({short(f, when)})"
+                table.closed.append((f.t(*m.label), when, m.calendar))
+            _, week = _on_or_before(s, week_ref if week_ref is not None else when - pd.Timedelta(days=7))
             _, year = _on_or_before(s, year_ref)
-            dated = f"({short(f, when)})" if m.dated and last_day is not None and when < last_day else ""
             made.append(MarketRow(f.t(*m.label), dated, _value_text(f, m, value), _move(f, m, value, week),
-                                  _move(f, m, value, year), chart_url(f, m.page, m.chart)))
+                                  _move(f, m, value, year), chart_url(f, m.page, m.chart),
+                                  day=_day_move(f, m, s, when, value, used) if one_day else None))
         if made:
-            out.append(MarketGroup(f.t(*title), made))
-    return out, last_day
+            table.groups.append(MarketGroup(f.t(*title), made))
+    return table
 
 
-def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Timestamp, columns: str | None = None
-                 ) -> str:
+def _names(f: F, items: list[str]) -> str:
+    items = list(dict.fromkeys(items))
+    if len(items) < 2:
+        return "".join(items)
+    return ", ".join(items[:-1]) + f.t(" y ", " and ") + items[-1]
+
+
+def rows_note(f: F, table: Table) -> str:
+    """What the note says of the rows: the markets that did not trade on the table's last market day, whose rows
+    carry their own day, and the rows left out for want of the day's value."""
+    t = f.t
+    parts = []
+    if table.closed and table.last_day is not None:
+        places = _names(f, [place(cal, f.lang.code) for _, _, cal in table.closed])
+        day = f.long_day(table.last_day, year=False)
+        several = len({cal for _, _, cal in table.closed}) > 1
+        parts.append(t(f"{places} no {'operaron' if several else 'operó'} el {day}: "
+                       f"{'esas filas llevan' if len(table.closed) > 1 else 'esa fila lleva'} entre paréntesis su "
+                       f"último día.",
+                       f"{places} did not trade on {day}: {'those rows carry' if len(table.closed) > 1 else 'that row carries'} "
+                       f"its last day in brackets."))
+    if table.left_out and table.last_day is not None:
+        names = _names(f, table.left_out)
+        day = f.long_day(table.last_day, year=False)
+        parts.append(t(f"Sin el dato del {day} al armar este correo, por eso no "
+                       f"{'aparecen' if len(table.left_out) > 1 else 'aparece'}: {names}.",
+                       f"No value for {day} when this email was built, so left out: {names}."))
+    return " ".join(parts)
+
+
+def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Timestamp, columns: str | None = None,
+                 table: Table | None = None, compensation: bool = False) -> str:
     """The note under the market tables: what each row is and when it is from, then what the columns compare
-    (``columns``, the weekly's Semana and En el año by default)."""
+    (``columns``, the weekly's Semana and En el año by default). ``table`` adds the markets shut on the last day and
+    the rows left out (rows_note), and ``compensation`` the swaps in UF."""
     t = f.t
     parts = [t("Cada fila abre su gráfico en Chilómetro.", "Each row opens its chart on Chilómetro.")]
     if last_day is not None:
-        parts.append(t(f"Último dato al cierre del {f.long_day(last_day, year=False)}, salvo la fecha entre paréntesis, "
-                       f"que es la del mercado.",
-                       f"Last value at the close on {f.long_day(last_day, year=False)}, except where a date in "
-                       f"brackets gives the market's day."))
+        parts.append(t(f"Último dato al cierre del {f.long_day(last_day, year=False)}.",
+                       f"Last value at the close on {f.long_day(last_day, year=False)}."))
+    if table is not None:
+        note = rows_note(f, table)
+        if note:
+            parts.append(note)
     observed = _s(d("usd_observed"))
     if observed is not None and last_day is not None:
         applies = observed.index[observed.index > last_day]
@@ -942,18 +1053,23 @@ def markets_note(d: Data, f: F, last_day: pd.Timestamp | None, year_ref: pd.Time
                        "IPSA: official close in the Santiago exchange's bulletin."))
     parts.append(t("Cobre: precio contado de la Bolsa de Metales de Londres, de La Rueda de Cochilco.",
                    "Copper: London Metal Exchange cash price, from Cochilco's La Rueda."))
-    parts.append(t("Bonos: el Banco Central publica sus tasas al día siguiente. EMBI: el de JP Morgan, que el Banco "
-                   "Central de Reserva del Perú publica uno o dos días hábiles después.",
-                   "Bonds: the Banco Central posts their yields the next day. EMBI: JP Morgan's, which Peru's central "
-                   "bank posts one or two business days later."))
+    if compensation:
+        parts.append(t("Swaps: las tasas swap promedio cámara que el Banco Central publica el mismo día, en pesos y en "
+                       "UF (real). La compensación inflacionaria es la diferencia entre ambas.",
+                       "Swaps: the average interbank swap rates the Banco Central posts the same day, in pesos and in UF "
+                       "(real). Inflation compensation is the difference between the two."))
+    else:
+        parts.append(t("Swaps: las tasas swap promedio cámara que el Banco Central publica el mismo día.",
+                       "Swaps: the average interbank swap rates the Banco Central posts the same day."))
     parts.append(t("Tesoro: curva diaria del Tesoro de Estados Unidos. Dólar global: el índice amplio de la Reserva "
                    "Federal, publicado los lunes, llevado día a día por Chilómetro con sus ponderaciones y las paridades del "
-                   "Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Petróleo: el precio spot del WTI "
-                   "en Cushing que la EIA de Estados Unidos publica una vez por semana, por eso suele llevar fecha.",
+                   "Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Petróleo: el cierre del contrato "
+                   "WTI en Nueva York que informó un medio, o el precio spot en Cushing que la EIA de Estados Unidos "
+                   "publica una vez por semana.",
                    "Treasuries: the US Treasury's daily yield curve. Broad dollar: the Federal Reserve's broad index, "
                    "published on Mondays, carried day by day by Chilómetro with its weights and the Banco Central's "
-                   "parities. Gold: the Banco Central dates it the next business day. Oil: the WTI spot price at Cushing, "
-                   "which the US EIA posts once a week, so it usually carries a date."))
+                   "parities. Gold: the Banco Central dates it the next business day. Oil: the WTI contract's settlement "
+                   "in New York as an outlet reported it, or the Cushing spot price the US EIA posts once a week."))
     parts.append(columns or t(
         f"Semana: frente al último dato de la semana anterior. En el año: frente al último dato de {year_ref.year}. "
         f"Colores en Semana: verde si suben precios, índices y monedas o bajan tasas, spreads y el VIX, rojo al revés.",
@@ -1372,9 +1488,12 @@ def build_weekly(d: Data, lang: str, issue, research_path=None, site=None, email
     readings = readings_by_chart(d, f, b["issue"])
     for r in releases:
         r.reading = readings.get(r.chart, "")
-    chile, chile_day = market_groups(d, f, CHILE, b["market_end"], b["week_ref"], b["year_ref"])
-    world, world_day = market_groups(d, f, WORLD, b["market_end"], b["week_ref"], b["year_ref"])
-    last_day = max([x for x in (chile_day, world_day) if x is not None], default=None)
+    today = reports.load(_close_news(emails_dir, b["market_end"]))
+    table = market_table(d, f, CHILE + WORLD, b["market_end"], b["year_ref"], b["week_ref"], today, emails_dir)
+    chile_titles = {t(*title) for title, _ in CHILE}
+    chile = [g for g in table.groups if g.title in chile_titles]
+    world = [g for g in table.groups if g.title not in chile_titles]
+    last_day = table.last_day
     also = ""
     if missing:
         listed = sorted(set(missing), key=missing.index)
@@ -1443,7 +1562,7 @@ def build_weekly(d: Data, lang: str, issue, research_path=None, site=None, email
                   releases_note=releases_note,
                   picks=picks(d, f, releases, readings, chart_history(b["issue"], emails_dir), b["issue"], site, b),
                   chile=chile, world=world,
-                  markets_note=markets_note(d, f, last_day, b["year_ref"]), coming=coming,
+                  markets_note=markets_note(d, f, last_day, b["year_ref"], table=table), coming=coming,
                   coming_note=t("Hora de Santiago. Encuesta: la mediana de la última encuesta del Banco Central que "
                                 "pregunta por la cifra.",
                                 "Santiago time. Survey: the median of the Banco Central's latest survey that asks "
@@ -1453,7 +1572,15 @@ def build_weekly(d: Data, lang: str, issue, research_path=None, site=None, email
                   research_note=t("Elegida y resumida con IA a partir del documento. El resumen cuenta lo que "
                                   "encontraron los autores, no es una opinión de Chilómetro.",
                                   "Chosen and summarized with AI from the document. The summary reports what the "
-                                  "authors found and is not Chilómetro's view.") if research else "")
+                                  "authors found and is not Chilómetro's view.") if research else "",
+                  left_out=table.left_out, press=table.press, warnings=table.warnings)
+
+
+def _close_news(emails_dir, day) -> Path:
+    """The news file kept with the evening close of ``day``, whose closes the weekly reuses for Friday's rows."""
+    from chilometro.mail.archive import EMAILS, issue_dir
+
+    return issue_dir(Path(emails_dir or EMAILS), "cierre", pd.Timestamp(day).strftime("%Y-%m-%d")) / "news.json"
 
 
 def latest_issue(today) -> pd.Timestamp:

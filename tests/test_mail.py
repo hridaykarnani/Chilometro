@@ -23,7 +23,7 @@ from chilometro.mail.weekly import (
     build_weekly,
     chart_url,
     latest_issue,
-    market_groups,
+    market_table,
     spec_for,
     week_bounds,
 )
@@ -133,11 +133,11 @@ def test_market_rows_compare_with_the_week_before_and_the_end_of_last_year(tmp_p
     d = setup(tmp_path, CALENDAR)
     f = F(ES)
     b = week_bounds("2026-12-26")
-    groups, last_day = market_groups(d, f, [(("Tasas", "Rates"), [
+    table = market_table(d, f, [(("Tasas", "Rates"), [
         Market("swap2", ("Swap a 2 años", "2-year swap"), lambda d: d("spc_2y"), "bp", 2, "mercados", "chart-x",
-               suffix="%", inverted=True)])], b["market_end"], b["week_ref"], b["year_ref"])
-    row = groups[0].rows[0]
-    assert last_day == pd.Timestamp("2026-12-25") and row.value == "5,20%" and row.dated == ""
+               suffix="%", inverted=True)])], b["market_end"], b["year_ref"], b["week_ref"])
+    row = table.groups[0].rows[0]
+    assert table.last_day == pd.Timestamp("2026-12-25") and row.value == "5,20%" and row.dated == ""
     assert row.week.text == "+20 pb" and row.week.tone == RED and row.year.text == "+20 pb"
 
 
