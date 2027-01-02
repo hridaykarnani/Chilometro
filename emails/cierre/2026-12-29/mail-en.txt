@@ -4,7 +4,7 @@ Market close
 Tuesday, December 29, 2026
 Read on the web: https://chilometro.cl/correo/cierre/2026-12-29/en/
 
-The observed dollar rose 0.3%, to $1,021.95. Copper fell 0.2% and the S&P 500 0.3%.
+The observed dollar rose 0.3%, to $1,021.95. The IPSA fell 0.1%, copper 0.2% and the S&P 500 0.3%.
 
 Today's news
 ============
@@ -21,21 +21,20 @@ Markets
 Chile (Last, 1 day, 1 week, Year)
 Dollar, stocks and copper
   Observed dollar: $1,021.95, +0.3%, +1.1%, +12.7%
-  IPSA (Dec 28): 10,533.16, −0.1%, +0.3%, +0.5%
+  IPSA: 10,526.95, −0.1%, +0.1%, +0.4%
   Copper, US$ per pound: 5.41, −0.2%, +0.6%, −4.6%
-Rates and risk
+Rates
   Monetary policy rate: 4.75%, 0 bp, 0 bp, +25 bp
   360-day swap: 5.08%, +1 bp, −1 bp, +76 bp
   2-year swap: 5.31%, 0 bp, −4 bp, +82 bp
-  10-year peso bond (Dec 28): 6.11%, 0 bp, +6 bp, +70 bp
-  10-year UF bond, real (Dec 28): 2.75%, −1 bp, +2 bp, +42 bp
-  10-year inflation compensation (Dec 28): 3.36%, +1 bp, +4 bp, +28 bp
-  Sovereign risk, EMBI (Dec 25): 116 bp, 0 bp, −3 bp, +26 bp
+  10-year swap: 5.87%, +3 bp, +1 bp, +62 bp
+  10-year UF swap, real: 2.63%, +1 bp, +2 bp, +57 bp
+  10-year inflation compensation: 3.24%, +2 bp, −1 bp, +6 bp
 
 World (Last, 1 day, 1 week, Year)
 Stocks and volatility
-  S&P 500 (per AP): 7,393.40, −0.3%, +1.0%, +8.0%
-  Volatility, VIX (Dec 28): 15.4, +0.6 pts, −1.6 pts, +0.5 pts
+  S&P 500: 7,393.40, −0.3%, +1.0%, +8.0%
+  Volatility, VIX: 15.6, +0.1 pts, −1.8 pts, +0.6 pts
 US rates
   2-year Treasury: 4.85%, 0 bp, 0 bp, +138 bp
   10-year Treasury: 5.07%, +3 bp, +5 bp, +89 bp
@@ -44,9 +43,8 @@ Currencies
   Euro, US$ per euro: 1.0635, −0.3%, −0.6%, −9.6%
 Commodities
   Gold, US$ per ounce: 3,553, −1.0%, −1.0%, −18.7%
-  WTI oil, US$ per barrel (Dec 22): 86.64, +2.6%, +11.5%, +49.9%
 
-Each row opens its chart on Chilómetro. Last value at the close on Tuesday, December 29, except where a date in brackets gives the market's day. Observed dollar and euro: the rates the Banco Central computed from that day's trades, which apply on Wednesday, December 30. IPSA: official close in the Santiago exchange's bulletin. Copper: London Metal Exchange cash price, from Cochilco's La Rueda. Bonds: the Banco Central posts their yields the next day. EMBI: JP Morgan's, which Peru's central bank posts one or two business days later. Treasuries: the US Treasury's daily yield curve. Broad dollar: the Federal Reserve's broad index, published on Mondays, carried day by day by Chilómetro with its weights and the Banco Central's parities. Gold: the Banco Central dates it the next business day. Oil: the WTI spot price at Cushing, which the US EIA posts once a week, so it usually carries a date. Per an outlet: the day's close as that outlet reported it, until the official figure comes in. News reports quote the dollar's last trade of the day, which can move differently from the observed rate. 1 day: against the value before. 1 week: against the value seven days earlier. Year: against the last value of 2025. Colors in 1 day: green when prices, indices and currencies rise or rates, spreads and the VIX fall, red the other way.
+Each row opens its chart on Chilómetro. Last value at the close on Tuesday, December 29. No value for Tuesday, December 29 when this email was built, so left out: WTI oil, US$ per barrel. Observed dollar and euro: the rates the Banco Central computed from that day's trades, which apply on Wednesday, December 30. IPSA: official close in the Santiago exchange's bulletin. Copper: London Metal Exchange cash price, from Cochilco's La Rueda. Swaps: the average interbank swap rates the Banco Central posts the same day, in pesos and in UF (real). Inflation compensation is the difference between the two. Treasuries: the US Treasury's daily yield curve. Broad dollar: the Federal Reserve's broad index, published on Mondays, carried day by day by Chilómetro with its weights and the Banco Central's parities. Gold: the Banco Central dates it the next business day. Oil: the WTI contract's settlement in New York as an outlet reported it, or the Cushing spot price the US EIA posts once a week. News reports quote the dollar's last trade of the day, which can move differently from the observed rate. 1 day: against the value before. 1 week: against the value seven days earlier. Year: against the last value of 2025. Colors in 1 day: green when prices, indices and currencies rise or rates, spreads and the VIX fall, red the other way.
 
 Chart of the day
 ================
@@ -55,7 +53,7 @@ The priced path of the policy rate
 The TPM and the path expected by traders (EOF) and economists (EEE) in the Banco Central's surveys, beside the one implied by interest-rate swaps.
 - The policy rate has been 4.75% since Dec 16, 2026, after a 25 bp increase.
 - Traders surveyed on Dec 10, 2026 had expected 4.50% at that meeting.
-- They saw 4.75% in 12 months and 4.50% in 24.
+- The latest survey (Dec 30, 2026) puts the rate at 4.75% in 12 months and 4.50% in 24.
 See it on Chilómetro: https://chilometro.cl/mercados/?lang=en#en-chart-policy-path
 
 Coming up
@@ -63,11 +61,11 @@ Coming up
 
 Wednesday, Dec 30, 8:30
 Encuesta de Operadores Financieros (EOF) post RPM diciembre
-Banco Central. Before: December CPI −0.1%, TPM at the next meeting 4.50% (Dec 10).
+Banco Central. Before: December CPI 0.0%, TPM at the next meeting 5.00% (Dec 30).
 
 Wednesday, Dec 30, 9:00
 Empleo Nacional, período septiembre – noviembre 2026
-INE. Before: unemployment 10.0%, +1.6 pp in a year (August to October).
+INE. Before: unemployment 9.7%, +1.3 pp in a year (September to November).
 
 Santiago time. Survey: the median of the Banco Central's latest survey that asks about the figure.
 

@@ -4,7 +4,7 @@ Cierre de mercados
 Martes 29 de diciembre de 2026
 Leer en la web: https://chilometro.cl/correo/cierre/2026-12-29/
 
-El dólar observado subió 0,3%, a $1.021,95. El cobre bajó 0,2% y el S&P 500, 0,3%.
+El dólar observado subió 0,3%, a $1.021,95. El IPSA bajó 0,1%, el cobre, 0,2% y el S&P 500, 0,3%.
 
 Noticias del día
 ================
@@ -21,21 +21,20 @@ Mercados
 Chile (Último, 1 día, 1 semana, En el año)
 Dólar, acciones y cobre
   Dólar observado: $1.021,95, +0,3%, +1,1%, +12,7%
-  IPSA (28 dic): 10.533,16, −0,1%, +0,3%, +0,5%
+  IPSA: 10.526,95, −0,1%, +0,1%, +0,4%
   Cobre, US$ por libra: 5,41, −0,2%, +0,6%, −4,6%
-Tasas y riesgo
+Tasas
   Tasa de política monetaria: 4,75%, 0 pb, 0 pb, +25 pb
   Swap a 360 días: 5,08%, +1 pb, −1 pb, +76 pb
   Swap a 2 años: 5,31%, 0 pb, −4 pb, +82 pb
-  Bono en pesos a 10 años (28 dic): 6,11%, 0 pb, +6 pb, +70 pb
-  Bono en UF a 10 años, real (28 dic): 2,75%, −1 pb, +2 pb, +42 pb
-  Compensación inflacionaria a 10 años (28 dic): 3,36%, +1 pb, +4 pb, +28 pb
-  Riesgo soberano, EMBI (25 dic): 116 pb, 0 pb, −3 pb, +26 pb
+  Swap a 10 años: 5,87%, +3 pb, +1 pb, +62 pb
+  Swap en UF a 10 años, real: 2,63%, +1 pb, +2 pb, +57 pb
+  Compensación inflacionaria a 10 años: 3,24%, +2 pb, −1 pb, +6 pb
 
 Mundo (Último, 1 día, 1 semana, En el año)
 Acciones y volatilidad
-  S&P 500 (según AP): 7.393,40, −0,3%, +1,0%, +8,0%
-  Volatilidad, VIX (28 dic): 15,4, +0,6 pts, −1,6 pts, +0,5 pts
+  S&P 500: 7.393,40, −0,3%, +1,0%, +8,0%
+  Volatilidad, VIX: 15,6, +0,1 pts, −1,8 pts, +0,6 pts
 Tasas de Estados Unidos
   Tesoro a 2 años: 4,85%, 0 pb, 0 pb, +138 pb
   Tesoro a 10 años: 5,07%, +3 pb, +5 pb, +89 pb
@@ -44,9 +43,8 @@ Monedas
   Euro, US$ por euro: 1,0635, −0,3%, −0,6%, −9,6%
 Materias primas
   Oro, US$ por onza: 3.553, −1,0%, −1,0%, −18,7%
-  Petróleo WTI, US$ por barril (22 dic): 86,64, +2,6%, +11,5%, +49,9%
 
-Cada fila abre su gráfico en Chilómetro. Último dato al cierre del martes 29 de diciembre, salvo la fecha entre paréntesis, que es la del mercado. Dólar observado y euro: los que el Banco Central calculó con los negocios de ese día, que rigen el miércoles 30 de diciembre. IPSA: cierre oficial del boletín de la Bolsa de Santiago. Cobre: precio contado de la Bolsa de Metales de Londres, de La Rueda de Cochilco. Bonos: el Banco Central publica sus tasas al día siguiente. EMBI: el de JP Morgan, que el Banco Central de Reserva del Perú publica uno o dos días hábiles después. Tesoro: curva diaria del Tesoro de Estados Unidos. Dólar global: el índice amplio de la Reserva Federal, publicado los lunes, llevado día a día por Chilómetro con sus ponderaciones y las paridades del Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Petróleo: el precio spot del WTI en Cushing que la EIA de Estados Unidos publica una vez por semana, por eso suele llevar fecha. Según un medio: el cierre del día que informó ese medio, hasta que llegue la cifra oficial. Las noticias citan el último precio del dólar en el día, que puede moverse distinto del observado. 1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al último dato de 2025. Colores en 1 día: verde si suben precios, índices y monedas o bajan tasas, spreads y el VIX, rojo al revés.
+Cada fila abre su gráfico en Chilómetro. Último dato al cierre del martes 29 de diciembre. Sin el dato del martes 29 de diciembre al armar este correo, por eso no aparece: Petróleo WTI, US$ por barril. Dólar observado y euro: los que el Banco Central calculó con los negocios de ese día, que rigen el miércoles 30 de diciembre. IPSA: cierre oficial del boletín de la Bolsa de Santiago. Cobre: precio contado de la Bolsa de Metales de Londres, de La Rueda de Cochilco. Swaps: las tasas swap promedio cámara que el Banco Central publica el mismo día, en pesos y en UF (real). La compensación inflacionaria es la diferencia entre ambas. Tesoro: curva diaria del Tesoro de Estados Unidos. Dólar global: el índice amplio de la Reserva Federal, publicado los lunes, llevado día a día por Chilómetro con sus ponderaciones y las paridades del Banco Central. Oro: el Banco Central lo fecha el día hábil siguiente. Petróleo: el cierre del contrato WTI en Nueva York que informó un medio, o el precio spot en Cushing que la EIA de Estados Unidos publica una vez por semana. Las noticias citan el último precio del dólar en el día, que puede moverse distinto del observado. 1 día: frente al dato anterior. 1 semana: frente al dato de siete días antes. En el año: frente al último dato de 2025. Colores en 1 día: verde si suben precios, índices y monedas o bajan tasas, spreads y el VIX, rojo al revés.
 
 Gráfico del día
 ===============
@@ -55,7 +53,7 @@ Trayectoria esperada de la TPM
 La TPM y la trayectoria que esperan los operadores financieros (EOF) y los economistas (EEE) en las encuestas del Banco Central, junto a la que se deduce de los swaps de tasas.
 - La tasa de política monetaria es 4,75% desde el 16 dic 2026, tras un alza de 25 pb.
 - Los operadores encuestados el 10 dic 2026 esperaban 4,50% para esa reunión.
-- Preveían 4,75% en 12 meses y 4,50% en 24.
+- La última encuesta (30 dic 2026) prevé 4,75% en 12 meses y 4,50% en 24.
 Ver en Chilómetro: https://chilometro.cl/mercados/#es-chart-policy-path
 
 Próximas publicaciones
@@ -63,11 +61,11 @@ Próximas publicaciones
 
 miércoles 30 dic, 8:30
 Encuesta de Operadores Financieros (EOF) post RPM diciembre
-Banco Central. Antes: IPC de diciembre −0,1%, TPM en la próxima reunión 4,50% (10 dic).
+Banco Central. Antes: IPC de diciembre 0,0%, TPM en la próxima reunión 5,00% (30 dic).
 
 miércoles 30 dic, 9:00
 Empleo Nacional, período septiembre – noviembre 2026
-INE. Antes: desocupación 10,0%, +1,6 pp en un año (agosto a octubre).
+INE. Antes: desocupación 9,7%, +1,3 pp en un año (septiembre a noviembre).
 
 Hora de Santiago. Encuesta: la mediana de la última encuesta del Banco Central que pregunta por la cifra.
 
