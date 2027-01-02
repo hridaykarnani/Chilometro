@@ -1,7 +1,8 @@
 """Tests for the ENE table readers in chilometro.ine.
 
 The workbooks are synthetic: they copy the layout of INE's complementarios.xlsx and
-informalidad_tasas.xlsx (title rows, a header row starting with "Año", a units row, a "nota"
+informalidad_ciso_tasas.xlsx, as informalidad_tasas.xlsx had it before INE's new informality
+measure of December 30, 2026 (title rows, a header row starting with "Año", a units row, a "nota"
 column beside each value, footnotes below). The levels of the first quarter are INE's for
 January-March 2010; every other number is made up.
 """
@@ -255,3 +256,28 @@ def test_age_table_and_age_adjusted_rates():
     assert abs(rates["participation"].iloc[0] - rates["participation_adjusted"].iloc[0]) < 1e-9  # base year: equal
     assert latest["participation"] < latest["participation_adjusted"]  # aging pulls the actual rate down
     assert abs(latest["participation_adjusted"] - (5 * 70 + 20) / 6) < 1e-9
+
+
+def test_informality_file_is_the_ciso_18_series(monkeypatch):
+    """The listing holds both measures under the same name after a prefix: the reader takes INE's official one."""
+    import chilometro.ine as ine
+
+    base = "http://www.ine.gob.cl/docs/default-source/informalidad-y-condiciones-laborales/cuadros-estadisticos/"
+    listing = {"documento": [  # synthetic: titles and addresses as INE's listing of January 2, 2027 gives them
+        {"Titulo": "Serie CISE-93: Informalidad laboral y tasa de ocupación informal",
+         "Url": base + "trimestrales-antiguos/informalidad_cise_tasas.xlsx?sfvrsn=1"},
+        {"Titulo": "Serie CISO-18: Informalidad laboral y tasa de ocupación informal según edad",
+         "Url": base + "proyecciones_censo_2017/informalidad_ciso_edad.xlsx?sfvrsn=2"},
+        {"Titulo": "Serie CISO-18: Informalidad laboral y tasa de ocupación informal",
+         "Url": base + "proyecciones_censo_2017/informalidad_ciso_tasas.xlsx?sfvrsn=3"},
+        {"Titulo": "Serie CISO-18: Informalidad laboral por rama de actividad económica de la empresa que paga",
+         "Url": base + "proyecciones_censo_2017/informalidad_ciso_rama.xlsx?sfvrsn=4"},
+    ]}
+    monkeypatch.setattr(ine, "list_folder", lambda *args, **kwargs: listing)
+    assert ine.ene_file_url("informality", None).endswith("/proyecciones_censo_2017/informalidad_ciso_tasas.xlsx?sfvrsn=3")
+    assert ine.ene_file_url("sectors", None).endswith("/informalidad_ciso_rama.xlsx?sfvrsn=4")
+    assert ine.ene_file_url("informality", None).startswith("https://")
+
+    monkeypatch.setattr(ine, "list_folder", lambda *args, **kwargs: {"documento": listing["documento"][:1]})
+    assert ine.ene_file_url("informality", None) == ine.ENE_FILES["informality"][4]  # the known address
+    assert ine.ENE_FILES["informality"][4].endswith("/informalidad_ciso_tasas.xlsx")

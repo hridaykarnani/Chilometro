@@ -15,6 +15,11 @@ from chilometro.site.fmt import DASH, F, _ok, shown, shown_series
 from chilometro.site.home import Panel, Row
 from chilometro.site.sections import Section
 
+# INE's informality measure before December 30, 2026 ("Serie CISE-93"): its last quarter and rate, for the note that
+# says the two measures differ in level (INE's bulletin for August-October 2026: 27.0%).
+OLD_MEASURE_LAST = pd.Timestamp("2026-10-01")
+OLD_MEASURE_RATE = 27.0
+
 UNDERUTILIZATION_LINES = [
     ("unemployment_rate", "Desocupación", "Unemployment"),
     ("su2", "SU2: más tiempo parcial involuntario", "SU2: plus involuntary part-time"),
@@ -167,6 +172,9 @@ def informality_section(d: Data, f: F) -> Section | None:
     formal_es, formal_en = changed_by(f, row["formal"] - year_ago(table, "formal", when))
     informal_es, informal_en = changed_by(f, row["informal"] - year_ago(table, "informal", when))
     yearly = {key: table[key] - table[key].shift(freq=pd.DateOffset(months=12)) for key in ("formal", "informal")}
+    overlap = table["informality_rate"].get(OLD_MEASURE_LAST)
+    new_es, new_en = ("", "") if overlap is None or pd.isna(overlap) else (
+        f", cuando la nueva marca {f.pct(overlap)}", f", when the new one reads {f.pct(overlap)}")
     rates = Panel(
         t("Tasa de ocupación informal", "Informal employment rate"),
         t(f"En {rq}, {f.pct(row['informality_rate'])} de las personas ocupadas tenía un empleo informal ({change} en un "
@@ -177,21 +185,29 @@ def informality_section(d: Data, f: F) -> Section | None:
           f"formal employment {formal_en} and informal employment {informal_en}."),
         [chart(f, "chart-informality", t("% de los ocupados, sin desestacionalizar", "% of the employed, unadjusted"),
                [(t("Total", "Total"), table["informality_rate"], 1), (t("Mujeres", "Women"), table["informality_rate_women"], 2),
-                (t("Hombres", "Men"), table["informality_rate_men"], 3)], since="2018-01-01",
+                (t("Hombres", "Men"), table["informality_rate_men"], 3)], since="2020-01-01",
             ytitle=f.t("% de los ocupados", "% of the employed")),
          chart(f, "chart-informality-change", t("Ocupados, variación en 12 meses, miles de personas",
                                                 "Employed, 12-month change, thousands of people"),
                [(t("Formales", "Formal"), yearly["formal"], 1), (t("Informales", "Informal"), yearly["informal"], 2)],
                since="2023-01-01", unit="", decimals=0, signed=True,
              ytitle=f.t("Miles de personas", "Thousands of people"))],
-        t("Según el INE, tiene un empleo informal quien trabaja como asalariado o en servicio doméstico sin cotizaciones de salud "
-          "y pensión por ese empleo, quien trabaja por cuenta propia o es empleador en un negocio del sector informal (sin "
-          "registro en el SII) y todo familiar no remunerado. Serie desde julio–septiembre de 2017. Compárense trimestres "
-          "iguales de años distintos.",
-          "INE counts as informal anyone who works as an employee or in domestic service without health and pension "
-          "contributions from that job, anyone self-employed or an employer in a business of the informal sector (not "
-          "registered with the tax service, SII) and every unpaid family worker. Series from July–September 2017. Compare the "
-          "same quarters of different years."),
+        t("Según el INE, tiene un empleo informal quien trabaja como asalariado o en servicio doméstico y su empleador no "
+          "cotiza por su pensión o por su salud (en edad de jubilar basta la salud), quien trabaja como contratista "
+          "dependiente sin emitir boleta de honorarios, quien trabaja por cuenta propia o es empleador en una unidad del sector "
+          "informal (sin registro en el SII, sin contabilidad completa y sin asalariados formales) y todo familiar no "
+          f"remunerado. Es la medición del INE desde el 30 de diciembre de 2026, con la clasificación CISO-18 y las normas de "
+          f"la OIT de 2023. La serie parte en enero–marzo de 2020 y no se compara con la anterior, que llegó a "
+          f"{f.pct(OLD_MEASURE_RATE)} en {f.rolling_quarter(OLD_MEASURE_LAST)}{new_es}. Compárense trimestres iguales de años "
+          "distintos.",
+          "INE counts as informal anyone who works as an employee or in domestic service whose employer does not pay their "
+          "pension or health contributions (at retirement age, health is enough), any dependent contractor who "
+          "issues no fee receipt (boleta de honorarios), anyone self-employed or an employer in a unit of the informal sector "
+          "(not registered with the tax service, SII, without full accounts and without formal employees) and every unpaid "
+          f"family worker. This is INE's measure since December 30, 2026, with the ICSE-18 classification and the ILO's 2023 "
+          f"standards. The series starts in January–March 2020 and does not compare with the earlier one, which reached "
+          f"{f.pct(OLD_MEASURE_RATE)} in {f.rolling_quarter(OLD_MEASURE_LAST)}{new_en}. Compare the same quarters of "
+          "different years."),
     )
     return Section("informalidad", t("Informalidad", "Informality"), t(
         "Cuántos empleos no tienen protección social ni registro.", "How many jobs have no social protection or registration."),

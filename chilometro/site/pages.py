@@ -1578,13 +1578,17 @@ def methods_page(f: F, d: Data | None = None, checks: dict | None = None) -> Met
               "desocupados, ID iniciadores disponibles, FT fuerza de trabajo, TPI ocupados a tiempo parcial involuntario y FTP "
               "fuerza de trabajo potencial: SU1 = (DO + ID) / (FT + ID). SU2 suma TPI al numerador. SU3 = (DO + ID + FTP) / "
               "(FT + ID + FTP). SU4 suma TPI y FTP. La tasa de ocupación informal divide a los ocupados informales por todos los "
-              "ocupados. Una verificación recalcula las tasas con los niveles y compara la desocupación del cuadro con la que "
-              "publica la BDE para el mismo trimestre.",
+              "ocupados. Desde el 30 de diciembre de 2026 es la medición oficial del INE con la clasificación CISO-18 y las normas "
+              "de la OIT de 2023, una serie que parte en enero–marzo de 2020, con niveles más bajos que la anterior y que no se "
+              "empalma con ella. Una verificación recalcula las tasas con los niveles y compara la desocupación del cuadro con "
+              "la que publica la BDE para el mismo trimestre.",
               "Underutilization and informality come from the ENE's statistical tables on INE's website (complementary "
               "indicators to the unemployment rate, and labor informality), which Chilómetro downloads every morning. With DO "
               "unemployed, ID available starters, FT labor force, TPI involuntary part-time workers and FTP potential labor force: "
               "SU1 = (DO + ID) / (FT + ID). SU2 adds TPI to the numerator. SU3 = (DO + ID + FTP) / (FT + ID + FTP). SU4 adds TPI "
-              "and FTP. The informal employment rate divides informal employment by all employment. A check rebuilds the rates "
+              "and FTP. The informal employment rate divides informal employment by all employment. Since December 30, 2026 it is "
+              "INE's official measure with the ICSE-18 classification and the ILO's 2023 standards, a series that starts in "
+              "January–March 2020, with lower levels than the earlier one and not spliced to it. A check rebuilds the rates "
               "from the levels and compares the table's unemployment rate with the one the BDE publishes for the same quarter."),
             t("El empleo por sector es el de los boletines de empleo del INE: los ocupados según la actividad económica de "
               "su lugar de trabajo, veinte secciones sin los organismos extraterritoriales, en la BDE desde 2013. El cuadro "

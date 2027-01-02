@@ -39,8 +39,10 @@ SLOW = {
     "bls_*": 200,
 }
 
-# Series that stop by design: the 2023 basket's weights, and the survey's expectations for a year that has ended.
-FIXED = ["cpi_w*", "eee_gdp_*", "prc_8y"]  # prc_8y: the PRC stopped in 2002 (the BCU replaced it)
+# Series that stop by design: the 2023 basket's weights, the survey's expectations for a year that has ended, the PRC
+# (it stopped in 2002, the BCU replaced it) and the CPI index with December 2008 = 100 (the BDE ends it in 2009, the
+# calculator joins it to the current index there).
+FIXED = ["cpi_w*", "eee_gdp_*", "prc_8y", "cpi_index_hist"]
 
 
 def period_end(when: pd.Timestamp, frequency: str) -> pd.Timestamp:

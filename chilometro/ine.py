@@ -380,14 +380,18 @@ ENE_FILES = {
                          "series-vigentes",
                          "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/cuadros-estadisticos/"
                          "series-vigentes/complementarios.xlsx"),
-    "informality": (INFORMALITY_PAGE, INFORMALITY_TABLES_FOLDER, "Serie: Informalidad laboral y tasa de ocupación informal",
-                    "proyecciones_censo_2017",
+    # Informality is INE's official measure since December 30, 2026 (the ILO's 21st ICLS of 2023 and the ICSE-18
+    # classification, "Serie CISO-18"), from January-March 2020. The earlier measure ("Serie CISE-93", files
+    # informalidad_cise_*.xlsx under trimestrales-antiguos) has other levels and is not read.
+    "informality": (INFORMALITY_PAGE, INFORMALITY_TABLES_FOLDER,
+                    "Serie CISO-18: Informalidad laboral y tasa de ocupación informal", "proyecciones_censo_2017",
                     "https://www.ine.gob.cl/docs/default-source/informalidad-y-condiciones-laborales/cuadros-estadisticos/"
-                    "proyecciones_censo_2017/informalidad_tasas.xlsx"),
+                    "proyecciones_censo_2017/informalidad_ciso_tasas.xlsx"),
     "sectors": (INFORMALITY_PAGE, INFORMALITY_TABLES_FOLDER,
-                "Serie: Informalidad laboral por rama de actividad económica de la empresa que paga", "proyecciones_censo_2017",
+                "Serie CISO-18: Informalidad laboral por rama de actividad económica de la empresa que paga",
+                "proyecciones_censo_2017",
                 "https://www.ine.gob.cl/docs/default-source/informalidad-y-condiciones-laborales/cuadros-estadisticos/"
-                "proyecciones_censo_2017/informalidad_rama.xlsx"),
+                "proyecciones_censo_2017/informalidad_ciso_rama.xlsx"),
     "hours": (ENE_PAGE, ENE_TABLES_FOLDER, "Serie: Indicadores relacionados con horas trabajadas", "series-vigentes",
               "https://www.ine.gob.cl/docs/default-source/ocupacion-y-desocupacion/cuadros-estadisticos/"
               "series-vigentes/horas.xlsx"),

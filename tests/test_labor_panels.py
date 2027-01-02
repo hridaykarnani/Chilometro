@@ -188,3 +188,20 @@ def test_unemployment_by_age_reads_the_young_and_prime_age(tmp_path):
     assert panel.reading == ("En ago–oct 2026, la tasa de desocupación de los jóvenes de 15 a 24 años fue 25,0% (+5,0 pp en un "
                              "año), frente a 8,0% entre las personas de 25 a 54 años.")
     assert table.rows[0].label == "15 a 24 años" and table.rows[0].highlight and len(table.rows) == 6
+
+
+def test_informality_note_names_the_change_of_measure(tmp_path):
+    from chilometro.site.labor_panels import informality_section
+
+    _, inf = write_tables(tmp_path)
+    d = Data(tmp_path / "series")
+    es, en = informality_section(d, F(ES)).panels[0].footnote, informality_section(d, F(EN)).panels[0].footnote
+    new = f"{inf['informality_rate'].iloc[-1]:.1f}"  # the synthetic table ends in Aug-Oct 2026
+    assert "30 de diciembre de 2026" in es and "enero–marzo de 2020" in es
+    assert f"llegó a 27,0% en ago–oct 2026, cuando la nueva marca {new.replace('.', ',')}%" in es
+    assert f"reached 27.0% in Aug–Oct 2026, when the new one reads {new}%" in en
+    assert ";" not in es and ";" not in en
+
+    inf[inf["month"] != "2026-10-01"].to_csv(tmp_path / "ine" / "ene_informality.csv", index=False)
+    note = informality_section(Data(tmp_path / "series"), F(ES)).panels[0].footnote
+    assert "llegó a 27,0% en ago–oct 2026." in note and "la nueva marca" not in note
