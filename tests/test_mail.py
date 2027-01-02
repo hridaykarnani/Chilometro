@@ -360,3 +360,12 @@ def test_news_goes_first_only_when_it_is_unusual():
     walk.iloc[-3:] += 5
     assert weekly_score(walk, pd.Timestamp("2026-12-25"), pd.Timestamp("2026-12-18")) > 3
     assert [fg.chart for fg in FEATURED][:2] == ["chart-peso-drivers", "chart-fci"]
+
+
+def test_the_year_column_is_the_year_of_the_weeks_last_trading_day():
+    """The issue of Saturday, January 2, 2027 covers a week whose markets last traded on December 31, 2026 (New Year's
+    Day shut them all): its year column compares with the end of 2025, not with the end of 2026."""
+    assert week_bounds("2027-01-02")["year_ref"] == pd.Timestamp("2025-12-31")
+    assert week_bounds("2027-01-09")["year_ref"] == pd.Timestamp("2026-12-31")
+    assert week_bounds("2026-12-26")["year_ref"] == pd.Timestamp("2025-12-31")
+

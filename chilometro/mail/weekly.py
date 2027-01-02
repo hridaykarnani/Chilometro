@@ -1472,16 +1472,19 @@ def readings_by_chart(d: Data, f: F, issue: pd.Timestamp) -> dict[str, str]:
 
 def week_bounds(issue) -> dict[str, pd.Timestamp]:
     """For a Saturday issue: the releases from the Saturday before to Friday, the markets' week ending Friday against
-    the Friday before, the year against December 31 of last year, and next week's Monday to Friday."""
+    the Friday before, the year against December 31 of the year before the week's last trading day (the issue of
+    Saturday, January 2, 2027 covers a week that ended on December 31, so its year is 2026), and next week's Monday to
+    Friday."""
     issue = pd.Timestamp(issue).normalize()
     friday = issue - pd.Timedelta(days=(issue.weekday() - 4) % 7)  # the Friday on or before the issue
+    last = max(last_trading_day(c, friday) for c in ("cl", "nyse", "london"))
     return {
         "issue": issue,
         "start": issue - pd.Timedelta(days=7),
         "end": issue - pd.Timedelta(days=1),
         "market_end": friday,
         "week_ref": friday - pd.Timedelta(days=7),
-        "year_ref": pd.Timestamp(friday.year - 1, 12, 31),
+        "year_ref": pd.Timestamp(last.year - 1, 12, 31),
         "next_start": friday + pd.Timedelta(days=3),
         "next_end": friday + pd.Timedelta(days=7),
     }
